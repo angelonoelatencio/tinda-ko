@@ -1,0 +1,73 @@
+{
+  "@@locale": "en",
+  "appTitle": "TindaKo",
+  "greeting": "Good day!",
+  "offlineStatus": "Offline mode — saved on this phone",
+  "demoBanner": "DEMO MODE — sample products and prices only",
+  "moduleSell": "Sell",
+  "modulePrices": "Prices",
+  "moduleCredit": "Credit",
+  "moduleProducts": "Products",
+  "moduleAddStock": "Add Stock",
+  "moduleSales": "Sales",
+  "notYetAvailableShort": "Not available yet",
+  "settingsTitle": "Settings",
+  "comingSoonTitle": "Coming soon",
+  "comingSoonBody": "{module} is not available yet. It will be added in a future update.",
+  "@comingSoonBody": {
+    "placeholders": { "module": { "type": "String" } }
+  },
+  "goBack": "Go back",
+  "searchLabel": "Search products",
+  "searchHint": "Name, SKU or barcode",
+  "clearSearch": "Clear search",
+  "noResults": "No products found for \"{query}\". Check the spelling or try another name.",
+  "@noResults": {
+    "placeholders": { "query": { "type": "String" } }
+  },
+  "emptyCatalog": "No products yet.",
+  "productActions": "More actions for {name}",
+  "@productActions": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "viewDetails": "View details",
+  "detailsTitle": "Product details",
+  "close": "Close",
+  "fieldAlias": "Other name",
+  "fieldSku": "SKU",
+  "fieldCategory": "Category",
+  "fieldBaseUnit": "Unit",
+  "fieldBarcode": "Barcode",
+  "fieldPrices": "Prices",
+  "noBarcode": "No barcode",
+  "unitPiece": "piece",
+  "unitGram": "gram",
+  "unitMilliliter": "milliliter",
+  "stockNotAvailable": "Stock tracking is not available yet.",
+  "variantPriceSemantics": "{label}, {price}",
+  "@variantPriceSemantics": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "loadError": "Could not load data. Please close and reopen the app.",
+  "settingsLanguage": "Language",
+  "languageFilipino": "Filipino",
+  "languageEnglish": "English",
+  "settingsTextSize": "Text size",
+  "textSizeNormal": "Normal",
+  "textSizeLarge": "Large",
+  "textSizeExtraLarge": "Extra large",
+  "textSizeNote": "Adds to your phone's own font size setting.",
+  "settingsMode": "Display mode",
+  "modeSimple": "Simple",
+  "modeOwner": "Owner view",
+  "modeNote": "Display preference only. This is not a password or security lock.",
+  "settingsAbout": "About",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "offlineOnlyNote": "This app works offline only. Data is saved on this phone and is not backed up or synced yet."
+}
