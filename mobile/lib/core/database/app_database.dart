@@ -36,6 +36,13 @@ class UnsupportedSchemaException implements Exception {
     Favorites,
     FinancialServices,
     FeeTiers,
+    InventoryItems,
+    InventoryVariantMaps,
+    InventoryBalances,
+    InventoryDocuments,
+    InventoryMovements,
+    InventoryContainerLinks,
+    InventorySupplyLinks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Current schema. Bump only together with an explicit step in [migration]
   /// and a `drift_schemas/drift_schema_vN.json` export.
-  static const currentSchemaVersion = 4;
+  static const currentSchemaVersion = 5;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -64,6 +71,7 @@ class AppDatabase extends _$AppDatabase {
         if (from < 2) await _migrateV1ToV2(m);
         if (from < 3) await _migrateV2ToV3(m);
         if (from < 4) await _migrateV3ToV4(m);
+        if (from < 5) await _migrateV4ToV5(m);
       });
       final violations = await customSelect('PRAGMA foreign_key_check').get();
       if (violations.isNotEmpty) {
@@ -304,6 +312,31 @@ class AppDatabase extends _$AppDatabase {
       appSettings.scanVibrationEnabled,
     ]) {
       await _addMissingColumn(m, appSettings, c);
+    }
+  }
+
+  /// v4 → v5: inventory (pools, size maps, cached balances, append-only
+  /// documents and movements, container and supply links).
+  ///
+  /// Purely additive and seeds nothing: every existing product starts with
+  /// **no opening balance recorded** (not zero), and no pool is created
+  /// until the owner chooses shared or separate stock.
+  Future<void> _migrateV4ToV5(Migrator m) async {
+    for (final table in <TableInfo>[
+      inventoryItems,
+      inventoryVariantMaps,
+      inventoryBalances,
+      inventoryDocuments,
+      inventoryMovements,
+      inventoryContainerLinks,
+      inventorySupplyLinks,
+    ]) {
+      await m.createTable(table);
+    }
+    for (final entity in allSchemaEntities) {
+      if (entity is Index && entity.entityName.contains('_inv_')) {
+        await m.createIndex(entity);
+      }
     }
   }
 

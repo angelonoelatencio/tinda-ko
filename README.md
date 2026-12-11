@@ -3,8 +3,14 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 2 build (Revision 3).** It works offline on one phone. It includes:
+> **Day 3 build (offline inventory; not yet committed).** It works offline on
+> one phone. It includes:
 >
+> - **Imbentaryo (inventory)**: opening stock, stock in by barcode scan or
+>   list, stock counts, adjustments (damaged, expired and more), repacking
+>   bulk into packs, empty-bottle exchange, service supplies, low-stock
+>   status, stock history with undo, and an owner-mode inventory value with
+>   weighted average cost;
 > - a big **Scan Barcode** button on Home: offline camera scanning with a
 >   beep for a known item, a double beep for an unknown one, and registering
 >   or linking new barcodes (sound, volume and vibration in Settings);
@@ -20,8 +26,8 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 > - a local database and a sync-ready outbox.
 >
 > It has **no backend, no cloud sync and no login**, and it never connects to
-> GCash. Inventory (Day 3), selling (Day 4) and GCash transactions (Day 6) are
-> not built.
+> GCash. Selling (Day 4) and GCash transactions (Day 6) are not built, so
+> stock does not go down by itself yet.
 
 ## Repository layout
 
@@ -32,13 +38,15 @@ docs/     Plans, architecture, manual test checklist, daily summaries
 
 See [docs/architecture.md](docs/architecture.md) for the design and
 [docs/day-01-summary.md](docs/day-01-summary.md) and
-[docs/day-02-summary.md](docs/day-02-summary.md) for what was built and verified.
-The Day 2 manual checks are in
-[docs/day-02-manual-test-checklist.md](docs/day-02-manual-test-checklist.md).
+[docs/day-02-summary.md](docs/day-02-summary.md) and
+[docs/day-03-summary.md](docs/day-03-summary.md) for what was built and verified.
+The manual phone checks are in
+[docs/day-02-manual-test-checklist.md](docs/day-02-manual-test-checklist.md) and
+[docs/day-03-manual-test-checklist.md](docs/day-03-manual-test-checklist.md).
 
 ## Prerequisites
 
-- Flutter stable (Days 1–2 used 3.50.1, Dart 3.14.0)
+- Flutter stable (Days 1–3 used 3.50.1, Dart 3.14.0)
 - Android SDK with an emulator or a physical phone (USB debugging on)
 - JDK 17
 
@@ -86,7 +94,7 @@ flutter run            # debug build -> demo database with sample products
 cd mobile
 dart format lib test integration_test
 flutter analyze
-flutter test                                  # includes the 1,000-product performance check
+flutter test --timeout 90s                    # includes the catalog and inventory performance checks
 flutter test --exclude-tags performance     # skip it
 flutter test integration_test -d <device-id>   # needs an emulator or phone
 ```
@@ -131,7 +139,8 @@ is no cloud sync.
   two are kept inside app storage). Only backups of the same store and the
   same profile (demo or real) can be restored.
 - App updates install over the existing data. The database is migrated in
-  place (schema v1 → v2 → v3 → v4) without dropping anything; see
+  place (schema v1 → v2 → v3 → v4 → v5) without dropping anything; existing
+  products start as "not counted yet" (no stock is invented); see
   [docs/architecture.md](docs/architecture.md).
 - If `adb install` reports a signature mismatch, **do not uninstall** to work
   around it without first making and copying a backup.

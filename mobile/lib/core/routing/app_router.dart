@@ -5,6 +5,8 @@ import '../../features/catalog/presentation/favorites/favorites_screen.dart';
 import '../../features/catalog/presentation/units/unit_list_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
 import '../../features/financial/presentation/financial_list_screen.dart';
+import '../../features/inventory/presentation/inventory_history_screen.dart';
+import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/placeholders/presentation/coming_soon_screen.dart';
 import '../../features/products/presentation/category_list_screen.dart';
 import '../../features/products/presentation/price_list_screen.dart';
@@ -21,6 +23,9 @@ abstract final class AppRoutes {
   static const favorites = '/favorites';
   static const units = '/units';
   static const financial = '/financial-services';
+  static const inventory = '/inventory';
+  static String inventoryHistory(String? itemId) =>
+      itemId == null ? '/inventory/history' : '/inventory/history?item=$itemId';
   static String comingSoon(AppModule module) => '/coming-soon/${module.code}';
 }
 
@@ -55,6 +60,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.financial,
         builder: (context, state) => const FinancialListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.inventory,
+        builder: (context, state) => const InventoryScreen(),
+      ),
+      GoRoute(
+        path: '/inventory/history',
+        builder: (context, state) =>
+            InventoryHistoryScreen(itemId: state.uri.queryParameters['item']),
       ),
       GoRoute(
         path: AppRoutes.settings,

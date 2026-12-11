@@ -34,16 +34,16 @@ void main() {
   group('schema verifier', () {
     final verifier = SchemaVerifier(GeneratedHelper());
 
-    for (final from in [1, 2, 3]) {
-      test('v$from → v4 produces exactly the fresh v4 schema', () async {
+    for (final from in [1, 2, 3, 4]) {
+      test('v$from → v5 produces exactly the fresh v5 schema', () async {
         final schema = await verifier.schemaAt(from);
         final db = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(db, 4);
+        await verifier.migrateAndValidate(db, 5);
         await db.close();
       });
     }
 
-    test('fresh install creates v4 directly', () async {
+    test('fresh install creates v5 directly', () async {
       final db = AppDatabase(NativeDatabase.memory());
       final v = await db.customSelect('PRAGMA user_version').getSingle();
       expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
@@ -158,7 +158,7 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        4,
+        5,
       );
       // v3 defaults: deterministic, nothing fabricated.
       expect(
@@ -375,6 +375,65 @@ INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_
       expect(row.scanVibrationEnabled, isTrue);
       expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
       await db.close();
+    });
+
+    test('a v4 database keeps its data and starts with no inventory', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(4);
+      const s = '11111111-1111-4111-8111-111111111111';
+      schema.rawDatabase.execute('''
+INSERT INTO stores (id, name, is_demo, created_at_utc, version) VALUES ('$s', 'Tindahan', 0, 1, 1);
+INSERT INTO devices (id, store_id, created_at_utc) VALUES ('d1', '$s', 1);
+INSERT INTO app_settings (store_id, locale, text_size_preference, selected_mode, scan_sound_enabled, scan_volume, scan_vibration_enabled)
+  VALUES ('$s', 'en', 'large', 'owner', 0, 30, 1);
+INSERT INTO products (id, store_id, name, sku, base_unit, created_at_utc, updated_at_utc, version, search_text, kind, stock_policy)
+  VALUES ('p1', '$s', 'Softdrink', 'SD-1', 'piece', 1, 1, 3, 'softdrink', 'merchandise', 'tracked');
+INSERT INTO product_variants (id, store_id, product_id, label, base_quantity, selling_price_centavos, barcode, created_at_utc, updated_at_utc, version)
+  VALUES ('v1', '$s', 'p1', '1 bote', 1, 1500, '0480001', 1, 1, 2);
+INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, sequence)
+  VALUES ('o1', '$s', 'd1', 'product', 'p1', 'create', '{}', 3, 1, 1);
+''');
+      final db = AppDatabase(schema.newConnection());
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(
+        (settings.locale, settings.scanSoundEnabled, settings.scanVolume),
+        ('en', false, 30),
+      );
+      final p = await db.select(db.products).getSingle();
+      expect((p.id, p.version), ('p1', 3));
+      final v = await db.select(db.productVariants).getSingle();
+      expect((v.barcode, v.version), ('0480001', 2));
+      expect(await db.select(db.syncOutbox).get(), hasLength(1));
+      // No pool, balance or document is invented: stock is not recorded.
+      expect(await db.select(db.inventoryItems).get(), isEmpty);
+      expect(await db.select(db.inventoryBalances).get(), isEmpty);
+      expect(await db.select(db.inventoryDocuments).get(), isEmpty);
+      expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+      await db.close();
+    });
+
+    test('a failing v4 → v5 upgrade rolls back and keeps v4', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(4);
+      final file = File('${dir.path}/v4.sqlite');
+      schema.rawDatabase
+        ..execute('CREATE TABLE inventory_movements (x INTEGER)')
+        ..execute("VACUUM INTO '${file.path.replaceAll(r'\', '/')}'");
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 4);
+      expect(
+        check
+            .select(
+              "SELECT COUNT(*) FROM sqlite_master WHERE name = 'inventory_items'",
+            )
+            .single
+            .values
+            .single,
+        0,
+        reason: 'partial v5 changes must not remain',
+      );
+      check.close();
     });
   });
 }

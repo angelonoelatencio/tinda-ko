@@ -1395,4 +1395,780 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scanFeedbackNote =>
       'One beep: the item was found. Two beeps: the barcode is not in the list.';
+
+  @override
+  String get errHasStock =>
+      'This item still has stock. Count or adjust it to zero first.';
+
+  @override
+  String get errStockLocked =>
+      'This item already has inventory, so its kind, stock setting and base unit can\'t change.';
+
+  @override
+  String get moduleInventory => 'Inventory';
+
+  @override
+  String invPieces(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n pieces',
+      one: '$n piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invBasePiece => 'piece';
+
+  @override
+  String get invStatusUninitialized => 'Not counted yet';
+
+  @override
+  String get invStatusInStock => 'In stock';
+
+  @override
+  String get invStatusLow => 'Low stock';
+
+  @override
+  String get invStatusOut => 'Out of stock';
+
+  @override
+  String get invKindProduct => 'Products';
+
+  @override
+  String get invKindFinished => 'Repacked';
+
+  @override
+  String get invKindSupply => 'Supplies';
+
+  @override
+  String get invKindContainer => 'Empty Bottles';
+
+  @override
+  String get invDocOpening => 'Opening Stock';
+
+  @override
+  String get invDocReceipt => 'Stock In';
+
+  @override
+  String get invDocAdjustment => 'Stock Adjustment';
+
+  @override
+  String get invDocCount => 'Stock Count';
+
+  @override
+  String get invDocRepack => 'Repack';
+
+  @override
+  String get invDocExchange => 'Bottle exchange';
+
+  @override
+  String get invDocCostCorrection => 'Cost correction';
+
+  @override
+  String get invDocReversal => 'Undo';
+
+  @override
+  String get invReasonCount => 'Count correction';
+
+  @override
+  String get invReasonDamage => 'Damaged';
+
+  @override
+  String get invReasonExpiry => 'Expired';
+
+  @override
+  String get invReasonLoss => 'Lost or missing';
+
+  @override
+  String get invReasonSupplierReturn => 'Returned to supplier';
+
+  @override
+  String get invReasonFound => 'Found stock';
+
+  @override
+  String get invReasonOther => 'Other (note required)';
+
+  @override
+  String get invReasonTitle => 'Reason';
+
+  @override
+  String get invAdds => 'Adds stock';
+
+  @override
+  String get invRemoves => 'Removes stock';
+
+  @override
+  String get invEitherWay => 'Adds or removes';
+
+  @override
+  String get invErrGeneric => 'Could not save. Nothing was changed.';
+
+  @override
+  String get invErrNotFound => 'This item no longer exists.';
+
+  @override
+  String get invErrStale =>
+      'The stock changed while this was open. Close and open it again.';
+
+  @override
+  String get invErrNotTracked =>
+      'This item is not stock-tracked (service, charge or not counted).';
+
+  @override
+  String get invErrAlreadyMapped => 'That size or link is already set up.';
+
+  @override
+  String get invErrDimension => 'These units don\'t match (e.g. grams and mL).';
+
+  @override
+  String get invErrAlreadyInitialized =>
+      'Opening stock was already recorded. Use Stock Count or Adjustment instead.';
+
+  @override
+  String get invErrNotInitialized => 'Record the opening stock first.';
+
+  @override
+  String get invErrInsufficient =>
+      'Not enough stock. Stock can never go below zero.';
+
+  @override
+  String get invErrQuantity => 'Enter a valid whole number.';
+
+  @override
+  String get invErrCost =>
+      'Enter the cost, or choose \"I don\'t know the cost\".';
+
+  @override
+  String get invErrTooLarge => 'That number is too large.';
+
+  @override
+  String get invErrMixedCost =>
+      'Some of this stock has no known cost. Correct the cost first.';
+
+  @override
+  String get invErrNotConserved =>
+      'The amounts don\'t add up. Enter the waste if some was lost.';
+
+  @override
+  String get invErrConflict =>
+      'This was already saved with different details. Close and try again.';
+
+  @override
+  String get invErrAlreadyReversed => 'This was already undone.';
+
+  @override
+  String get invErrReversalUnsafe =>
+      'Stock moved after this, so it can\'t be undone exactly. Use an adjustment instead.';
+
+  @override
+  String get invErrNotReversible => 'This entry can\'t be undone.';
+
+  @override
+  String get invErrInactive => 'This item is inactive.';
+
+  @override
+  String get invErrContainer => 'Those bottles don\'t belong to that drink.';
+
+  @override
+  String get invErrNoteRequired => 'Please write a note.';
+
+  @override
+  String get invErrBatch => 'Too many lines at once (200 maximum).';
+
+  @override
+  String get invErrBlankLabel => 'Enter a name.';
+
+  @override
+  String get invErrDuplicateConsumption =>
+      'This would deduct the same stock twice (it\'s already an add-on or the item itself).';
+
+  @override
+  String get invErrSameItem => 'Each item can appear only once here.';
+
+  @override
+  String get invErrReason => 'That reason doesn\'t fit adding or removing.';
+
+  @override
+  String get invErrHasHistory =>
+      'This stock already has history, so its sizes can\'t change.';
+
+  @override
+  String get invErrTextTooLong => 'That text is too long.';
+
+  @override
+  String invAveragePer(String amount, String unit) {
+    return 'Average cost $amount per $unit';
+  }
+
+  @override
+  String get invCostUnknown => 'Cost unknown';
+
+  @override
+  String get invConfirmPost => 'Yes, save';
+
+  @override
+  String get invQuantityLabel => 'Quantity';
+
+  @override
+  String get invCostTitle => 'Cost';
+
+  @override
+  String get invCostTotal => 'Total cost';
+
+  @override
+  String get invCostPerUnit => 'Cost each';
+
+  @override
+  String invCostPerUnitOf(String unit) {
+    return 'Cost per $unit';
+  }
+
+  @override
+  String get invCostUnknownOption => 'I don\'t know the cost';
+
+  @override
+  String get invCostUnknownHint =>
+      'The stock value will show as incomplete until you correct it.';
+
+  @override
+  String get invCostFreeHint => 'Type 0 only if it was free.';
+
+  @override
+  String get invPreviewTitle => 'After saving';
+
+  @override
+  String invPreviewNow(String quantity) {
+    return 'Now: $quantity';
+  }
+
+  @override
+  String invPreviewAfter(String quantity) {
+    return 'New stock: $quantity';
+  }
+
+  @override
+  String get invPreviewAfterMissing =>
+      'Enter the quantity and cost to see the new stock.';
+
+  @override
+  String invPreviewValue(String before, String after) {
+    return 'Value: $before → $after';
+  }
+
+  @override
+  String invValueIncomplete(String amount) {
+    return '$amount (incomplete)';
+  }
+
+  @override
+  String invValueTotal(String amount) {
+    return 'Stock value $amount';
+  }
+
+  @override
+  String invUnknownQty(String quantity) {
+    return '$quantity with unknown cost';
+  }
+
+  @override
+  String get invNoteOptional => 'Note (optional)';
+
+  @override
+  String get invNoteRequired => 'Note (required)';
+
+  @override
+  String get invNewItem => 'New stock item';
+
+  @override
+  String get invEditItem => 'Edit stock item';
+
+  @override
+  String get invItemType => 'What will you count?';
+
+  @override
+  String get invSupplyHint => 'Paper, cups, plates used for services';
+
+  @override
+  String get invContainerHint =>
+      'Returnable bottles, counted separately from drinks';
+
+  @override
+  String get invNoCandidates =>
+      'No counted products found. Products must be merchandise with a counted stock setting.';
+
+  @override
+  String get invChange => 'Change';
+
+  @override
+  String get invPickSizes => 'Choose the sizes';
+
+  @override
+  String get invSizeHasStock => 'Already has stock set up';
+
+  @override
+  String invSizeUses(String quantity) {
+    return 'Each one uses $quantity';
+  }
+
+  @override
+  String get invShared => 'One shared stock for these sizes';
+
+  @override
+  String get invSharedOn =>
+      'Sold from one bulk stock (e.g. oil by 250 mL and 500 mL from one 5 L).';
+
+  @override
+  String get invSharedOff => 'Each size is counted on its own.';
+
+  @override
+  String get invFinished => 'Repacked in the store';
+
+  @override
+  String get invFinishedHint => 'Packs made from bulk stock with Repack.';
+
+  @override
+  String get invCountPieces => 'Count these in pieces';
+
+  @override
+  String get invMeasuredIn => 'Counted in';
+
+  @override
+  String get invItemName => 'Name';
+
+  @override
+  String get invPoolLabelOptional => 'Extra name (optional, e.g. \"bulk\")';
+
+  @override
+  String get invThreshold => 'Low stock level';
+
+  @override
+  String get invThresholdHint =>
+      'Shown as Low Stock at or below this. 0 turns the warning off.';
+
+  @override
+  String get invThresholdOff => 'No low-stock warning';
+
+  @override
+  String invThresholdValue(String quantity) {
+    return 'Low stock at $quantity';
+  }
+
+  @override
+  String get invActive => 'Active';
+
+  @override
+  String get invInactive => 'Inactive';
+
+  @override
+  String get invOpeningTitle => 'Opening Stock';
+
+  @override
+  String get invOpeningHint =>
+      'Count what is on the shelf now. Enter 0 if there is none.';
+
+  @override
+  String invOpeningConfirm(String item, String quantity) {
+    return 'Record $quantity as the opening stock of $item? This is done only once.';
+  }
+
+  @override
+  String get invSaveOpening => 'Save opening stock';
+
+  @override
+  String get invCountedNow => 'Counted now';
+
+  @override
+  String get invCountTitle => 'Stock Count';
+
+  @override
+  String get invCountMatches => 'Matches the records';
+
+  @override
+  String invCountDifference(String quantity) {
+    return 'Difference: $quantity';
+  }
+
+  @override
+  String invCountConfirm(String counted, String difference) {
+    return 'Counted $counted. Change: $difference. Save?';
+  }
+
+  @override
+  String get invSurplusCostHint =>
+      'There is more than recorded. What did the extra cost?';
+
+  @override
+  String get invSaveCount => 'Save count';
+
+  @override
+  String get invAdjustTitle => 'Stock Adjustment';
+
+  @override
+  String invAdjustConfirm(String reason, String quantity, String item) {
+    return '$reason: $quantity of $item. Save?';
+  }
+
+  @override
+  String get invQuantityToAdd => 'Quantity to add';
+
+  @override
+  String get invQuantityToRemove => 'Quantity to remove';
+
+  @override
+  String get invSaveAdjustment => 'Save adjustment';
+
+  @override
+  String get invStockInTitle => 'Stock In';
+
+  @override
+  String get invStockInScan => 'Stock In by Scan';
+
+  @override
+  String get invAddItem => 'Find item';
+
+  @override
+  String get invNoLines => 'Scan or find the items you received.';
+
+  @override
+  String get invRemoveLine => 'Remove line';
+
+  @override
+  String get invStartAtZero => 'The shelf was empty before this';
+
+  @override
+  String get invStartAtZeroHint =>
+      'No opening stock yet. Tick only if there was none; otherwise count it first.';
+
+  @override
+  String get invNeedsOpening =>
+      'Some items have no opening stock. Count them first, or confirm the shelf was empty.';
+
+  @override
+  String get invSupplierReference => 'Supplier / receipt no. (optional)';
+
+  @override
+  String get invAddLineFirst => 'Add at least one item.';
+
+  @override
+  String invLineError(String item, String error) {
+    return '$item: $error';
+  }
+
+  @override
+  String invKnownCostTotal(String amount) {
+    return 'Total cost: $amount';
+  }
+
+  @override
+  String get invSomeCostUnknown => 'Some costs are unknown.';
+
+  @override
+  String get invSaveStockIn => 'Save stock in';
+
+  @override
+  String get invDiscardTitle => 'Discard this list?';
+
+  @override
+  String get invDiscardBody => 'The items you entered will not be saved.';
+
+  @override
+  String get invDiscard => 'Discard';
+
+  @override
+  String get invKeepEditing => 'Keep editing';
+
+  @override
+  String get invScanNoPool => 'This size has no stock set up yet.';
+
+  @override
+  String get invScanDeleted =>
+      'This barcode belongs to a deleted item. It can\'t be stocked.';
+
+  @override
+  String get invScanUnknownUseScanner =>
+      'Unknown barcode. Use \"Stock In by Scan\" to register it first.';
+
+  @override
+  String invScanUnknown(String code) {
+    return 'Unknown barcode $code';
+  }
+
+  @override
+  String get invScanNotTracked =>
+      'This item\'s stock is not counted (service, charge or not tracked). Nothing to add.';
+
+  @override
+  String get invSetUpStock => 'Set up stock';
+
+  @override
+  String invScanConfirm(String quantity, String item) {
+    return 'Add $quantity to $item?';
+  }
+
+  @override
+  String invScanSaved(String quantity) {
+    return 'Saved: $quantity';
+  }
+
+  @override
+  String get invPickItem => 'Choose item';
+
+  @override
+  String get invPickSize => 'Choose product size';
+
+  @override
+  String get invEmpty =>
+      'No stock items yet. Tap \"New stock item\" to start counting.';
+
+  @override
+  String get invEmptySearch => 'Nothing matches.';
+
+  @override
+  String invItemActions(String item) {
+    return 'Actions for $item';
+  }
+
+  @override
+  String invHomeAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count low or out',
+      one: '1 low or out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invRepackTitle => 'Repack';
+
+  @override
+  String get invRepackSourceQty => 'Amount used from bulk';
+
+  @override
+  String get invRepackOutputs => 'Packs made';
+
+  @override
+  String get invRepackAddOutput => 'Add pack type';
+
+  @override
+  String get invRepackMade => 'Number made';
+
+  @override
+  String get invRepackPerPiece => 'Bulk amount in each piece';
+
+  @override
+  String get invRepackWasteLabel => 'Waste (spilled or lost)';
+
+  @override
+  String get invRepackWasteHint =>
+      'Its cost is removed from stock value, not added to the packs.';
+
+  @override
+  String get invRepackPackagingNone => 'No tracked packaging';
+
+  @override
+  String get invRepackPackagingHint =>
+      'Bottles or bags from Supplies; their cost goes into the packs.';
+
+  @override
+  String get invRepackPackagingQty => 'Packaging used';
+
+  @override
+  String invRepackNotConserved(String used, String accounted) {
+    return 'Used $used, but packs and waste add up to $accounted.';
+  }
+
+  @override
+  String get invRepackIncomplete => 'Fill in the amounts first.';
+
+  @override
+  String invRepackUses(String quantity, String item) {
+    return 'Uses $quantity of $item';
+  }
+
+  @override
+  String invRepackWaste(String quantity) {
+    return 'Waste: $quantity';
+  }
+
+  @override
+  String invRepackWasteValue(String amount) {
+    return 'Value removed as waste: $amount';
+  }
+
+  @override
+  String get invSaveRepack => 'Save repack';
+
+  @override
+  String get invExchangeTitle => 'Bottle exchange with supplier';
+
+  @override
+  String get invExchangePickDrink => 'Choose the drink received.';
+
+  @override
+  String get invExchangeNoDrinks =>
+      'No drinks use these bottles yet. Link them first.';
+
+  @override
+  String get invExchangeFull => 'Full drinks received';
+
+  @override
+  String get invExchangeEmpties => 'Empty bottles given back';
+
+  @override
+  String invExchangeConfirm(String quantity, String item, String empties) {
+    return 'Receive $quantity of $item and give back $empties empties?';
+  }
+
+  @override
+  String get invSaveExchange => 'Save exchange';
+
+  @override
+  String get invCostCorrectionTitle => 'Cost correction';
+
+  @override
+  String get invCostCorrectionHint =>
+      'Changes only the value, not the quantity. The old entries stay in the history.';
+
+  @override
+  String invCostResolveQty(String quantity) {
+    return 'Quantity now given a cost (up to $quantity)';
+  }
+
+  @override
+  String get invCostNewTotal => 'Correct total value';
+
+  @override
+  String invCostCurrentTotal(String amount) {
+    return 'Now $amount';
+  }
+
+  @override
+  String invCostCorrectionConfirm(String before, String after) {
+    return 'Change the stock value from $before to $after?';
+  }
+
+  @override
+  String get invSaveCorrection => 'Save correction';
+
+  @override
+  String get invLinksAction => 'Linked items';
+
+  @override
+  String get invContainerLinksTitle => 'Drinks in these bottles';
+
+  @override
+  String get invContainerLinksHint =>
+      'Full bottles are counted in the drink\'s own stock; these are the empties.';
+
+  @override
+  String get invSupplyLinksTitle => 'Used by';
+
+  @override
+  String get invSupplyLinksHint =>
+      'Shown as a preview now. Sales will deduct supplies when selling is available.';
+
+  @override
+  String get invNoLinks => 'Nothing linked yet.';
+
+  @override
+  String get invAddLink => 'Link a product';
+
+  @override
+  String invUsesPerUnit(String quantity) {
+    return 'Uses $quantity each';
+  }
+
+  @override
+  String invSupplyPerUnitTitle(String item) {
+    return 'How much does one $item use?';
+  }
+
+  @override
+  String get invUnlinkTitle => 'Remove link?';
+
+  @override
+  String invUnlinkBody(String item) {
+    return '$item will no longer be linked.';
+  }
+
+  @override
+  String get invUnlink => 'Remove link';
+
+  @override
+  String get invRecentMovements => 'Latest movements';
+
+  @override
+  String get invNoMovements => 'No movements yet.';
+
+  @override
+  String invMovementQty(String change, String after) {
+    return '$change → $after';
+  }
+
+  @override
+  String invMovementValue(String amount) {
+    return 'Value $amount';
+  }
+
+  @override
+  String get invReversedTag => 'undone';
+
+  @override
+  String get invHistoryTitle => 'Stock Movements';
+
+  @override
+  String get invMovementActions => 'Movement actions';
+
+  @override
+  String get invReverseTitle => 'Undo this entry?';
+
+  @override
+  String invReverseBody(String entry) {
+    return 'A new entry will undo this $entry exactly. The original stays in the history.';
+  }
+
+  @override
+  String get invReverse => 'Undo';
+
+  @override
+  String get invReversed => 'Undone.';
+
+  @override
+  String get invShowMore => 'Show more';
+
+  @override
+  String get invValuationTitle => 'Inventory Value';
+
+  @override
+  String get invValuationIncomplete =>
+      'Incomplete: some stock has no known cost or was never counted.';
+
+  @override
+  String invValuationPools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stock items',
+      one: '1 stock item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invValuationUnknownPools(int count) {
+    return '$count with unknown cost';
+  }
+
+  @override
+  String invValuationUncounted(int count) {
+    return '$count not counted yet';
+  }
+
+  @override
+  String get invValuationNote =>
+      'Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.';
 }

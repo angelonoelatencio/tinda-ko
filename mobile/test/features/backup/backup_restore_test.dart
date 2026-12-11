@@ -25,6 +25,8 @@ import 'package:tindako/features/catalog/domain/service_pricing.dart';
 import 'package:tindako/features/catalog/domain/units.dart';
 import 'package:tindako/features/financial/data/financial_repository.dart';
 import 'package:tindako/features/financial/domain/fees.dart';
+import 'package:tindako/features/inventory/data/inventory_repository.dart';
+import 'package:tindako/features/inventory/domain/inventory_models.dart';
 import 'package:tindako/features/products/data/category_repository.dart';
 import 'package:tindako/features/products/data/photo_storage.dart';
 import 'package:tindako/features/products/data/product_repository.dart';
@@ -314,6 +316,128 @@ void main() {
     await service.discard(candidate);
   });
 
+  test('round trip keeps the v5 inventory ledger, links and outbox', () async {
+    final inv = InventoryRepository(env.db, env.identity);
+    final soda = await env.addProduct('Soda');
+    final sodaVariant = (await env.repo.getProduct(soda))!.variants.single.id;
+    final pool = await inv.post(
+      (l) => l.createProductPool(
+        productId: soda,
+        sizes: [(variantId: sodaVariant, perUnit: 1)],
+        threshold: 6,
+      ),
+    );
+    final empties = await inv.post(
+      (l) => l.createSupplyItem(
+        kind: InventoryItemKind.container,
+        label: 'Bote',
+        dimension: StockDimension.count,
+      ),
+    );
+    final paper = await inv.post(
+      (l) => l.createSupplyItem(
+        kind: InventoryItemKind.supply,
+        label: 'Papel',
+        dimension: StockDimension.count,
+      ),
+    );
+    await inv.post(
+      (l) => l.linkContainer(variantId: sodaVariant, containerItemId: empties),
+    );
+    await inv.post(
+      (l) => l.postOpening(
+        operationId: 'o1',
+        lines: [
+          OpeningLine(
+            itemId: pool,
+            quantity: 10,
+            cost: const EnteredCost.known(15000),
+          ),
+          OpeningLine(
+            itemId: empties,
+            quantity: 12,
+            cost: const EnteredCost.unknown(),
+          ),
+          OpeningLine(
+            itemId: paper,
+            quantity: 100,
+            cost: const EnteredCost.known(9000),
+          ),
+        ],
+      ),
+    );
+    await inv.post(
+      (l) => l.exchangeContainers(
+        operationId: 'x1',
+        fullReceived: [
+          ReceiptLine(
+            itemId: pool,
+            quantity: 12,
+            cost: const EnteredCost.known(18000),
+            variantId: sodaVariant,
+          ),
+        ],
+        emptiesReturned: [IssueLine(itemId: empties, quantity: 12)],
+      ),
+    );
+    final dmg = await inv.post(
+      (l) => l.adjust(
+        operationId: 'a1',
+        itemId: paper,
+        quantity: -5,
+        reason: AdjustmentReason.damage,
+      ),
+    );
+    await inv.post(
+      (l) => l.reverse(operationId: 'r1', documentId: dmg.documentId),
+    );
+    const tables = [
+      'inventory_items',
+      'inventory_variant_maps',
+      'inventory_balances',
+      'inventory_documents',
+      'inventory_movements',
+      'inventory_container_links',
+      'sync_outbox',
+    ];
+    final before = {
+      for (final t in tables)
+        t: await env.rows('SELECT * FROM $t ORDER BY rowid'),
+    };
+    final service = env.service();
+    final archive = await service.createArchive(env.db);
+    await inv.post(
+      (l) => l.adjust(
+        operationId: 'after-backup',
+        itemId: pool,
+        quantity: -1,
+        reason: AdjustmentReason.loss,
+      ),
+    );
+    final candidate = await service.prepareRestore(archive.openRead());
+    await service.discardStaging(archive);
+    await env.db.close();
+    final journal = RestoreJournal(env.paths);
+    await journal.swapIn(
+      stagedDb: candidate.databaseFile,
+      stagedPhotos: candidate.photosDir,
+    );
+    env.db = AppDatabase(NativeDatabase(env.paths.databaseFile));
+    for (final t in tables) {
+      expect(
+        await env.rows('SELECT * FROM $t ORDER BY rowid'),
+        before[t],
+        reason: '$t restored as-is',
+      );
+    }
+    expect(
+      await InventoryRepository(env.db, env.identity).reconcile(),
+      isEmpty,
+    );
+    await journal.commit();
+    await service.discard(candidate);
+  });
+
   test('snapshot is consistent in WAL mode (latest commit included)', () async {
     await env.db.customStatement('PRAGMA journal_mode = WAL');
     await env.addProduct('Committed');
@@ -437,6 +561,57 @@ void main() {
       final demo = await demoEnv.service().createArchive(demoEnv.db);
       await demoEnv.db.close();
       await rejects(demo, BackupError.wrongProfile);
+    });
+
+    /// [good] with its database changed by [sql] (checksums updated).
+    File withDatabase(String sql) {
+      final dbFile = File(p.join(tmp.path, 'edit.sqlite'))
+        ..writeAsBytesSync(parts['database.sqlite']!);
+      final raw = sqlite.sqlite3.open(dbFile.path)..execute(sql);
+      raw.close();
+      final bytes = dbFile.readAsBytesSync();
+      final m = jsonDecode(utf8.decode(parts['manifest.json']!)) as Map;
+      for (final e in (m['entries'] as List).cast<Map>()) {
+        if (e['path'] == 'database.sqlite') {
+          e['size'] = bytes.length;
+          e['sha256'] = _sha(bytes);
+        }
+      }
+      return _zip(tmp, [
+        ('manifest.json', utf8.encode(jsonEncode(m))),
+        ('database.sqlite', bytes),
+        for (final e in parts.entries)
+          if (e.key != 'manifest.json' && e.key != 'database.sqlite')
+            (e.key, e.value),
+      ]);
+    }
+
+    test('inventory rows of another store, or a cache that disagrees '
+        'with the ledger', () async {
+      await rejects(
+        withDatabase(
+          "INSERT INTO stores (id, name, is_demo, created_at_utc, version) "
+          "VALUES ('x', 'Iba', 0, 1, 1); "
+          "INSERT INTO inventory_items (id, store_id, item_kind, label, "
+          "dimension, reorder_threshold, active, created_at_utc, "
+          "updated_at_utc, version) VALUES ('i', 'x', 'supply', 'X', "
+          "'count', 0, 1, 1, 1, 1);",
+        ),
+        BackupError.corruptDatabase,
+      );
+      final storeId = env.identity.storeId;
+      await rejects(
+        withDatabase(
+          "INSERT INTO inventory_items (id, store_id, item_kind, label, "
+          "dimension, reorder_threshold, active, created_at_utc, "
+          "updated_at_utc, version) VALUES ('i', '$storeId', 'supply', 'X', "
+          "'count', 0, 1, 1, 1, 1); "
+          "INSERT INTO inventory_balances (item_id, store_id, quantity, "
+          "unknown_cost_quantity, value_centavos, last_sequence, "
+          "updated_at_utc, version) VALUES ('i', '$storeId', 5, 0, 100, 0, 1, 1);",
+        ),
+        BackupError.corruptDatabase,
+      );
     });
 
     test('a manifest that does not list a payload file', () async {

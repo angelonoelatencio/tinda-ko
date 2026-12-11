@@ -2545,6 +2545,1296 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One beep: the item was found. Two beeps: the barcode is not in the list.'**
   String get scanFeedbackNote;
+
+  /// No description provided for @errHasStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This item still has stock. Count or adjust it to zero first.'**
+  String get errHasStock;
+
+  /// No description provided for @errStockLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This item already has inventory, so its kind, stock setting and base unit can\'t change.'**
+  String get errStockLocked;
+
+  /// No description provided for @moduleInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get moduleInventory;
+
+  /// No description provided for @invPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{n} piece} other{{n} pieces}}'**
+  String invPieces(int count, String n);
+
+  /// No description provided for @invBasePiece.
+  ///
+  /// In en, this message translates to:
+  /// **'piece'**
+  String get invBasePiece;
+
+  /// No description provided for @invStatusUninitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted yet'**
+  String get invStatusUninitialized;
+
+  /// No description provided for @invStatusInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get invStatusInStock;
+
+  /// No description provided for @invStatusLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get invStatusLow;
+
+  /// No description provided for @invStatusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get invStatusOut;
+
+  /// No description provided for @invKindProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get invKindProduct;
+
+  /// No description provided for @invKindFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Repacked'**
+  String get invKindFinished;
+
+  /// No description provided for @invKindSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies'**
+  String get invKindSupply;
+
+  /// No description provided for @invKindContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Bottles'**
+  String get invKindContainer;
+
+  /// No description provided for @invDocOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Stock'**
+  String get invDocOpening;
+
+  /// No description provided for @invDocReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock In'**
+  String get invDocReceipt;
+
+  /// No description provided for @invDocAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Adjustment'**
+  String get invDocAdjustment;
+
+  /// No description provided for @invDocCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Count'**
+  String get invDocCount;
+
+  /// No description provided for @invDocRepack.
+  ///
+  /// In en, this message translates to:
+  /// **'Repack'**
+  String get invDocRepack;
+
+  /// No description provided for @invDocExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle exchange'**
+  String get invDocExchange;
+
+  /// No description provided for @invDocCostCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost correction'**
+  String get invDocCostCorrection;
+
+  /// No description provided for @invDocReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get invDocReversal;
+
+  /// No description provided for @invReasonCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count correction'**
+  String get invReasonCount;
+
+  /// No description provided for @invReasonDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get invReasonDamage;
+
+  /// No description provided for @invReasonExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get invReasonExpiry;
+
+  /// No description provided for @invReasonLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or missing'**
+  String get invReasonLoss;
+
+  /// No description provided for @invReasonSupplierReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to supplier'**
+  String get invReasonSupplierReturn;
+
+  /// No description provided for @invReasonFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found stock'**
+  String get invReasonFound;
+
+  /// No description provided for @invReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other (note required)'**
+  String get invReasonOther;
+
+  /// No description provided for @invReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get invReasonTitle;
+
+  /// No description provided for @invAdds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds stock'**
+  String get invAdds;
+
+  /// No description provided for @invRemoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes stock'**
+  String get invRemoves;
+
+  /// No description provided for @invEitherWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds or removes'**
+  String get invEitherWay;
+
+  /// No description provided for @invErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Nothing was changed.'**
+  String get invErrGeneric;
+
+  /// No description provided for @invErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get invErrNotFound;
+
+  /// No description provided for @invErrStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The stock changed while this was open. Close and open it again.'**
+  String get invErrStale;
+
+  /// No description provided for @invErrNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is not stock-tracked (service, charge or not counted).'**
+  String get invErrNotTracked;
+
+  /// No description provided for @invErrAlreadyMapped.
+  ///
+  /// In en, this message translates to:
+  /// **'That size or link is already set up.'**
+  String get invErrAlreadyMapped;
+
+  /// No description provided for @invErrDimension.
+  ///
+  /// In en, this message translates to:
+  /// **'These units don\'t match (e.g. grams and mL).'**
+  String get invErrDimension;
+
+  /// No description provided for @invErrAlreadyInitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock was already recorded. Use Stock Count or Adjustment instead.'**
+  String get invErrAlreadyInitialized;
+
+  /// No description provided for @invErrNotInitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the opening stock first.'**
+  String get invErrNotInitialized;
+
+  /// No description provided for @invErrInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock. Stock can never go below zero.'**
+  String get invErrInsufficient;
+
+  /// No description provided for @invErrQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid whole number.'**
+  String get invErrQuantity;
+
+  /// No description provided for @invErrCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cost, or choose \"I don\'t know the cost\".'**
+  String get invErrCost;
+
+  /// No description provided for @invErrTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That number is too large.'**
+  String get invErrTooLarge;
+
+  /// No description provided for @invErrMixedCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of this stock has no known cost. Correct the cost first.'**
+  String get invErrMixedCost;
+
+  /// No description provided for @invErrNotConserved.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts don\'t add up. Enter the waste if some was lost.'**
+  String get invErrNotConserved;
+
+  /// No description provided for @invErrConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already saved with different details. Close and try again.'**
+  String get invErrConflict;
+
+  /// No description provided for @invErrAlreadyReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already undone.'**
+  String get invErrAlreadyReversed;
+
+  /// No description provided for @invErrReversalUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock moved after this, so it can\'t be undone exactly. Use an adjustment instead.'**
+  String get invErrReversalUnsafe;
+
+  /// No description provided for @invErrNotReversible.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry can\'t be undone.'**
+  String get invErrNotReversible;
+
+  /// No description provided for @invErrInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is inactive.'**
+  String get invErrInactive;
+
+  /// No description provided for @invErrContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Those bottles don\'t belong to that drink.'**
+  String get invErrContainer;
+
+  /// No description provided for @invErrNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a note.'**
+  String get invErrNoteRequired;
+
+  /// No description provided for @invErrBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many lines at once (200 maximum).'**
+  String get invErrBatch;
+
+  /// No description provided for @invErrBlankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get invErrBlankLabel;
+
+  /// No description provided for @invErrDuplicateConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'This would deduct the same stock twice (it\'s already an add-on or the item itself).'**
+  String get invErrDuplicateConsumption;
+
+  /// No description provided for @invErrSameItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Each item can appear only once here.'**
+  String get invErrSameItem;
+
+  /// No description provided for @invErrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'That reason doesn\'t fit adding or removing.'**
+  String get invErrReason;
+
+  /// No description provided for @invErrHasHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This stock already has history, so its sizes can\'t change.'**
+  String get invErrHasHistory;
+
+  /// No description provided for @invErrTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That text is too long.'**
+  String get invErrTextTooLong;
+
+  /// No description provided for @invAveragePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost {amount} per {unit}'**
+  String invAveragePer(String amount, String unit);
+
+  /// No description provided for @invCostUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost unknown'**
+  String get invCostUnknown;
+
+  /// No description provided for @invConfirmPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save'**
+  String get invConfirmPost;
+
+  /// No description provided for @invQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get invQuantityLabel;
+
+  /// No description provided for @invCostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get invCostTitle;
+
+  /// No description provided for @invCostTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get invCostTotal;
+
+  /// No description provided for @invCostPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost each'**
+  String get invCostPerUnit;
+
+  /// No description provided for @invCostPerUnitOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per {unit}'**
+  String invCostPerUnitOf(String unit);
+
+  /// No description provided for @invCostUnknownOption.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know the cost'**
+  String get invCostUnknownOption;
+
+  /// No description provided for @invCostUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The stock value will show as incomplete until you correct it.'**
+  String get invCostUnknownHint;
+
+  /// No description provided for @invCostFreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type 0 only if it was free.'**
+  String get invCostFreeHint;
+
+  /// No description provided for @invPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After saving'**
+  String get invPreviewTitle;
+
+  /// No description provided for @invPreviewNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {quantity}'**
+  String invPreviewNow(String quantity);
+
+  /// No description provided for @invPreviewAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'New stock: {quantity}'**
+  String invPreviewAfter(String quantity);
+
+  /// No description provided for @invPreviewAfterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the quantity and cost to see the new stock.'**
+  String get invPreviewAfterMissing;
+
+  /// No description provided for @invPreviewValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value: {before} → {after}'**
+  String invPreviewValue(String before, String after);
+
+  /// No description provided for @invValueIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} (incomplete)'**
+  String invValueIncomplete(String amount);
+
+  /// No description provided for @invValueTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value {amount}'**
+  String invValueTotal(String amount);
+
+  /// No description provided for @invUnknownQty.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} with unknown cost'**
+  String invUnknownQty(String quantity);
+
+  /// No description provided for @invNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get invNoteOptional;
+
+  /// No description provided for @invNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (required)'**
+  String get invNoteRequired;
+
+  /// No description provided for @invNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New stock item'**
+  String get invNewItem;
+
+  /// No description provided for @invEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit stock item'**
+  String get invEditItem;
+
+  /// No description provided for @invItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you count?'**
+  String get invItemType;
+
+  /// No description provided for @invSupplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper, cups, plates used for services'**
+  String get invSupplyHint;
+
+  /// No description provided for @invContainerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Returnable bottles, counted separately from drinks'**
+  String get invContainerHint;
+
+  /// No description provided for @invNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No counted products found. Products must be merchandise with a counted stock setting.'**
+  String get invNoCandidates;
+
+  /// No description provided for @invChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get invChange;
+
+  /// No description provided for @invPickSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the sizes'**
+  String get invPickSizes;
+
+  /// No description provided for @invSizeHasStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Already has stock set up'**
+  String get invSizeHasStock;
+
+  /// No description provided for @invSizeUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one uses {quantity}'**
+  String invSizeUses(String quantity);
+
+  /// No description provided for @invShared.
+  ///
+  /// In en, this message translates to:
+  /// **'One shared stock for these sizes'**
+  String get invShared;
+
+  /// No description provided for @invSharedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold from one bulk stock (e.g. oil by 250 mL and 500 mL from one 5 L).'**
+  String get invSharedOn;
+
+  /// No description provided for @invSharedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Each size is counted on its own.'**
+  String get invSharedOff;
+
+  /// No description provided for @invFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Repacked in the store'**
+  String get invFinished;
+
+  /// No description provided for @invFinishedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs made from bulk stock with Repack.'**
+  String get invFinishedHint;
+
+  /// No description provided for @invCountPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Count these in pieces'**
+  String get invCountPieces;
+
+  /// No description provided for @invMeasuredIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in'**
+  String get invMeasuredIn;
+
+  /// No description provided for @invItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get invItemName;
+
+  /// No description provided for @invPoolLabelOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra name (optional, e.g. \"bulk\")'**
+  String get invPoolLabelOptional;
+
+  /// No description provided for @invThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock level'**
+  String get invThreshold;
+
+  /// No description provided for @invThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as Low Stock at or below this. 0 turns the warning off.'**
+  String get invThresholdHint;
+
+  /// No description provided for @invThresholdOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No low-stock warning'**
+  String get invThresholdOff;
+
+  /// No description provided for @invThresholdValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock at {quantity}'**
+  String invThresholdValue(String quantity);
+
+  /// No description provided for @invActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get invActive;
+
+  /// No description provided for @invInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get invInactive;
+
+  /// No description provided for @invOpeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Stock'**
+  String get invOpeningTitle;
+
+  /// No description provided for @invOpeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Count what is on the shelf now. Enter 0 if there is none.'**
+  String get invOpeningHint;
+
+  /// No description provided for @invOpeningConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {quantity} as the opening stock of {item}? This is done only once.'**
+  String invOpeningConfirm(String item, String quantity);
+
+  /// No description provided for @invSaveOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Save opening stock'**
+  String get invSaveOpening;
+
+  /// No description provided for @invCountedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted now'**
+  String get invCountedNow;
+
+  /// No description provided for @invCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Count'**
+  String get invCountTitle;
+
+  /// No description provided for @invCountMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the records'**
+  String get invCountMatches;
+
+  /// No description provided for @invCountDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference: {quantity}'**
+  String invCountDifference(String quantity);
+
+  /// No description provided for @invCountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted {counted}. Change: {difference}. Save?'**
+  String invCountConfirm(String counted, String difference);
+
+  /// No description provided for @invSurplusCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than recorded. What did the extra cost?'**
+  String get invSurplusCostHint;
+
+  /// No description provided for @invSaveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save count'**
+  String get invSaveCount;
+
+  /// No description provided for @invAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Adjustment'**
+  String get invAdjustTitle;
+
+  /// No description provided for @invAdjustConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}: {quantity} of {item}. Save?'**
+  String invAdjustConfirm(String reason, String quantity, String item);
+
+  /// No description provided for @invQuantityToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity to add'**
+  String get invQuantityToAdd;
+
+  /// No description provided for @invQuantityToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity to remove'**
+  String get invQuantityToRemove;
+
+  /// No description provided for @invSaveAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save adjustment'**
+  String get invSaveAdjustment;
+
+  /// No description provided for @invStockInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock In'**
+  String get invStockInTitle;
+
+  /// No description provided for @invStockInScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock In by Scan'**
+  String get invStockInScan;
+
+  /// No description provided for @invAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Find item'**
+  String get invAddItem;
+
+  /// No description provided for @invNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or find the items you received.'**
+  String get invNoLines;
+
+  /// No description provided for @invRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove line'**
+  String get invRemoveLine;
+
+  /// No description provided for @invStartAtZero.
+  ///
+  /// In en, this message translates to:
+  /// **'The shelf was empty before this'**
+  String get invStartAtZero;
+
+  /// No description provided for @invStartAtZeroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No opening stock yet. Tick only if there was none; otherwise count it first.'**
+  String get invStartAtZeroHint;
+
+  /// No description provided for @invNeedsOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items have no opening stock. Count them first, or confirm the shelf was empty.'**
+  String get invNeedsOpening;
+
+  /// No description provided for @invSupplierReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier / receipt no. (optional)'**
+  String get invSupplierReference;
+
+  /// No description provided for @invAddLineFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item.'**
+  String get invAddLineFirst;
+
+  /// No description provided for @invLineError.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: {error}'**
+  String invLineError(String item, String error);
+
+  /// No description provided for @invKnownCostTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost: {amount}'**
+  String invKnownCostTotal(String amount);
+
+  /// No description provided for @invSomeCostUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Some costs are unknown.'**
+  String get invSomeCostUnknown;
+
+  /// No description provided for @invSaveStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save stock in'**
+  String get invSaveStockIn;
+
+  /// No description provided for @invDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this list?'**
+  String get invDiscardTitle;
+
+  /// No description provided for @invDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The items you entered will not be saved.'**
+  String get invDiscardBody;
+
+  /// No description provided for @invDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get invDiscard;
+
+  /// No description provided for @invKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get invKeepEditing;
+
+  /// No description provided for @invScanNoPool.
+  ///
+  /// In en, this message translates to:
+  /// **'This size has no stock set up yet.'**
+  String get invScanNoPool;
+
+  /// No description provided for @invScanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This barcode belongs to a deleted item. It can\'t be stocked.'**
+  String get invScanDeleted;
+
+  /// No description provided for @invScanUnknownUseScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown barcode. Use \"Stock In by Scan\" to register it first.'**
+  String get invScanUnknownUseScanner;
+
+  /// No description provided for @invScanUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown barcode {code}'**
+  String invScanUnknown(String code);
+
+  /// No description provided for @invScanNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'This item\'s stock is not counted (service, charge or not tracked). Nothing to add.'**
+  String get invScanNotTracked;
+
+  /// No description provided for @invSetUpStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up stock'**
+  String get invSetUpStock;
+
+  /// No description provided for @invScanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {quantity} to {item}?'**
+  String invScanConfirm(String quantity, String item);
+
+  /// No description provided for @invScanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {quantity}'**
+  String invScanSaved(String quantity);
+
+  /// No description provided for @invPickItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose item'**
+  String get invPickItem;
+
+  /// No description provided for @invPickSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose product size'**
+  String get invPickSize;
+
+  /// No description provided for @invEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock items yet. Tap \"New stock item\" to start counting.'**
+  String get invEmpty;
+
+  /// No description provided for @invEmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get invEmptySearch;
+
+  /// No description provided for @invItemActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {item}'**
+  String invItemActions(String item);
+
+  /// No description provided for @invHomeAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 low or out} other{{count} low or out}}'**
+  String invHomeAttention(int count);
+
+  /// No description provided for @invRepackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repack'**
+  String get invRepackTitle;
+
+  /// No description provided for @invRepackSourceQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount used from bulk'**
+  String get invRepackSourceQty;
+
+  /// No description provided for @invRepackOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs made'**
+  String get invRepackOutputs;
+
+  /// No description provided for @invRepackAddOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pack type'**
+  String get invRepackAddOutput;
+
+  /// No description provided for @invRepackMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Number made'**
+  String get invRepackMade;
+
+  /// No description provided for @invRepackPerPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk amount in each piece'**
+  String get invRepackPerPiece;
+
+  /// No description provided for @invRepackWasteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste (spilled or lost)'**
+  String get invRepackWasteLabel;
+
+  /// No description provided for @invRepackWasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cost is removed from stock value, not added to the packs.'**
+  String get invRepackWasteHint;
+
+  /// No description provided for @invRepackPackagingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracked packaging'**
+  String get invRepackPackagingNone;
+
+  /// No description provided for @invRepackPackagingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottles or bags from Supplies; their cost goes into the packs.'**
+  String get invRepackPackagingHint;
+
+  /// No description provided for @invRepackPackagingQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging used'**
+  String get invRepackPackagingQty;
+
+  /// No description provided for @invRepackNotConserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used}, but packs and waste add up to {accounted}.'**
+  String invRepackNotConserved(String used, String accounted);
+
+  /// No description provided for @invRepackIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the amounts first.'**
+  String get invRepackIncomplete;
+
+  /// No description provided for @invRepackUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {quantity} of {item}'**
+  String invRepackUses(String quantity, String item);
+
+  /// No description provided for @invRepackWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste: {quantity}'**
+  String invRepackWaste(String quantity);
+
+  /// No description provided for @invRepackWasteValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value removed as waste: {amount}'**
+  String invRepackWasteValue(String amount);
+
+  /// No description provided for @invSaveRepack.
+  ///
+  /// In en, this message translates to:
+  /// **'Save repack'**
+  String get invSaveRepack;
+
+  /// No description provided for @invExchangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle exchange with supplier'**
+  String get invExchangeTitle;
+
+  /// No description provided for @invExchangePickDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the drink received.'**
+  String get invExchangePickDrink;
+
+  /// No description provided for @invExchangeNoDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'No drinks use these bottles yet. Link them first.'**
+  String get invExchangeNoDrinks;
+
+  /// No description provided for @invExchangeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full drinks received'**
+  String get invExchangeFull;
+
+  /// No description provided for @invExchangeEmpties.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bottles given back'**
+  String get invExchangeEmpties;
+
+  /// No description provided for @invExchangeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive {quantity} of {item} and give back {empties} empties?'**
+  String invExchangeConfirm(String quantity, String item, String empties);
+
+  /// No description provided for @invSaveExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Save exchange'**
+  String get invSaveExchange;
+
+  /// No description provided for @invCostCorrectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost correction'**
+  String get invCostCorrectionTitle;
+
+  /// No description provided for @invCostCorrectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes only the value, not the quantity. The old entries stay in the history.'**
+  String get invCostCorrectionHint;
+
+  /// No description provided for @invCostResolveQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity now given a cost (up to {quantity})'**
+  String invCostResolveQty(String quantity);
+
+  /// No description provided for @invCostNewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct total value'**
+  String get invCostNewTotal;
+
+  /// No description provided for @invCostCurrentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {amount}'**
+  String invCostCurrentTotal(String amount);
+
+  /// No description provided for @invCostCorrectionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the stock value from {before} to {after}?'**
+  String invCostCorrectionConfirm(String before, String after);
+
+  /// No description provided for @invSaveCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save correction'**
+  String get invSaveCorrection;
+
+  /// No description provided for @invLinksAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked items'**
+  String get invLinksAction;
+
+  /// No description provided for @invContainerLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks in these bottles'**
+  String get invContainerLinksTitle;
+
+  /// No description provided for @invContainerLinksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full bottles are counted in the drink\'s own stock; these are the empties.'**
+  String get invContainerLinksHint;
+
+  /// No description provided for @invSupplyLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by'**
+  String get invSupplyLinksTitle;
+
+  /// No description provided for @invSupplyLinksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as a preview now. Sales will deduct supplies when selling is available.'**
+  String get invSupplyLinksHint;
+
+  /// No description provided for @invNoLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing linked yet.'**
+  String get invNoLinks;
+
+  /// No description provided for @invAddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a product'**
+  String get invAddLink;
+
+  /// No description provided for @invUsesPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {quantity} each'**
+  String invUsesPerUnit(String quantity);
+
+  /// No description provided for @invSupplyPerUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much does one {item} use?'**
+  String invSupplyPerUnitTitle(String item);
+
+  /// No description provided for @invUnlinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link?'**
+  String get invUnlinkTitle;
+
+  /// No description provided for @invUnlinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} will no longer be linked.'**
+  String invUnlinkBody(String item);
+
+  /// No description provided for @invUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get invUnlink;
+
+  /// No description provided for @invRecentMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest movements'**
+  String get invRecentMovements;
+
+  /// No description provided for @invNoMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'No movements yet.'**
+  String get invNoMovements;
+
+  /// No description provided for @invMovementQty.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} → {after}'**
+  String invMovementQty(String change, String after);
+
+  /// No description provided for @invMovementValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value {amount}'**
+  String invMovementValue(String amount);
+
+  /// No description provided for @invReversedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'undone'**
+  String get invReversedTag;
+
+  /// No description provided for @invHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Movements'**
+  String get invHistoryTitle;
+
+  /// No description provided for @invMovementActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement actions'**
+  String get invMovementActions;
+
+  /// No description provided for @invReverseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this entry?'**
+  String get invReverseTitle;
+
+  /// No description provided for @invReverseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new entry will undo this {entry} exactly. The original stays in the history.'**
+  String invReverseBody(String entry);
+
+  /// No description provided for @invReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get invReverse;
+
+  /// No description provided for @invReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get invReversed;
+
+  /// No description provided for @invShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get invShowMore;
+
+  /// No description provided for @invValuationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Value'**
+  String get invValuationTitle;
+
+  /// No description provided for @invValuationIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete: some stock has no known cost or was never counted.'**
+  String get invValuationIncomplete;
+
+  /// No description provided for @invValuationPools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stock item} other{{count} stock items}}'**
+  String invValuationPools(int count);
+
+  /// No description provided for @invValuationUnknownPools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} with unknown cost'**
+  String invValuationUnknownPools(int count);
+
+  /// No description provided for @invValuationUncounted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not counted yet'**
+  String invValuationUncounted(int count);
+
+  /// No description provided for @invValuationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.'**
+  String get invValuationNote;
 }
 
 class _AppLocalizationsDelegate

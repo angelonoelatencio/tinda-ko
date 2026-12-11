@@ -69,6 +69,7 @@ class CatalogDependents {
 
   /// Everything that references [variantId].
   Future<void> retireForVariant(String variantId, int now) async {
+    await _retireInventoryForVariant(variantId, now);
     final links =
         await (_db.select(_db.addonLinks)..where(
               (a) =>
@@ -148,6 +149,138 @@ class CatalogDependents {
         servicePricingPayload(row),
       );
     }
+  }
+
+  // ---- Inventory (v5) ----
+
+  /// Base units on hand in the pools of [productId] (0 when none).
+  Future<int> stockOfProduct(String productId) async =>
+      (await _db
+              .customSelect(
+                'SELECT COALESCE(SUM(b.quantity), 0) AS q FROM inventory_items i '
+                'JOIN inventory_balances b ON b.item_id = i.id '
+                'WHERE i.store_id = ? AND i.product_id = ? AND i.deleted_at_utc IS NULL',
+                variables: [
+                  Variable.withString(_storeId),
+                  Variable.withString(productId),
+                ],
+              )
+              .getSingle())
+          .read<int>('q');
+
+  /// True when [productId] has any stock pool (its kind, stock policy and
+  /// base unit are then locked).
+  Future<bool> hasInventory(String productId) async =>
+      await _db
+          .customSelect(
+            'SELECT 1 FROM inventory_items WHERE store_id = ? AND product_id = ? '
+            'AND deleted_at_utc IS NULL LIMIT 1',
+            variables: [
+              Variable.withString(_storeId),
+              Variable.withString(productId),
+            ],
+          )
+          .getSingleOrNull() !=
+      null;
+
+  /// True when removing [variantId] would strand stock: it is the last
+  /// size of a pool that still has stock.
+  Future<bool> variantHoldsStock(String variantId) async =>
+      await _db
+          .customSelect(
+            'SELECT 1 FROM inventory_variant_maps m '
+            'JOIN inventory_balances b ON b.item_id = m.item_id '
+            'WHERE m.variant_id = ?1 AND m.deleted_at_utc IS NULL '
+            'AND b.quantity > 0 AND NOT EXISTS (SELECT 1 FROM '
+            'inventory_variant_maps o WHERE o.item_id = m.item_id '
+            'AND o.id <> m.id AND o.deleted_at_utc IS NULL) LIMIT 1',
+            variables: [Variable.withString(variantId)],
+          )
+          .getSingleOrNull() !=
+      null;
+
+  /// Size map, container and supply links of [variantId]. Ledger history
+  /// is never touched.
+  Future<void> _retireInventoryForVariant(String variantId, int now) async {
+    for (final m
+        in await (_db.select(_db.inventoryVariantMaps)..where(
+              (t) => t.variantId.equals(variantId) & t.deletedAtUtc.isNull(),
+            ))
+            .get()) {
+      await (_db.update(_db.inventoryVariantMaps)
+            ..where((t) => t.id.equals(m.id)))
+          .write(_tombstone(InventoryVariantMapsCompanion.new, m.version, now));
+      await _recordInventory(SyncEntityType.inventoryVariantMap, m.id);
+    }
+    for (final c
+        in await (_db.select(_db.inventoryContainerLinks)..where(
+              (t) => t.variantId.equals(variantId) & t.deletedAtUtc.isNull(),
+            ))
+            .get()) {
+      await (_db.update(
+        _db.inventoryContainerLinks,
+      )..where((t) => t.id.equals(c.id))).write(
+        _tombstone(InventoryContainerLinksCompanion.new, c.version, now),
+      );
+      await _recordInventory(SyncEntityType.inventoryContainerLink, c.id);
+    }
+    for (final s
+        in await (_db.select(_db.inventorySupplyLinks)..where(
+              (t) => t.variantId.equals(variantId) & t.deletedAtUtc.isNull(),
+            ))
+            .get()) {
+      await (_db.update(_db.inventorySupplyLinks)
+            ..where((t) => t.id.equals(s.id)))
+          .write(_tombstone(InventorySupplyLinksCompanion.new, s.version, now));
+      await _recordInventory(SyncEntityType.inventorySupplyLink, s.id);
+    }
+  }
+
+  /// Deactivates the (empty) pools of a deleted product. Pools and their
+  /// history stay for audit; nothing cascades into the ledger.
+  Future<void> retireInventoryForProduct(String productId, int now) async {
+    for (final i
+        in await (_db.select(_db.inventoryItems)..where(
+              (t) =>
+                  t.storeId.equals(_storeId) &
+                  t.productId.equals(productId) &
+                  t.active.equals(true),
+            ))
+            .get()) {
+      await (_db.update(
+        _db.inventoryItems,
+      )..where((t) => t.id.equals(i.id))).write(
+        InventoryItemsCompanion(
+          active: const Value(false),
+          updatedAtUtc: Value(now),
+          version: Value(i.version + 1),
+        ),
+      );
+      await _sync.record(
+        entityType: SyncEntityType.inventoryItem,
+        entityId: i.id,
+        operationType: SyncOperationType.update,
+        payload: (await (_db.select(
+          _db.inventoryItems,
+        )..where((t) => t.id.equals(i.id))).getSingle()).toJson(),
+      );
+    }
+  }
+
+  Future<void> _recordInventory(String type, String id) async {
+    if (!_sync.enabled) return;
+    final Map<String, Object?> payload = switch (type) {
+      SyncEntityType.inventoryVariantMap => (await (_db.select(
+        _db.inventoryVariantMaps,
+      )..where((t) => t.id.equals(id))).getSingle()).toJson(),
+      SyncEntityType.inventoryContainerLink => (await (_db.select(
+        _db.inventoryContainerLinks,
+      )..where((t) => t.id.equals(id))).getSingle()).toJson(),
+      _ => (await (_db.select(
+        _db.inventorySupplyLinks,
+      )..where((t) => t.id.equals(id))).getSingle()).toJson(),
+    };
+    await _record(type, id, payload);
   }
 
   Future<void> retireAddon(AddonLink a, int now) async {

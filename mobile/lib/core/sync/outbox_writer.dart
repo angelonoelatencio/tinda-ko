@@ -23,6 +23,16 @@ abstract final class SyncEntityType {
   static const favorite = 'favorite';
   static const financialService = 'financial_service';
   static const feeTier = 'fee_tier';
+
+  // v5 inventory (payload v4). Cached balances are derived and never synced.
+  static const inventoryItem = 'inventory_item';
+  static const inventoryVariantMap = 'inventory_variant_map';
+  static const inventoryContainerLink = 'inventory_container_link';
+  static const inventorySupplyLink = 'inventory_supply_link';
+
+  /// Posted, immutable; recorded before its movements.
+  static const inventoryDocument = 'inventory_document';
+  static const inventoryMovement = 'inventory_movement';
 }
 
 /// Operation types recorded in the outbox.
@@ -56,8 +66,10 @@ class OutboxWriter {
   /// Payload schema version for the JSON written by this app version.
   /// v1: Day 1 product/variant payloads. v2 adds category, store, photo and
   /// variant cost fields; v3 adds product kind/stock policy/charge class and
-  /// the v3 catalog entities. Earlier fields keep their meaning.
-  static const payloadVersion = 3;
+  /// the v3 catalog entities; v4 adds the inventory entity types (rows as
+  /// Drift JSON, camelCase). Earlier fields keep their meaning, and pending
+  /// entries keep the version they were written with.
+  static const payloadVersion = 4;
 
   Future<void> enqueue(
     AppDatabase db, {

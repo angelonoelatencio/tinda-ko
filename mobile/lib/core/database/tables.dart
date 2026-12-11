@@ -596,3 +596,310 @@ class SyncOutbox extends Table {
   @override
   Set<Column> get primaryKey => {operationId};
 }
+
+// ======================= Schema v5 (Day 3, inventory) =======================
+
+/// A stock pool (v5): the thing whose quantity is counted. One pool may serve
+/// several sizes of a product (shared bulk, e.g. oil in mL), or each size may
+/// have its own pool (packaged stock). Supplies and empty containers are
+/// explicit pools without a product. Quantities are integer base units of
+/// [dimension] (piece, gram, mL); the dimension never changes.
+@DataClassName('InventoryItemRow')
+@TableIndex(name: 'ix_inv_items_store', columns: {#storeId, #itemKind})
+@TableIndex(name: 'ix_inv_items_product', columns: {#productId})
+class InventoryItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+
+  /// `product` (stock of a product as bought), `finished` (repacked or
+  /// portioned stock of a product), `supply` or `container` (empties).
+  TextColumn get itemKind => text().check(
+    itemKind.isIn(const ['product', 'finished', 'supply', 'container']),
+  )();
+  TextColumn get productId => text().nullable()();
+
+  /// Required for supplies/containers; optional extra name for a product
+  /// pool (e.g. "bulk" or "repacked 250 mL").
+  TextColumn get label => text().withLength(min: 1, max: 60).nullable()();
+
+  /// `count`, `mass` or `volume`.
+  TextColumn get dimension =>
+      text().check(dimension.isIn(const ['count', 'mass', 'volume']))();
+
+  /// Low-stock threshold in base units; 0 disables the low alert.
+  IntColumn get reorderThreshold => integer()
+      .withDefault(const Constant(0))
+      .check(reorderThreshold.isBiggerOrEqualValue(0))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  /// Set by the opening document. NULL = not yet initialized (unknown
+  /// stock), which is different from an initialized zero.
+  IntColumn get initializedAtUtc => integer().nullable()();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (product_id, store_id) REFERENCES products (id, store_id)',
+    "CHECK (item_kind NOT IN ('product', 'finished') OR product_id IS NOT NULL)",
+    "CHECK (item_kind IN ('product', 'finished') "
+        'OR (label IS NOT NULL AND product_id IS NULL))',
+  ];
+}
+
+/// Which pool a product size draws from, and how many base units one sale
+/// unit takes (v5). One active map per variant.
+@DataClassName('InventoryVariantMapRow')
+@TableIndex(name: 'ix_inv_maps_item', columns: {#itemId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_maps_variant '
+  'ON inventory_variant_maps (variant_id) WHERE deleted_at_utc IS NULL',
+)
+class InventoryVariantMaps extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get variantId => text()();
+  TextColumn get itemId => text()();
+  IntColumn get quantityPerUnit =>
+      integer().check(quantityPerUnit.isBiggerThanValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+  ];
+}
+
+/// Cached balance of a pool (v5). Derived from the ledger, which is
+/// authoritative; never edited except by posting a document.
+///
+/// [unknownCostQuantity] is the part of [quantity] whose cost is not known;
+/// [valueCentavos] is the carrying value of the known-cost part only.
+@DataClassName('InventoryBalanceRow')
+class InventoryBalances extends Table {
+  TextColumn get itemId => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  IntColumn get quantity => integer().check(quantity.isBiggerOrEqualValue(0))();
+  IntColumn get unknownCostQuantity =>
+      integer().check(unknownCostQuantity.isBiggerOrEqualValue(0))();
+  IntColumn get valueCentavos =>
+      integer().check(valueCentavos.isBiggerOrEqualValue(0))();
+
+  /// Sequence of the last movement applied.
+  IntColumn get lastSequence => integer().withDefault(const Constant(0))();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+
+  @override
+  Set<Column> get primaryKey => {itemId};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+    'CHECK (unknown_cost_quantity <= quantity)',
+    'CHECK (quantity - unknown_cost_quantity > 0 OR value_centavos = 0)',
+  ];
+}
+
+/// Posted inventory document header (v5). Append-only: a correction is a
+/// new document (a reversal references the original, at most once).
+@DataClassName('InventoryDocumentRow')
+@TableIndex(name: 'ix_inv_docs_store_posted', columns: {#storeId, #postedAtUtc})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_docs_operation '
+  'ON inventory_documents (store_id, operation_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_docs_reverses '
+  'ON inventory_documents (reverses_document_id) '
+  'WHERE reverses_document_id IS NOT NULL',
+)
+class InventoryDocuments extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text()();
+
+  /// Idempotency key chosen by the caller (one per intended posting).
+  TextColumn get operationId => text()();
+
+  /// SHA-256 of the canonical command; a retry with the same operation id
+  /// must carry the same payload.
+  TextColumn get payloadHash => text()();
+  TextColumn get docType => text().check(
+    docType.isIn(const [
+      'opening',
+      'receipt',
+      'adjustment',
+      'count',
+      'repack',
+      'container_exchange',
+      'cost_correction',
+      'reversal',
+    ]),
+  )();
+
+  /// Adjustment reason: count, damage, expiry, loss, supplier_return,
+  /// found, other.
+  TextColumn get reason => text().nullable()();
+  TextColumn get reference => text().withLength(max: 80).nullable()();
+  TextColumn get notes => text().withLength(max: 500).nullable()();
+
+  /// Optional local business date, `YYYY-MM-DD`.
+  TextColumn get businessDate =>
+      text().withLength(min: 10, max: 10).nullable()();
+
+  /// Repack: base units of source written off as waste, and the carrying
+  /// value removed with it (kept for the Day 7 expense report).
+  IntColumn get wasteQuantity =>
+      integer().nullable().check(wasteQuantity.isBiggerOrEqualValue(0))();
+  IntColumn get wasteValueCentavos =>
+      integer().nullable().check(wasteValueCentavos.isBiggerOrEqualValue(0))();
+  TextColumn get reversesDocumentId => text().nullable()();
+  IntColumn get sequence => integer()();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (reverses_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    "CHECK (doc_type <> 'reversal' OR reverses_document_id IS NOT NULL)",
+  ];
+}
+
+/// One immutable ledger line (v5): signed quantity, unknown-cost quantity
+/// and carrying-value deltas for one pool, with the balance after it.
+@DataClassName('InventoryMovementRow')
+@TableIndex(name: 'ix_inv_moves_item_seq', columns: {#itemId, #sequence})
+@TableIndex(name: 'ix_inv_moves_document', columns: {#documentId})
+@TableIndex(name: 'ix_inv_moves_store_seq', columns: {#storeId, #sequence})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_moves_sequence '
+  'ON inventory_movements (store_id, sequence)',
+)
+class InventoryMovements extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get documentId => text()();
+  TextColumn get itemId => text()();
+  IntColumn get lineNo => integer()();
+  IntColumn get quantityDelta => integer()();
+  IntColumn get unknownCostDelta => integer()();
+  IntColumn get valueDelta => integer()();
+
+  /// Size that caused the movement, when relevant (scan, repack output).
+  TextColumn get variantId => text().nullable()();
+
+  /// Repack: source base units per output base unit.
+  IntColumn get sourcePerUnit => integer().nullable()();
+  IntColumn get quantityAfter =>
+      integer().check(quantityAfter.isBiggerOrEqualValue(0))();
+  IntColumn get unknownAfter =>
+      integer().check(unknownAfter.isBiggerOrEqualValue(0))();
+  IntColumn get valueAfter =>
+      integer().check(valueAfter.isBiggerOrEqualValue(0))();
+  IntColumn get sequence => integer()();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'CHECK (quantity_delta <> 0 OR value_delta <> 0 OR unknown_cost_delta <> 0)',
+  ];
+}
+
+/// Empty-container pool used by a beverage size (v5), e.g. 8 oz returnable
+/// bottles for Softdrink 8oz. The full count is the beverage's own pool.
+@DataClassName('InventoryContainerLinkRow')
+@TableIndex(name: 'ix_inv_containers_item', columns: {#containerItemId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_containers_variant '
+  'ON inventory_container_links (variant_id) WHERE deleted_at_utc IS NULL',
+)
+class InventoryContainerLinks extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get containerItemId => text()();
+  TextColumn get variantId => text()();
+  IntColumn get containersPerUnit =>
+      integer().check(containersPerUnit.isBiggerThanValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (container_item_id, store_id) '
+        'REFERENCES inventory_items (id, store_id)',
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+  ];
+}
+
+/// Supply used by a service or item when sold (v5), e.g. printing 1 page →
+/// 1 sheet of paper. Configuration and preview only until Day 4.
+@DataClassName('InventorySupplyLinkRow')
+@TableIndex(name: 'ix_inv_supplies_item', columns: {#itemId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_inv_supplies_variant_item '
+  'ON inventory_supply_links (variant_id, item_id) '
+  'WHERE deleted_at_utc IS NULL',
+)
+class InventorySupplyLinks extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get variantId => text()();
+  TextColumn get itemId => text()();
+  IntColumn get quantityPerUnit =>
+      integer().check(quantityPerUnit.isBiggerThanValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+  ];
+}

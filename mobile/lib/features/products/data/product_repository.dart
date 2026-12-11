@@ -628,6 +628,19 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
         await _checkSkuFree(clean.sku, exceptProductId: productId);
         await _checkBarcodesFree(clean.variants);
         await _checkPricingUnits(clean.variants);
+        if ((existing.kind != clean.kind.code ||
+                existing.stockPolicy != clean.stockPolicy!.code ||
+                existing.baseUnit != clean.baseUnit.code) &&
+            await _dependents.hasInventory(productId)) {
+          throw const ProductException(ProductErrorCode.stockLocked);
+        }
+        for (final row in current.where(
+          (r) => !clean.variants.any((v) => v.id == r.id),
+        )) {
+          if (await _dependents.variantHoldsStock(row.id)) {
+            throw const ProductException(ProductErrorCode.hasStock);
+          }
+        }
 
         // 1. Product row (parent first).
         final productChanged =
@@ -755,6 +768,10 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
       if (existing.version != expectedVersion) {
         throw const ProductException(ProductErrorCode.staleVersion);
       }
+      if (await _dependents.stockOfProduct(productId) > 0) {
+        throw const ProductException(ProductErrorCode.hasStock);
+      }
+      await _dependents.retireInventoryForProduct(productId, now);
       // Children first, so a future server never sees orphans: add-on links
       // of this product, then each variant's dependents and the variant.
       await _dependents.retireForProduct(productId, now);

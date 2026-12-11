@@ -469,6 +469,12 @@ class BackupService {
           throw BackupException(BackupError.corruptDatabase, 'store $table');
         }
       }
+      if (existing.contains('inventory_balances')) {
+        final bad = inventoryInconsistency(db);
+        if (bad != null) {
+          throw BackupException(BackupError.corruptDatabase, 'inventory $bad');
+        }
+      }
       return (
         schemaVersion:
             db.select('PRAGMA user_version').first.values.first! as int,
@@ -700,4 +706,39 @@ const _storeScopedTables = [
   'favorites',
   'financial_services',
   'fee_tiers',
+  'inventory_items',
+  'inventory_variant_maps',
+  'inventory_balances',
+  'inventory_documents',
+  'inventory_movements',
+  'inventory_container_links',
+  'inventory_supply_links',
 ];
+
+/// v5 archives: cached balances must equal their ledger (sums and the last
+/// movement's after-values), with no negative stock or value. Returns the
+/// first inconsistent pool, or null.
+String? inventoryInconsistency(sqlite.Database db) {
+  final rows = db.select(
+    'SELECT b.item_id FROM inventory_balances b '
+    'LEFT JOIN inventory_items i ON i.id = b.item_id LEFT JOIN ('
+    'SELECT item_id, SUM(quantity_delta) q, SUM(unknown_cost_delta) u, '
+    'SUM(value_delta) v, MAX(sequence) s FROM inventory_movements '
+    'GROUP BY item_id) t ON t.item_id = b.item_id '
+    'LEFT JOIN inventory_movements last ON last.item_id = b.item_id '
+    'AND last.sequence = t.s '
+    'WHERE i.id IS NULL OR b.store_id <> i.store_id '
+    'OR b.quantity < 0 OR b.value_centavos < 0 '
+    'OR b.unknown_cost_quantity < 0 OR b.unknown_cost_quantity > b.quantity '
+    'OR b.quantity <> COALESCE(t.q, 0) '
+    'OR b.unknown_cost_quantity <> COALESCE(t.u, 0) '
+    'OR b.value_centavos <> COALESCE(t.v, 0) '
+    'OR b.last_sequence <> COALESCE(t.s, 0) '
+    'OR (last.id IS NOT NULL AND (last.quantity_after <> b.quantity '
+    'OR last.unknown_after <> b.unknown_cost_quantity '
+    'OR last.value_after <> b.value_centavos)) '
+    'UNION ALL SELECT i.id FROM inventory_items i WHERE NOT EXISTS '
+    '(SELECT 1 FROM inventory_balances b WHERE b.item_id = i.id) LIMIT 1',
+  );
+  return rows.isEmpty ? null : rows.first.values.first as String?;
+}

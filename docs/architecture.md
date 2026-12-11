@@ -1,4 +1,4 @@
-# TindaKo — Architecture (Day 2, Revision 3)
+# TindaKo — Architecture (Day 3)
 
 TindaKo is an **offline-only Android app**. There is no backend, network
 client, cloud SDK or Docker, and the main manifest declares **no permissions**
@@ -16,6 +16,11 @@ Revision 3 adds:
 - offline camera barcode scanning;
 - Cash In / Cash Out fee configuration;
 - schema v3.
+
+Day 3 adds offline **inventory**: stock pools, an append-only ledger with
+weighted average costing, stock in by barcode scan, counts, adjustments,
+repacking, empty-bottle exchange, service supplies, low-stock status and
+valuation (schema **v5**; see [Inventory](#inventory-day-3)).
 
 ## Layers
 
@@ -143,6 +148,22 @@ All new tables are store-scoped, with composite `(id, store_id)` foreign keys,
 `version`, timestamps and tombstones. The exported schema is
 `drift_schemas/drift_schema_v3.json`.
 
+### Schema v5 (diff from v4; Day 3)
+
+Seven **new** tables; no existing table is altered and nothing is seeded.
+
+| Table | Change |
+|---|---|
+| `inventory_items` | **new**: stock pool. `item_kind` product / finished / supply / container (CHECK: product kinds need `product_id`; supply/container need `label` and no product), `dimension` count / mass / volume, `reorder_threshold ≥ 0`, `active`, `initialized_at_utc?` (NULL = not counted yet), timestamps, version, tombstone. Composite FK `(product_id, store_id)`; unique `(id, store_id)` |
+| `inventory_variant_maps` | **new**: size → pool, `quantity_per_unit > 0`; partial unique one live map per size |
+| `inventory_balances` | **new**: derived cache per pool: `quantity ≥ 0`, `unknown_cost_quantity ≤ quantity`, `value_centavos ≥ 0` (0 if no known-cost stock), `last_sequence`, version |
+| `inventory_documents` | **new**, append-only: `doc_type` (opening, receipt, adjustment, count, repack, container_exchange, cost_correction, reversal), reason, reference, notes, business date, device, `operation_id` (unique per store) + `payload_hash`, `reverses_document_id` (unique; self FK), waste quantity/value, `sequence` |
+| `inventory_movements` | **new**, append-only: quantity / unknown-cost / value deltas (not all zero), after-values ≥ 0, size and per-unit snapshot, `sequence` unique per store; indexes (item, sequence), (document), (store, sequence) |
+| `inventory_container_links` | **new**: drink size → empty-bottle pool, containers per unit |
+| `inventory_supply_links` | **new**: service size → supply pool, quantity per service |
+
+Snapshot: `drift_schemas/drift_schema_v5.json`.
+
 ### Migration policy
 
 - `onUpgrade` validates the range, turns foreign keys **off**, runs each step in
@@ -161,7 +182,10 @@ All new tables are store-scoped, with composite `(id, store_id)` foreign keys,
   asked to confirm the store name once.
 - v3 → v4: three additive `app_settings` columns (scanner preferences)
   with defaults; no outbox rows (device preferences).
-- A database **newer** than the app (`user_version > 4`) is refused with
+- v4 → v5: `CREATE TABLE` and `CREATE INDEX` for the seven inventory tables
+  only. Existing products get **no** pools or balances: stock is never
+  invented, and a pool is "not counted yet" until its opening stock.
+- A database **newer** than the app (`user_version > 5`) is refused with
   `UnsupportedSchemaException`; the file is not touched.
 - There is **no destructive fallback** (never drop and recreate).
 
@@ -193,6 +217,10 @@ excluded. With 1,000 products, the first list emission took 20 ms and a search
   pricing that point to it. The delete dialog names how many there are.
 - Units in use may be renamed but not changed in dimension or factor, and
   cannot be deleted.
+- From Day 3, a product or size that holds stock cannot be deleted. A
+  product with a stock pool cannot change kind, stock policy or base unit.
+  Deleting a zero-stock product deactivates its pools and keeps their
+  history.
 - SKUs and barcodes of deleted items stay **reserved** (never reused), so a
   future server cannot confuse them.
 - Deleting a category that products use requires choosing where they go
@@ -303,6 +331,131 @@ BarcodeCamera  ◄── MobileScannerCamera (mobile_scanner, bundled ML Kit)
 - **Not built**: transactions, balances, ledgers, references, API,
   credentials, OTP, network. Those are Day 6.
 
+## Inventory (Day 3)
+
+Code: `mobile/lib/features/inventory/` (`domain/stock_math.dart`,
+`domain/inventory_models.dart`, `data/inventory_ledger.dart`,
+`data/inventory_repository.dart`, `presentation/…`).
+
+**Pools.** Stock is kept per **pool** (`inventory_items`), never per product
+name. Pool kinds:
+
+- **product**: one or more sizes of a tracked product. Several sizes on one
+  pool means a shared bulk stock, such as oil sold by 250 mL and 500 mL from
+  5 L. Availability per size is `floor(on hand ÷ size)` and is never added
+  across sizes.
+- **finished**: packs repacked in the store.
+- **supply**: paper or cups used by services.
+- **container**: empty returnable bottles.
+
+Only `tracked`, `bulk_shared` and `prepared` merchandise can have pools.
+Services, charges and `not_tracked` items never have stock. Quantities are
+integer base units (piece, gram, mL) and values are integer centavos, with
+`BigInt` intermediates and a 2^50 bound.
+
+**Ledger.** Every change is a posted **document** with one or more
+**movements**. Both are append-only and never edited or deleted. The balance
+row is a cache: it is updated in the same transaction under its `version`,
+and `reconcile()` checks it against the movements. Corrections are new
+documents (adjustment, count, cost correction, reversal).
+
+**Costing** (perpetual weighted average on carrying value):
+
+- A receipt adds quantity and its actual total cost.
+- An issue of `q` from `Q` takes `round_half_up(V × q ÷ Q)`, or all of `V`
+  when `q = Q`.
+- Stock with an unknown cost is tracked separately (`unknown_cost_quantity`)
+  and never counted as ₱0. Issues take unknown and known stock in
+  proportion. Any valuation that includes it is shown as **incomplete**.
+- A cost correction is a value-only document with a required note.
+- A repack allocates value to outputs by largest remainder.
+- Explicit waste removes its share of value; it is not capitalized into the
+  packs.
+- A repack whose source mixes known and unknown cost is refused.
+
+**Commands** (`InventoryLedger`):
+
+- configuration: `createProductPool`, `createSupplyItem`, `updateItem`,
+  `mapVariant` / `unmapVariant`, `linkContainer`, `linkSupply`;
+- postings: `postOpening`, `receive`, `adjust`, `count`, `repack`,
+  `exchangeContainers`, `correctCost`, `reverse`.
+
+Each posting:
+
+1. checks idempotency (`operation_id` and a SHA-256 of the canonical
+   payload; a replay returns the first result, different content is
+   refused);
+2. re-reads the balances;
+3. computes the deltas;
+4. inserts the document, then the movements, then the outbox entries;
+5. updates the balances under their versions;
+6. marks pools initialized.
+
+Any error rolls everything back.
+
+**Locking and transactions.** The ledger takes no lock itself.
+`InventoryRepository.post(fn)` holds the `WriteLock` and opens one
+transaction. Day 4 checkout should call the ledger inside its own sale
+transaction, so there is no nested lock and no second commit.
+
+**Rules:**
+
+- Opening stock is recorded once per pool. A zero opening initializes the
+  pool without a movement.
+- Before the first count, a pool shows "not counted yet". A receipt into
+  such a pool needs an explicit **"the shelf was empty"**, which posts its
+  own zero opening.
+- Stock never goes below zero.
+- A count carries the balance version it was based on, so a stale count is
+  refused.
+- An undo (reversal) is allowed once, never for openings or reversals, and
+  only while the pool has no later movements.
+- A product or size with stock cannot be deleted.
+- Kind, stock policy and base unit lock once a pool exists.
+
+**Bottles.** Full bottles are counted only in the drink's pool. Empties are
+a separate container pool, linked to the drink sizes. A supplier exchange
+receives full drinks and issues empties in one document. `deposit_rules`
+stays customer-deposit configuration; deposits are not stock.
+
+**Supplies.** A supply link (service size → supply pool, quantity per
+service) is refused when it would deduct the same stock twice: the size's
+own pool, or a tracked add-on of that size. `previewConsumption` is the
+read-only Day 4 contract.
+
+**Status and valuation.**
+
+| Status | Meaning |
+|---|---|
+| not counted yet | uninitialized |
+| out | initialized and 0 |
+| low | `0 < quantity ≤ threshold`; a threshold of 0 turns it off |
+| in stock | above the threshold |
+
+Valuation sums the known value once per pool, grouped by kind, and flags
+pools with unknown cost or not yet counted. It shows **current** value only;
+it is not profit.
+
+**UI.**
+
+- Home → **Imbentaryo**, a list landing: scan stock in, multi-line stock in,
+  low filter, search, and status and kind chips.
+- Each item has a ⋮ menu of drawers.
+- History is a paged screen with type filters and undo.
+- Cost correction and valuation appear in owner mode only. This is a
+  display preference, not authorization.
+
+**Performance** (Windows PC, file SQLite, 10,220 movements):
+
+| Operation | Time |
+|---|---|
+| Barcode lookup + stock | 11 ms |
+| First history page | 4 ms |
+| Low-stock filter | 17 ms |
+| Valuation | 10 ms |
+
+See the Day 3 summary for the full table.
+
 ## Photos
 
 - Taken or chosen with `image_picker` (resized to ≤ 1200 px, quality 80), then
@@ -338,6 +491,10 @@ nothing unlisted, SHA-256 match, schema not newer, same profile (demo/real),
 same store, and every row of every store-scoped table belongs to that store.
 An older snapshot is migrated **in staging**, then
 `integrity_check`, `foreign_key_check` and photo references are verified.
+From v5, the inventory ledger is reconciled too: each cached balance must
+equal the sum of its movements and the last movement's after-values, no
+value may be negative, and every pool needs a balance row. Otherwise the
+archive is refused as corrupt.
 
 **Restore swap**: the owner confirms (shows store, date and product count, and
 warns that everything is replaced) → a verified safety backup of the current
@@ -368,11 +525,15 @@ restored into a real store or the reverse.
 Every syncable write inserts the business rows **and** their outbox entries in
 one transaction (store, category, product, product_variant, product_photo,
 and from Revision 3 unit_definition, service_pricing, addon_link,
-deposit_rule, favorite, financial_service, fee_tier).
+deposit_rule, favorite, financial_service, fee_tier, and from Day 3
+inventory_item, inventory_variant_map, inventory_container_link,
+inventory_supply_link, inventory_document, inventory_movement).
 Entries get a monotonic `sequence`; creates are recorded parent-first and
 deletes children-first, so a future server can apply them in order. Deletes
-are tombstones. Payloads carry `payload_version` 3 (older entries keep the version they were
-written with). There is no retry worker,
+are tombstones. An inventory document is recorded before its movements.
+Cached balances are **not** synced; they are derived from movements.
+Payloads carry `payload_version` 4 from Day 3 (older entries keep the
+version they were written with). There is no retry worker,
 transport or acknowledgement.
 
 ### Future protocol (to design with the backend; not built)
@@ -396,7 +557,9 @@ transport or acknowledgement.
   Product list, form, calculator and detail drawers are tested at 320dp with
   200% text. So are the scan screen, favorites, units, the fee form
   and the price preview. Favorites and the scan screen also pass the
-  tap-target, label and contrast guideline checks.
+  tap-target, label and contrast guideline checks. The inventory landing,
+  adjustment and stock-in drawers are tested at 320dp with 200% text; the
+  landing passes the tap-target and label checks.
 - Icons always have text or a tooltip; warnings (below cost, errors) are text,
   not color alone, and are announced as live regions.
 - Owner/Simple mode is a **display preference only, not authorization**.

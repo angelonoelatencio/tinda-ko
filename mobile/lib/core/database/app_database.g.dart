@@ -10506,6 +10506,4960 @@ class FeeTiersCompanion extends UpdateCompanion<FeeTierRow> {
   }
 }
 
+class $InventoryItemsTable extends InventoryItems
+    with TableInfo<$InventoryItemsTable, InventoryItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _itemKindMeta = const VerificationMeta(
+    'itemKind',
+  );
+  @override
+  late final GeneratedColumn<String> itemKind = GeneratedColumn<String>(
+    'item_kind',
+    aliasedName,
+    false,
+    check: () =>
+        itemKind.isIn(const ['product', 'finished', 'supply', 'container']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dimensionMeta = const VerificationMeta(
+    'dimension',
+  );
+  @override
+  late final GeneratedColumn<String> dimension = GeneratedColumn<String>(
+    'dimension',
+    aliasedName,
+    false,
+    check: () => dimension.isIn(const ['count', 'mass', 'volume']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reorderThresholdMeta = const VerificationMeta(
+    'reorderThreshold',
+  );
+  @override
+  late final GeneratedColumn<int> reorderThreshold = GeneratedColumn<int>(
+    'reorder_threshold',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(reorderThreshold).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _initializedAtUtcMeta = const VerificationMeta(
+    'initializedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> initializedAtUtc = GeneratedColumn<int>(
+    'initialized_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    itemKind,
+    productId,
+    label,
+    dimension,
+    reorderThreshold,
+    active,
+    initializedAtUtc,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('item_kind')) {
+      context.handle(
+        _itemKindMeta,
+        itemKind.isAcceptableOrUnknown(data['item_kind']!, _itemKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemKindMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('dimension')) {
+      context.handle(
+        _dimensionMeta,
+        dimension.isAcceptableOrUnknown(data['dimension']!, _dimensionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dimensionMeta);
+    }
+    if (data.containsKey('reorder_threshold')) {
+      context.handle(
+        _reorderThresholdMeta,
+        reorderThreshold.isAcceptableOrUnknown(
+          data['reorder_threshold']!,
+          _reorderThresholdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('initialized_at_utc')) {
+      context.handle(
+        _initializedAtUtcMeta,
+        initializedAtUtc.isAcceptableOrUnknown(
+          data['initialized_at_utc']!,
+          _initializedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, storeId},
+  ];
+  @override
+  InventoryItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      itemKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_kind'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
+      dimension: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dimension'],
+      )!,
+      reorderThreshold: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reorder_threshold'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      initializedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}initialized_at_utc'],
+      ),
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $InventoryItemsTable createAlias(String alias) {
+    return $InventoryItemsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryItemRow extends DataClass
+    implements Insertable<InventoryItemRow> {
+  final String id;
+  final String storeId;
+
+  /// `product` (stock of a product as bought), `finished` (repacked or
+  /// portioned stock of a product), `supply` or `container` (empties).
+  final String itemKind;
+  final String? productId;
+
+  /// Required for supplies/containers; optional extra name for a product
+  /// pool (e.g. "bulk" or "repacked 250 mL").
+  final String? label;
+
+  /// `count`, `mass` or `volume`.
+  final String dimension;
+
+  /// Low-stock threshold in base units; 0 disables the low alert.
+  final int reorderThreshold;
+  final bool active;
+
+  /// Set by the opening document. NULL = not yet initialized (unknown
+  /// stock), which is different from an initialized zero.
+  final int? initializedAtUtc;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const InventoryItemRow({
+    required this.id,
+    required this.storeId,
+    required this.itemKind,
+    this.productId,
+    this.label,
+    required this.dimension,
+    required this.reorderThreshold,
+    required this.active,
+    this.initializedAtUtc,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['item_kind'] = Variable<String>(itemKind);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
+    map['dimension'] = Variable<String>(dimension);
+    map['reorder_threshold'] = Variable<int>(reorderThreshold);
+    map['active'] = Variable<bool>(active);
+    if (!nullToAbsent || initializedAtUtc != null) {
+      map['initialized_at_utc'] = Variable<int>(initializedAtUtc);
+    }
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  InventoryItemsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryItemsCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      itemKind: Value(itemKind),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
+      dimension: Value(dimension),
+      reorderThreshold: Value(reorderThreshold),
+      active: Value(active),
+      initializedAtUtc: initializedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(initializedAtUtc),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory InventoryItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryItemRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      itemKind: serializer.fromJson<String>(json['itemKind']),
+      productId: serializer.fromJson<String?>(json['productId']),
+      label: serializer.fromJson<String?>(json['label']),
+      dimension: serializer.fromJson<String>(json['dimension']),
+      reorderThreshold: serializer.fromJson<int>(json['reorderThreshold']),
+      active: serializer.fromJson<bool>(json['active']),
+      initializedAtUtc: serializer.fromJson<int?>(json['initializedAtUtc']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'itemKind': serializer.toJson<String>(itemKind),
+      'productId': serializer.toJson<String?>(productId),
+      'label': serializer.toJson<String?>(label),
+      'dimension': serializer.toJson<String>(dimension),
+      'reorderThreshold': serializer.toJson<int>(reorderThreshold),
+      'active': serializer.toJson<bool>(active),
+      'initializedAtUtc': serializer.toJson<int?>(initializedAtUtc),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  InventoryItemRow copyWith({
+    String? id,
+    String? storeId,
+    String? itemKind,
+    Value<String?> productId = const Value.absent(),
+    Value<String?> label = const Value.absent(),
+    String? dimension,
+    int? reorderThreshold,
+    bool? active,
+    Value<int?> initializedAtUtc = const Value.absent(),
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => InventoryItemRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    itemKind: itemKind ?? this.itemKind,
+    productId: productId.present ? productId.value : this.productId,
+    label: label.present ? label.value : this.label,
+    dimension: dimension ?? this.dimension,
+    reorderThreshold: reorderThreshold ?? this.reorderThreshold,
+    active: active ?? this.active,
+    initializedAtUtc: initializedAtUtc.present
+        ? initializedAtUtc.value
+        : this.initializedAtUtc,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  InventoryItemRow copyWithCompanion(InventoryItemsCompanion data) {
+    return InventoryItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      itemKind: data.itemKind.present ? data.itemKind.value : this.itemKind,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      label: data.label.present ? data.label.value : this.label,
+      dimension: data.dimension.present ? data.dimension.value : this.dimension,
+      reorderThreshold: data.reorderThreshold.present
+          ? data.reorderThreshold.value
+          : this.reorderThreshold,
+      active: data.active.present ? data.active.value : this.active,
+      initializedAtUtc: data.initializedAtUtc.present
+          ? data.initializedAtUtc.value
+          : this.initializedAtUtc,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryItemRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('itemKind: $itemKind, ')
+          ..write('productId: $productId, ')
+          ..write('label: $label, ')
+          ..write('dimension: $dimension, ')
+          ..write('reorderThreshold: $reorderThreshold, ')
+          ..write('active: $active, ')
+          ..write('initializedAtUtc: $initializedAtUtc, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    itemKind,
+    productId,
+    label,
+    dimension,
+    reorderThreshold,
+    active,
+    initializedAtUtc,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryItemRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.itemKind == this.itemKind &&
+          other.productId == this.productId &&
+          other.label == this.label &&
+          other.dimension == this.dimension &&
+          other.reorderThreshold == this.reorderThreshold &&
+          other.active == this.active &&
+          other.initializedAtUtc == this.initializedAtUtc &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class InventoryItemsCompanion extends UpdateCompanion<InventoryItemRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> itemKind;
+  final Value<String?> productId;
+  final Value<String?> label;
+  final Value<String> dimension;
+  final Value<int> reorderThreshold;
+  final Value<bool> active;
+  final Value<int?> initializedAtUtc;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const InventoryItemsCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.itemKind = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.dimension = const Value.absent(),
+    this.reorderThreshold = const Value.absent(),
+    this.active = const Value.absent(),
+    this.initializedAtUtc = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryItemsCompanion.insert({
+    required String id,
+    required String storeId,
+    required String itemKind,
+    this.productId = const Value.absent(),
+    this.label = const Value.absent(),
+    required String dimension,
+    this.reorderThreshold = const Value.absent(),
+    this.active = const Value.absent(),
+    this.initializedAtUtc = const Value.absent(),
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       itemKind = Value(itemKind),
+       dimension = Value(dimension),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<InventoryItemRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? itemKind,
+    Expression<String>? productId,
+    Expression<String>? label,
+    Expression<String>? dimension,
+    Expression<int>? reorderThreshold,
+    Expression<bool>? active,
+    Expression<int>? initializedAtUtc,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (itemKind != null) 'item_kind': itemKind,
+      if (productId != null) 'product_id': productId,
+      if (label != null) 'label': label,
+      if (dimension != null) 'dimension': dimension,
+      if (reorderThreshold != null) 'reorder_threshold': reorderThreshold,
+      if (active != null) 'active': active,
+      if (initializedAtUtc != null) 'initialized_at_utc': initializedAtUtc,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? itemKind,
+    Value<String?>? productId,
+    Value<String?>? label,
+    Value<String>? dimension,
+    Value<int>? reorderThreshold,
+    Value<bool>? active,
+    Value<int?>? initializedAtUtc,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventoryItemsCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      itemKind: itemKind ?? this.itemKind,
+      productId: productId ?? this.productId,
+      label: label ?? this.label,
+      dimension: dimension ?? this.dimension,
+      reorderThreshold: reorderThreshold ?? this.reorderThreshold,
+      active: active ?? this.active,
+      initializedAtUtc: initializedAtUtc ?? this.initializedAtUtc,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (itemKind.present) {
+      map['item_kind'] = Variable<String>(itemKind.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (dimension.present) {
+      map['dimension'] = Variable<String>(dimension.value);
+    }
+    if (reorderThreshold.present) {
+      map['reorder_threshold'] = Variable<int>(reorderThreshold.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (initializedAtUtc.present) {
+      map['initialized_at_utc'] = Variable<int>(initializedAtUtc.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('itemKind: $itemKind, ')
+          ..write('productId: $productId, ')
+          ..write('label: $label, ')
+          ..write('dimension: $dimension, ')
+          ..write('reorderThreshold: $reorderThreshold, ')
+          ..write('active: $active, ')
+          ..write('initializedAtUtc: $initializedAtUtc, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryVariantMapsTable extends InventoryVariantMaps
+    with TableInfo<$InventoryVariantMapsTable, InventoryVariantMapRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryVariantMapsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _variantIdMeta = const VerificationMeta(
+    'variantId',
+  );
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+    'variant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityPerUnitMeta = const VerificationMeta(
+    'quantityPerUnit',
+  );
+  @override
+  late final GeneratedColumn<int> quantityPerUnit = GeneratedColumn<int>(
+    'quantity_per_unit',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantityPerUnit).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    variantId,
+    itemId,
+    quantityPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_variant_maps';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryVariantMapRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(
+        _variantIdMeta,
+        variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_variantIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('quantity_per_unit')) {
+      context.handle(
+        _quantityPerUnitMeta,
+        quantityPerUnit.isAcceptableOrUnknown(
+          data['quantity_per_unit']!,
+          _quantityPerUnitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityPerUnitMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventoryVariantMapRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryVariantMapRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      variantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      quantityPerUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_per_unit'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $InventoryVariantMapsTable createAlias(String alias) {
+    return $InventoryVariantMapsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryVariantMapRow extends DataClass
+    implements Insertable<InventoryVariantMapRow> {
+  final String id;
+  final String storeId;
+  final String variantId;
+  final String itemId;
+  final int quantityPerUnit;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const InventoryVariantMapRow({
+    required this.id,
+    required this.storeId,
+    required this.variantId,
+    required this.itemId,
+    required this.quantityPerUnit,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['variant_id'] = Variable<String>(variantId);
+    map['item_id'] = Variable<String>(itemId);
+    map['quantity_per_unit'] = Variable<int>(quantityPerUnit);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  InventoryVariantMapsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryVariantMapsCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      variantId: Value(variantId),
+      itemId: Value(itemId),
+      quantityPerUnit: Value(quantityPerUnit),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory InventoryVariantMapRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryVariantMapRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      variantId: serializer.fromJson<String>(json['variantId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      quantityPerUnit: serializer.fromJson<int>(json['quantityPerUnit']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'variantId': serializer.toJson<String>(variantId),
+      'itemId': serializer.toJson<String>(itemId),
+      'quantityPerUnit': serializer.toJson<int>(quantityPerUnit),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  InventoryVariantMapRow copyWith({
+    String? id,
+    String? storeId,
+    String? variantId,
+    String? itemId,
+    int? quantityPerUnit,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => InventoryVariantMapRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    variantId: variantId ?? this.variantId,
+    itemId: itemId ?? this.itemId,
+    quantityPerUnit: quantityPerUnit ?? this.quantityPerUnit,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  InventoryVariantMapRow copyWithCompanion(InventoryVariantMapsCompanion data) {
+    return InventoryVariantMapRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      quantityPerUnit: data.quantityPerUnit.present
+          ? data.quantityPerUnit.value
+          : this.quantityPerUnit,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryVariantMapRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('variantId: $variantId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantityPerUnit: $quantityPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    variantId,
+    itemId,
+    quantityPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryVariantMapRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.variantId == this.variantId &&
+          other.itemId == this.itemId &&
+          other.quantityPerUnit == this.quantityPerUnit &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class InventoryVariantMapsCompanion
+    extends UpdateCompanion<InventoryVariantMapRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> variantId;
+  final Value<String> itemId;
+  final Value<int> quantityPerUnit;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const InventoryVariantMapsCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.variantId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.quantityPerUnit = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryVariantMapsCompanion.insert({
+    required String id,
+    required String storeId,
+    required String variantId,
+    required String itemId,
+    required int quantityPerUnit,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       variantId = Value(variantId),
+       itemId = Value(itemId),
+       quantityPerUnit = Value(quantityPerUnit),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<InventoryVariantMapRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? variantId,
+    Expression<String>? itemId,
+    Expression<int>? quantityPerUnit,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (variantId != null) 'variant_id': variantId,
+      if (itemId != null) 'item_id': itemId,
+      if (quantityPerUnit != null) 'quantity_per_unit': quantityPerUnit,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryVariantMapsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? variantId,
+    Value<String>? itemId,
+    Value<int>? quantityPerUnit,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventoryVariantMapsCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      variantId: variantId ?? this.variantId,
+      itemId: itemId ?? this.itemId,
+      quantityPerUnit: quantityPerUnit ?? this.quantityPerUnit,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (quantityPerUnit.present) {
+      map['quantity_per_unit'] = Variable<int>(quantityPerUnit.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryVariantMapsCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('variantId: $variantId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantityPerUnit: $quantityPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryBalancesTable extends InventoryBalances
+    with TableInfo<$InventoryBalancesTable, InventoryBalanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryBalancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<int> quantity = GeneratedColumn<int>(
+    'quantity',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantity).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unknownCostQuantityMeta =
+      const VerificationMeta('unknownCostQuantity');
+  @override
+  late final GeneratedColumn<int> unknownCostQuantity = GeneratedColumn<int>(
+    'unknown_cost_quantity',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(unknownCostQuantity).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueCentavosMeta = const VerificationMeta(
+    'valueCentavos',
+  );
+  @override
+  late final GeneratedColumn<int> valueCentavos = GeneratedColumn<int>(
+    'value_centavos',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(valueCentavos).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSequenceMeta = const VerificationMeta(
+    'lastSequence',
+  );
+  @override
+  late final GeneratedColumn<int> lastSequence = GeneratedColumn<int>(
+    'last_sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    itemId,
+    storeId,
+    quantity,
+    unknownCostQuantity,
+    valueCentavos,
+    lastSequence,
+    updatedAtUtc,
+    version,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_balances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryBalanceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('unknown_cost_quantity')) {
+      context.handle(
+        _unknownCostQuantityMeta,
+        unknownCostQuantity.isAcceptableOrUnknown(
+          data['unknown_cost_quantity']!,
+          _unknownCostQuantityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unknownCostQuantityMeta);
+    }
+    if (data.containsKey('value_centavos')) {
+      context.handle(
+        _valueCentavosMeta,
+        valueCentavos.isAcceptableOrUnknown(
+          data['value_centavos']!,
+          _valueCentavosMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_valueCentavosMeta);
+    }
+    if (data.containsKey('last_sequence')) {
+      context.handle(
+        _lastSequenceMeta,
+        lastSequence.isAcceptableOrUnknown(
+          data['last_sequence']!,
+          _lastSequenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId};
+  @override
+  InventoryBalanceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryBalanceRow(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity'],
+      )!,
+      unknownCostQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unknown_cost_quantity'],
+      )!,
+      valueCentavos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value_centavos'],
+      )!,
+      lastSequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_sequence'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryBalancesTable createAlias(String alias) {
+    return $InventoryBalancesTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryBalanceRow extends DataClass
+    implements Insertable<InventoryBalanceRow> {
+  final String itemId;
+  final String storeId;
+  final int quantity;
+  final int unknownCostQuantity;
+  final int valueCentavos;
+
+  /// Sequence of the last movement applied.
+  final int lastSequence;
+  final int updatedAtUtc;
+  final int version;
+  const InventoryBalanceRow({
+    required this.itemId,
+    required this.storeId,
+    required this.quantity,
+    required this.unknownCostQuantity,
+    required this.valueCentavos,
+    required this.lastSequence,
+    required this.updatedAtUtc,
+    required this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['store_id'] = Variable<String>(storeId);
+    map['quantity'] = Variable<int>(quantity);
+    map['unknown_cost_quantity'] = Variable<int>(unknownCostQuantity);
+    map['value_centavos'] = Variable<int>(valueCentavos);
+    map['last_sequence'] = Variable<int>(lastSequence);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    return map;
+  }
+
+  InventoryBalancesCompanion toCompanion(bool nullToAbsent) {
+    return InventoryBalancesCompanion(
+      itemId: Value(itemId),
+      storeId: Value(storeId),
+      quantity: Value(quantity),
+      unknownCostQuantity: Value(unknownCostQuantity),
+      valueCentavos: Value(valueCentavos),
+      lastSequence: Value(lastSequence),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+    );
+  }
+
+  factory InventoryBalanceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryBalanceRow(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      quantity: serializer.fromJson<int>(json['quantity']),
+      unknownCostQuantity: serializer.fromJson<int>(
+        json['unknownCostQuantity'],
+      ),
+      valueCentavos: serializer.fromJson<int>(json['valueCentavos']),
+      lastSequence: serializer.fromJson<int>(json['lastSequence']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'storeId': serializer.toJson<String>(storeId),
+      'quantity': serializer.toJson<int>(quantity),
+      'unknownCostQuantity': serializer.toJson<int>(unknownCostQuantity),
+      'valueCentavos': serializer.toJson<int>(valueCentavos),
+      'lastSequence': serializer.toJson<int>(lastSequence),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+    };
+  }
+
+  InventoryBalanceRow copyWith({
+    String? itemId,
+    String? storeId,
+    int? quantity,
+    int? unknownCostQuantity,
+    int? valueCentavos,
+    int? lastSequence,
+    int? updatedAtUtc,
+    int? version,
+  }) => InventoryBalanceRow(
+    itemId: itemId ?? this.itemId,
+    storeId: storeId ?? this.storeId,
+    quantity: quantity ?? this.quantity,
+    unknownCostQuantity: unknownCostQuantity ?? this.unknownCostQuantity,
+    valueCentavos: valueCentavos ?? this.valueCentavos,
+    lastSequence: lastSequence ?? this.lastSequence,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+  );
+  InventoryBalanceRow copyWithCompanion(InventoryBalancesCompanion data) {
+    return InventoryBalanceRow(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      unknownCostQuantity: data.unknownCostQuantity.present
+          ? data.unknownCostQuantity.value
+          : this.unknownCostQuantity,
+      valueCentavos: data.valueCentavos.present
+          ? data.valueCentavos.value
+          : this.valueCentavos,
+      lastSequence: data.lastSequence.present
+          ? data.lastSequence.value
+          : this.lastSequence,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryBalanceRow(')
+          ..write('itemId: $itemId, ')
+          ..write('storeId: $storeId, ')
+          ..write('quantity: $quantity, ')
+          ..write('unknownCostQuantity: $unknownCostQuantity, ')
+          ..write('valueCentavos: $valueCentavos, ')
+          ..write('lastSequence: $lastSequence, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    itemId,
+    storeId,
+    quantity,
+    unknownCostQuantity,
+    valueCentavos,
+    lastSequence,
+    updatedAtUtc,
+    version,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryBalanceRow &&
+          other.itemId == this.itemId &&
+          other.storeId == this.storeId &&
+          other.quantity == this.quantity &&
+          other.unknownCostQuantity == this.unknownCostQuantity &&
+          other.valueCentavos == this.valueCentavos &&
+          other.lastSequence == this.lastSequence &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version);
+}
+
+class InventoryBalancesCompanion extends UpdateCompanion<InventoryBalanceRow> {
+  final Value<String> itemId;
+  final Value<String> storeId;
+  final Value<int> quantity;
+  final Value<int> unknownCostQuantity;
+  final Value<int> valueCentavos;
+  final Value<int> lastSequence;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int> rowid;
+  const InventoryBalancesCompanion({
+    this.itemId = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.unknownCostQuantity = const Value.absent(),
+    this.valueCentavos = const Value.absent(),
+    this.lastSequence = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryBalancesCompanion.insert({
+    required String itemId,
+    required String storeId,
+    required int quantity,
+    required int unknownCostQuantity,
+    required int valueCentavos,
+    this.lastSequence = const Value.absent(),
+    required int updatedAtUtc,
+    required int version,
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       storeId = Value(storeId),
+       quantity = Value(quantity),
+       unknownCostQuantity = Value(unknownCostQuantity),
+       valueCentavos = Value(valueCentavos),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<InventoryBalanceRow> custom({
+    Expression<String>? itemId,
+    Expression<String>? storeId,
+    Expression<int>? quantity,
+    Expression<int>? unknownCostQuantity,
+    Expression<int>? valueCentavos,
+    Expression<int>? lastSequence,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (storeId != null) 'store_id': storeId,
+      if (quantity != null) 'quantity': quantity,
+      if (unknownCostQuantity != null)
+        'unknown_cost_quantity': unknownCostQuantity,
+      if (valueCentavos != null) 'value_centavos': valueCentavos,
+      if (lastSequence != null) 'last_sequence': lastSequence,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryBalancesCompanion copyWith({
+    Value<String>? itemId,
+    Value<String>? storeId,
+    Value<int>? quantity,
+    Value<int>? unknownCostQuantity,
+    Value<int>? valueCentavos,
+    Value<int>? lastSequence,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int>? rowid,
+  }) {
+    return InventoryBalancesCompanion(
+      itemId: itemId ?? this.itemId,
+      storeId: storeId ?? this.storeId,
+      quantity: quantity ?? this.quantity,
+      unknownCostQuantity: unknownCostQuantity ?? this.unknownCostQuantity,
+      valueCentavos: valueCentavos ?? this.valueCentavos,
+      lastSequence: lastSequence ?? this.lastSequence,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<int>(quantity.value);
+    }
+    if (unknownCostQuantity.present) {
+      map['unknown_cost_quantity'] = Variable<int>(unknownCostQuantity.value);
+    }
+    if (valueCentavos.present) {
+      map['value_centavos'] = Variable<int>(valueCentavos.value);
+    }
+    if (lastSequence.present) {
+      map['last_sequence'] = Variable<int>(lastSequence.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryBalancesCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('storeId: $storeId, ')
+          ..write('quantity: $quantity, ')
+          ..write('unknownCostQuantity: $unknownCostQuantity, ')
+          ..write('valueCentavos: $valueCentavos, ')
+          ..write('lastSequence: $lastSequence, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryDocumentsTable extends InventoryDocuments
+    with TableInfo<$InventoryDocumentsTable, InventoryDocumentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadHashMeta = const VerificationMeta(
+    'payloadHash',
+  );
+  @override
+  late final GeneratedColumn<String> payloadHash = GeneratedColumn<String>(
+    'payload_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta(
+    'docType',
+  );
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    check: () => docType.isIn(const [
+      'opening',
+      'receipt',
+      'adjustment',
+      'count',
+      'repack',
+      'container_exchange',
+      'cost_correction',
+      'reversal',
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 80),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _businessDateMeta = const VerificationMeta(
+    'businessDate',
+  );
+  @override
+  late final GeneratedColumn<String> businessDate = GeneratedColumn<String>(
+    'business_date',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wasteQuantityMeta = const VerificationMeta(
+    'wasteQuantity',
+  );
+  @override
+  late final GeneratedColumn<int> wasteQuantity = GeneratedColumn<int>(
+    'waste_quantity',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(wasteQuantity).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wasteValueCentavosMeta =
+      const VerificationMeta('wasteValueCentavos');
+  @override
+  late final GeneratedColumn<int> wasteValueCentavos = GeneratedColumn<int>(
+    'waste_value_centavos',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(wasteValueCentavos).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reversesDocumentIdMeta =
+      const VerificationMeta('reversesDocumentId');
+  @override
+  late final GeneratedColumn<String> reversesDocumentId =
+      GeneratedColumn<String>(
+        'reverses_document_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _sequenceMeta = const VerificationMeta(
+    'sequence',
+  );
+  @override
+  late final GeneratedColumn<int> sequence = GeneratedColumn<int>(
+    'sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _postedAtUtcMeta = const VerificationMeta(
+    'postedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> postedAtUtc = GeneratedColumn<int>(
+    'posted_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    deviceId,
+    operationId,
+    payloadHash,
+    docType,
+    reason,
+    reference,
+    notes,
+    businessDate,
+    wasteQuantity,
+    wasteValueCentavos,
+    reversesDocumentId,
+    sequence,
+    postedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryDocumentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationIdMeta);
+    }
+    if (data.containsKey('payload_hash')) {
+      context.handle(
+        _payloadHashMeta,
+        payloadHash.isAcceptableOrUnknown(
+          data['payload_hash']!,
+          _payloadHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadHashMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(
+        _docTypeMeta,
+        docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docTypeMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('business_date')) {
+      context.handle(
+        _businessDateMeta,
+        businessDate.isAcceptableOrUnknown(
+          data['business_date']!,
+          _businessDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('waste_quantity')) {
+      context.handle(
+        _wasteQuantityMeta,
+        wasteQuantity.isAcceptableOrUnknown(
+          data['waste_quantity']!,
+          _wasteQuantityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('waste_value_centavos')) {
+      context.handle(
+        _wasteValueCentavosMeta,
+        wasteValueCentavos.isAcceptableOrUnknown(
+          data['waste_value_centavos']!,
+          _wasteValueCentavosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reverses_document_id')) {
+      context.handle(
+        _reversesDocumentIdMeta,
+        reversesDocumentId.isAcceptableOrUnknown(
+          data['reverses_document_id']!,
+          _reversesDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sequence')) {
+      context.handle(
+        _sequenceMeta,
+        sequence.isAcceptableOrUnknown(data['sequence']!, _sequenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sequenceMeta);
+    }
+    if (data.containsKey('posted_at_utc')) {
+      context.handle(
+        _postedAtUtcMeta,
+        postedAtUtc.isAcceptableOrUnknown(
+          data['posted_at_utc']!,
+          _postedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_postedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, storeId},
+  ];
+  @override
+  InventoryDocumentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryDocumentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      )!,
+      payloadHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_hash'],
+      )!,
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      businessDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_date'],
+      ),
+      wasteQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}waste_quantity'],
+      ),
+      wasteValueCentavos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}waste_value_centavos'],
+      ),
+      reversesDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reverses_document_id'],
+      ),
+      sequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequence'],
+      )!,
+      postedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}posted_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryDocumentsTable createAlias(String alias) {
+    return $InventoryDocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryDocumentRow extends DataClass
+    implements Insertable<InventoryDocumentRow> {
+  final String id;
+  final String storeId;
+  final String deviceId;
+
+  /// Idempotency key chosen by the caller (one per intended posting).
+  final String operationId;
+
+  /// SHA-256 of the canonical command; a retry with the same operation id
+  /// must carry the same payload.
+  final String payloadHash;
+  final String docType;
+
+  /// Adjustment reason: count, damage, expiry, loss, supplier_return,
+  /// found, other.
+  final String? reason;
+  final String? reference;
+  final String? notes;
+
+  /// Optional local business date, `YYYY-MM-DD`.
+  final String? businessDate;
+
+  /// Repack: base units of source written off as waste, and the carrying
+  /// value removed with it (kept for the Day 7 expense report).
+  final int? wasteQuantity;
+  final int? wasteValueCentavos;
+  final String? reversesDocumentId;
+  final int sequence;
+  final int postedAtUtc;
+  const InventoryDocumentRow({
+    required this.id,
+    required this.storeId,
+    required this.deviceId,
+    required this.operationId,
+    required this.payloadHash,
+    required this.docType,
+    this.reason,
+    this.reference,
+    this.notes,
+    this.businessDate,
+    this.wasteQuantity,
+    this.wasteValueCentavos,
+    this.reversesDocumentId,
+    required this.sequence,
+    required this.postedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['operation_id'] = Variable<String>(operationId);
+    map['payload_hash'] = Variable<String>(payloadHash);
+    map['doc_type'] = Variable<String>(docType);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || businessDate != null) {
+      map['business_date'] = Variable<String>(businessDate);
+    }
+    if (!nullToAbsent || wasteQuantity != null) {
+      map['waste_quantity'] = Variable<int>(wasteQuantity);
+    }
+    if (!nullToAbsent || wasteValueCentavos != null) {
+      map['waste_value_centavos'] = Variable<int>(wasteValueCentavos);
+    }
+    if (!nullToAbsent || reversesDocumentId != null) {
+      map['reverses_document_id'] = Variable<String>(reversesDocumentId);
+    }
+    map['sequence'] = Variable<int>(sequence);
+    map['posted_at_utc'] = Variable<int>(postedAtUtc);
+    return map;
+  }
+
+  InventoryDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryDocumentsCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      deviceId: Value(deviceId),
+      operationId: Value(operationId),
+      payloadHash: Value(payloadHash),
+      docType: Value(docType),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      businessDate: businessDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessDate),
+      wasteQuantity: wasteQuantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wasteQuantity),
+      wasteValueCentavos: wasteValueCentavos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wasteValueCentavos),
+      reversesDocumentId: reversesDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reversesDocumentId),
+      sequence: Value(sequence),
+      postedAtUtc: Value(postedAtUtc),
+    );
+  }
+
+  factory InventoryDocumentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryDocumentRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      operationId: serializer.fromJson<String>(json['operationId']),
+      payloadHash: serializer.fromJson<String>(json['payloadHash']),
+      docType: serializer.fromJson<String>(json['docType']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      businessDate: serializer.fromJson<String?>(json['businessDate']),
+      wasteQuantity: serializer.fromJson<int?>(json['wasteQuantity']),
+      wasteValueCentavos: serializer.fromJson<int?>(json['wasteValueCentavos']),
+      reversesDocumentId: serializer.fromJson<String?>(
+        json['reversesDocumentId'],
+      ),
+      sequence: serializer.fromJson<int>(json['sequence']),
+      postedAtUtc: serializer.fromJson<int>(json['postedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'operationId': serializer.toJson<String>(operationId),
+      'payloadHash': serializer.toJson<String>(payloadHash),
+      'docType': serializer.toJson<String>(docType),
+      'reason': serializer.toJson<String?>(reason),
+      'reference': serializer.toJson<String?>(reference),
+      'notes': serializer.toJson<String?>(notes),
+      'businessDate': serializer.toJson<String?>(businessDate),
+      'wasteQuantity': serializer.toJson<int?>(wasteQuantity),
+      'wasteValueCentavos': serializer.toJson<int?>(wasteValueCentavos),
+      'reversesDocumentId': serializer.toJson<String?>(reversesDocumentId),
+      'sequence': serializer.toJson<int>(sequence),
+      'postedAtUtc': serializer.toJson<int>(postedAtUtc),
+    };
+  }
+
+  InventoryDocumentRow copyWith({
+    String? id,
+    String? storeId,
+    String? deviceId,
+    String? operationId,
+    String? payloadHash,
+    String? docType,
+    Value<String?> reason = const Value.absent(),
+    Value<String?> reference = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> businessDate = const Value.absent(),
+    Value<int?> wasteQuantity = const Value.absent(),
+    Value<int?> wasteValueCentavos = const Value.absent(),
+    Value<String?> reversesDocumentId = const Value.absent(),
+    int? sequence,
+    int? postedAtUtc,
+  }) => InventoryDocumentRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    deviceId: deviceId ?? this.deviceId,
+    operationId: operationId ?? this.operationId,
+    payloadHash: payloadHash ?? this.payloadHash,
+    docType: docType ?? this.docType,
+    reason: reason.present ? reason.value : this.reason,
+    reference: reference.present ? reference.value : this.reference,
+    notes: notes.present ? notes.value : this.notes,
+    businessDate: businessDate.present ? businessDate.value : this.businessDate,
+    wasteQuantity: wasteQuantity.present
+        ? wasteQuantity.value
+        : this.wasteQuantity,
+    wasteValueCentavos: wasteValueCentavos.present
+        ? wasteValueCentavos.value
+        : this.wasteValueCentavos,
+    reversesDocumentId: reversesDocumentId.present
+        ? reversesDocumentId.value
+        : this.reversesDocumentId,
+    sequence: sequence ?? this.sequence,
+    postedAtUtc: postedAtUtc ?? this.postedAtUtc,
+  );
+  InventoryDocumentRow copyWithCompanion(InventoryDocumentsCompanion data) {
+    return InventoryDocumentRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      payloadHash: data.payloadHash.present
+          ? data.payloadHash.value
+          : this.payloadHash,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      businessDate: data.businessDate.present
+          ? data.businessDate.value
+          : this.businessDate,
+      wasteQuantity: data.wasteQuantity.present
+          ? data.wasteQuantity.value
+          : this.wasteQuantity,
+      wasteValueCentavos: data.wasteValueCentavos.present
+          ? data.wasteValueCentavos.value
+          : this.wasteValueCentavos,
+      reversesDocumentId: data.reversesDocumentId.present
+          ? data.reversesDocumentId.value
+          : this.reversesDocumentId,
+      sequence: data.sequence.present ? data.sequence.value : this.sequence,
+      postedAtUtc: data.postedAtUtc.present
+          ? data.postedAtUtc.value
+          : this.postedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryDocumentRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('operationId: $operationId, ')
+          ..write('payloadHash: $payloadHash, ')
+          ..write('docType: $docType, ')
+          ..write('reason: $reason, ')
+          ..write('reference: $reference, ')
+          ..write('notes: $notes, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('wasteQuantity: $wasteQuantity, ')
+          ..write('wasteValueCentavos: $wasteValueCentavos, ')
+          ..write('reversesDocumentId: $reversesDocumentId, ')
+          ..write('sequence: $sequence, ')
+          ..write('postedAtUtc: $postedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    deviceId,
+    operationId,
+    payloadHash,
+    docType,
+    reason,
+    reference,
+    notes,
+    businessDate,
+    wasteQuantity,
+    wasteValueCentavos,
+    reversesDocumentId,
+    sequence,
+    postedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryDocumentRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.deviceId == this.deviceId &&
+          other.operationId == this.operationId &&
+          other.payloadHash == this.payloadHash &&
+          other.docType == this.docType &&
+          other.reason == this.reason &&
+          other.reference == this.reference &&
+          other.notes == this.notes &&
+          other.businessDate == this.businessDate &&
+          other.wasteQuantity == this.wasteQuantity &&
+          other.wasteValueCentavos == this.wasteValueCentavos &&
+          other.reversesDocumentId == this.reversesDocumentId &&
+          other.sequence == this.sequence &&
+          other.postedAtUtc == this.postedAtUtc);
+}
+
+class InventoryDocumentsCompanion
+    extends UpdateCompanion<InventoryDocumentRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> deviceId;
+  final Value<String> operationId;
+  final Value<String> payloadHash;
+  final Value<String> docType;
+  final Value<String?> reason;
+  final Value<String?> reference;
+  final Value<String?> notes;
+  final Value<String?> businessDate;
+  final Value<int?> wasteQuantity;
+  final Value<int?> wasteValueCentavos;
+  final Value<String?> reversesDocumentId;
+  final Value<int> sequence;
+  final Value<int> postedAtUtc;
+  final Value<int> rowid;
+  const InventoryDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.payloadHash = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.businessDate = const Value.absent(),
+    this.wasteQuantity = const Value.absent(),
+    this.wasteValueCentavos = const Value.absent(),
+    this.reversesDocumentId = const Value.absent(),
+    this.sequence = const Value.absent(),
+    this.postedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryDocumentsCompanion.insert({
+    required String id,
+    required String storeId,
+    required String deviceId,
+    required String operationId,
+    required String payloadHash,
+    required String docType,
+    this.reason = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.businessDate = const Value.absent(),
+    this.wasteQuantity = const Value.absent(),
+    this.wasteValueCentavos = const Value.absent(),
+    this.reversesDocumentId = const Value.absent(),
+    required int sequence,
+    required int postedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       deviceId = Value(deviceId),
+       operationId = Value(operationId),
+       payloadHash = Value(payloadHash),
+       docType = Value(docType),
+       sequence = Value(sequence),
+       postedAtUtc = Value(postedAtUtc);
+  static Insertable<InventoryDocumentRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? deviceId,
+    Expression<String>? operationId,
+    Expression<String>? payloadHash,
+    Expression<String>? docType,
+    Expression<String>? reason,
+    Expression<String>? reference,
+    Expression<String>? notes,
+    Expression<String>? businessDate,
+    Expression<int>? wasteQuantity,
+    Expression<int>? wasteValueCentavos,
+    Expression<String>? reversesDocumentId,
+    Expression<int>? sequence,
+    Expression<int>? postedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (operationId != null) 'operation_id': operationId,
+      if (payloadHash != null) 'payload_hash': payloadHash,
+      if (docType != null) 'doc_type': docType,
+      if (reason != null) 'reason': reason,
+      if (reference != null) 'reference': reference,
+      if (notes != null) 'notes': notes,
+      if (businessDate != null) 'business_date': businessDate,
+      if (wasteQuantity != null) 'waste_quantity': wasteQuantity,
+      if (wasteValueCentavos != null)
+        'waste_value_centavos': wasteValueCentavos,
+      if (reversesDocumentId != null)
+        'reverses_document_id': reversesDocumentId,
+      if (sequence != null) 'sequence': sequence,
+      if (postedAtUtc != null) 'posted_at_utc': postedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryDocumentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? deviceId,
+    Value<String>? operationId,
+    Value<String>? payloadHash,
+    Value<String>? docType,
+    Value<String?>? reason,
+    Value<String?>? reference,
+    Value<String?>? notes,
+    Value<String?>? businessDate,
+    Value<int?>? wasteQuantity,
+    Value<int?>? wasteValueCentavos,
+    Value<String?>? reversesDocumentId,
+    Value<int>? sequence,
+    Value<int>? postedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventoryDocumentsCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      deviceId: deviceId ?? this.deviceId,
+      operationId: operationId ?? this.operationId,
+      payloadHash: payloadHash ?? this.payloadHash,
+      docType: docType ?? this.docType,
+      reason: reason ?? this.reason,
+      reference: reference ?? this.reference,
+      notes: notes ?? this.notes,
+      businessDate: businessDate ?? this.businessDate,
+      wasteQuantity: wasteQuantity ?? this.wasteQuantity,
+      wasteValueCentavos: wasteValueCentavos ?? this.wasteValueCentavos,
+      reversesDocumentId: reversesDocumentId ?? this.reversesDocumentId,
+      sequence: sequence ?? this.sequence,
+      postedAtUtc: postedAtUtc ?? this.postedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (payloadHash.present) {
+      map['payload_hash'] = Variable<String>(payloadHash.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (businessDate.present) {
+      map['business_date'] = Variable<String>(businessDate.value);
+    }
+    if (wasteQuantity.present) {
+      map['waste_quantity'] = Variable<int>(wasteQuantity.value);
+    }
+    if (wasteValueCentavos.present) {
+      map['waste_value_centavos'] = Variable<int>(wasteValueCentavos.value);
+    }
+    if (reversesDocumentId.present) {
+      map['reverses_document_id'] = Variable<String>(reversesDocumentId.value);
+    }
+    if (sequence.present) {
+      map['sequence'] = Variable<int>(sequence.value);
+    }
+    if (postedAtUtc.present) {
+      map['posted_at_utc'] = Variable<int>(postedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('operationId: $operationId, ')
+          ..write('payloadHash: $payloadHash, ')
+          ..write('docType: $docType, ')
+          ..write('reason: $reason, ')
+          ..write('reference: $reference, ')
+          ..write('notes: $notes, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('wasteQuantity: $wasteQuantity, ')
+          ..write('wasteValueCentavos: $wasteValueCentavos, ')
+          ..write('reversesDocumentId: $reversesDocumentId, ')
+          ..write('sequence: $sequence, ')
+          ..write('postedAtUtc: $postedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryMovementsTable extends InventoryMovements
+    with TableInfo<$InventoryMovementsTable, InventoryMovementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryMovementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lineNoMeta = const VerificationMeta('lineNo');
+  @override
+  late final GeneratedColumn<int> lineNo = GeneratedColumn<int>(
+    'line_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityDeltaMeta = const VerificationMeta(
+    'quantityDelta',
+  );
+  @override
+  late final GeneratedColumn<int> quantityDelta = GeneratedColumn<int>(
+    'quantity_delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unknownCostDeltaMeta = const VerificationMeta(
+    'unknownCostDelta',
+  );
+  @override
+  late final GeneratedColumn<int> unknownCostDelta = GeneratedColumn<int>(
+    'unknown_cost_delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueDeltaMeta = const VerificationMeta(
+    'valueDelta',
+  );
+  @override
+  late final GeneratedColumn<int> valueDelta = GeneratedColumn<int>(
+    'value_delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _variantIdMeta = const VerificationMeta(
+    'variantId',
+  );
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+    'variant_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourcePerUnitMeta = const VerificationMeta(
+    'sourcePerUnit',
+  );
+  @override
+  late final GeneratedColumn<int> sourcePerUnit = GeneratedColumn<int>(
+    'source_per_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantityAfterMeta = const VerificationMeta(
+    'quantityAfter',
+  );
+  @override
+  late final GeneratedColumn<int> quantityAfter = GeneratedColumn<int>(
+    'quantity_after',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantityAfter).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unknownAfterMeta = const VerificationMeta(
+    'unknownAfter',
+  );
+  @override
+  late final GeneratedColumn<int> unknownAfter = GeneratedColumn<int>(
+    'unknown_after',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(unknownAfter).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueAfterMeta = const VerificationMeta(
+    'valueAfter',
+  );
+  @override
+  late final GeneratedColumn<int> valueAfter = GeneratedColumn<int>(
+    'value_after',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(valueAfter).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sequenceMeta = const VerificationMeta(
+    'sequence',
+  );
+  @override
+  late final GeneratedColumn<int> sequence = GeneratedColumn<int>(
+    'sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _postedAtUtcMeta = const VerificationMeta(
+    'postedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> postedAtUtc = GeneratedColumn<int>(
+    'posted_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    documentId,
+    itemId,
+    lineNo,
+    quantityDelta,
+    unknownCostDelta,
+    valueDelta,
+    variantId,
+    sourcePerUnit,
+    quantityAfter,
+    unknownAfter,
+    valueAfter,
+    sequence,
+    postedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_movements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryMovementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('line_no')) {
+      context.handle(
+        _lineNoMeta,
+        lineNo.isAcceptableOrUnknown(data['line_no']!, _lineNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNoMeta);
+    }
+    if (data.containsKey('quantity_delta')) {
+      context.handle(
+        _quantityDeltaMeta,
+        quantityDelta.isAcceptableOrUnknown(
+          data['quantity_delta']!,
+          _quantityDeltaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityDeltaMeta);
+    }
+    if (data.containsKey('unknown_cost_delta')) {
+      context.handle(
+        _unknownCostDeltaMeta,
+        unknownCostDelta.isAcceptableOrUnknown(
+          data['unknown_cost_delta']!,
+          _unknownCostDeltaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unknownCostDeltaMeta);
+    }
+    if (data.containsKey('value_delta')) {
+      context.handle(
+        _valueDeltaMeta,
+        valueDelta.isAcceptableOrUnknown(data['value_delta']!, _valueDeltaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueDeltaMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(
+        _variantIdMeta,
+        variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta),
+      );
+    }
+    if (data.containsKey('source_per_unit')) {
+      context.handle(
+        _sourcePerUnitMeta,
+        sourcePerUnit.isAcceptableOrUnknown(
+          data['source_per_unit']!,
+          _sourcePerUnitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantity_after')) {
+      context.handle(
+        _quantityAfterMeta,
+        quantityAfter.isAcceptableOrUnknown(
+          data['quantity_after']!,
+          _quantityAfterMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityAfterMeta);
+    }
+    if (data.containsKey('unknown_after')) {
+      context.handle(
+        _unknownAfterMeta,
+        unknownAfter.isAcceptableOrUnknown(
+          data['unknown_after']!,
+          _unknownAfterMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unknownAfterMeta);
+    }
+    if (data.containsKey('value_after')) {
+      context.handle(
+        _valueAfterMeta,
+        valueAfter.isAcceptableOrUnknown(data['value_after']!, _valueAfterMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueAfterMeta);
+    }
+    if (data.containsKey('sequence')) {
+      context.handle(
+        _sequenceMeta,
+        sequence.isAcceptableOrUnknown(data['sequence']!, _sequenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sequenceMeta);
+    }
+    if (data.containsKey('posted_at_utc')) {
+      context.handle(
+        _postedAtUtcMeta,
+        postedAtUtc.isAcceptableOrUnknown(
+          data['posted_at_utc']!,
+          _postedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_postedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventoryMovementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryMovementRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      lineNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_no'],
+      )!,
+      quantityDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_delta'],
+      )!,
+      unknownCostDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unknown_cost_delta'],
+      )!,
+      valueDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value_delta'],
+      )!,
+      variantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_id'],
+      ),
+      sourcePerUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_per_unit'],
+      ),
+      quantityAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_after'],
+      )!,
+      unknownAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unknown_after'],
+      )!,
+      valueAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value_after'],
+      )!,
+      sequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequence'],
+      )!,
+      postedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}posted_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryMovementsTable createAlias(String alias) {
+    return $InventoryMovementsTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryMovementRow extends DataClass
+    implements Insertable<InventoryMovementRow> {
+  final String id;
+  final String storeId;
+  final String documentId;
+  final String itemId;
+  final int lineNo;
+  final int quantityDelta;
+  final int unknownCostDelta;
+  final int valueDelta;
+
+  /// Size that caused the movement, when relevant (scan, repack output).
+  final String? variantId;
+
+  /// Repack: source base units per output base unit.
+  final int? sourcePerUnit;
+  final int quantityAfter;
+  final int unknownAfter;
+  final int valueAfter;
+  final int sequence;
+  final int postedAtUtc;
+  const InventoryMovementRow({
+    required this.id,
+    required this.storeId,
+    required this.documentId,
+    required this.itemId,
+    required this.lineNo,
+    required this.quantityDelta,
+    required this.unknownCostDelta,
+    required this.valueDelta,
+    this.variantId,
+    this.sourcePerUnit,
+    required this.quantityAfter,
+    required this.unknownAfter,
+    required this.valueAfter,
+    required this.sequence,
+    required this.postedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['document_id'] = Variable<String>(documentId);
+    map['item_id'] = Variable<String>(itemId);
+    map['line_no'] = Variable<int>(lineNo);
+    map['quantity_delta'] = Variable<int>(quantityDelta);
+    map['unknown_cost_delta'] = Variable<int>(unknownCostDelta);
+    map['value_delta'] = Variable<int>(valueDelta);
+    if (!nullToAbsent || variantId != null) {
+      map['variant_id'] = Variable<String>(variantId);
+    }
+    if (!nullToAbsent || sourcePerUnit != null) {
+      map['source_per_unit'] = Variable<int>(sourcePerUnit);
+    }
+    map['quantity_after'] = Variable<int>(quantityAfter);
+    map['unknown_after'] = Variable<int>(unknownAfter);
+    map['value_after'] = Variable<int>(valueAfter);
+    map['sequence'] = Variable<int>(sequence);
+    map['posted_at_utc'] = Variable<int>(postedAtUtc);
+    return map;
+  }
+
+  InventoryMovementsCompanion toCompanion(bool nullToAbsent) {
+    return InventoryMovementsCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      documentId: Value(documentId),
+      itemId: Value(itemId),
+      lineNo: Value(lineNo),
+      quantityDelta: Value(quantityDelta),
+      unknownCostDelta: Value(unknownCostDelta),
+      valueDelta: Value(valueDelta),
+      variantId: variantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variantId),
+      sourcePerUnit: sourcePerUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourcePerUnit),
+      quantityAfter: Value(quantityAfter),
+      unknownAfter: Value(unknownAfter),
+      valueAfter: Value(valueAfter),
+      sequence: Value(sequence),
+      postedAtUtc: Value(postedAtUtc),
+    );
+  }
+
+  factory InventoryMovementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryMovementRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      documentId: serializer.fromJson<String>(json['documentId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      lineNo: serializer.fromJson<int>(json['lineNo']),
+      quantityDelta: serializer.fromJson<int>(json['quantityDelta']),
+      unknownCostDelta: serializer.fromJson<int>(json['unknownCostDelta']),
+      valueDelta: serializer.fromJson<int>(json['valueDelta']),
+      variantId: serializer.fromJson<String?>(json['variantId']),
+      sourcePerUnit: serializer.fromJson<int?>(json['sourcePerUnit']),
+      quantityAfter: serializer.fromJson<int>(json['quantityAfter']),
+      unknownAfter: serializer.fromJson<int>(json['unknownAfter']),
+      valueAfter: serializer.fromJson<int>(json['valueAfter']),
+      sequence: serializer.fromJson<int>(json['sequence']),
+      postedAtUtc: serializer.fromJson<int>(json['postedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'documentId': serializer.toJson<String>(documentId),
+      'itemId': serializer.toJson<String>(itemId),
+      'lineNo': serializer.toJson<int>(lineNo),
+      'quantityDelta': serializer.toJson<int>(quantityDelta),
+      'unknownCostDelta': serializer.toJson<int>(unknownCostDelta),
+      'valueDelta': serializer.toJson<int>(valueDelta),
+      'variantId': serializer.toJson<String?>(variantId),
+      'sourcePerUnit': serializer.toJson<int?>(sourcePerUnit),
+      'quantityAfter': serializer.toJson<int>(quantityAfter),
+      'unknownAfter': serializer.toJson<int>(unknownAfter),
+      'valueAfter': serializer.toJson<int>(valueAfter),
+      'sequence': serializer.toJson<int>(sequence),
+      'postedAtUtc': serializer.toJson<int>(postedAtUtc),
+    };
+  }
+
+  InventoryMovementRow copyWith({
+    String? id,
+    String? storeId,
+    String? documentId,
+    String? itemId,
+    int? lineNo,
+    int? quantityDelta,
+    int? unknownCostDelta,
+    int? valueDelta,
+    Value<String?> variantId = const Value.absent(),
+    Value<int?> sourcePerUnit = const Value.absent(),
+    int? quantityAfter,
+    int? unknownAfter,
+    int? valueAfter,
+    int? sequence,
+    int? postedAtUtc,
+  }) => InventoryMovementRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    documentId: documentId ?? this.documentId,
+    itemId: itemId ?? this.itemId,
+    lineNo: lineNo ?? this.lineNo,
+    quantityDelta: quantityDelta ?? this.quantityDelta,
+    unknownCostDelta: unknownCostDelta ?? this.unknownCostDelta,
+    valueDelta: valueDelta ?? this.valueDelta,
+    variantId: variantId.present ? variantId.value : this.variantId,
+    sourcePerUnit: sourcePerUnit.present
+        ? sourcePerUnit.value
+        : this.sourcePerUnit,
+    quantityAfter: quantityAfter ?? this.quantityAfter,
+    unknownAfter: unknownAfter ?? this.unknownAfter,
+    valueAfter: valueAfter ?? this.valueAfter,
+    sequence: sequence ?? this.sequence,
+    postedAtUtc: postedAtUtc ?? this.postedAtUtc,
+  );
+  InventoryMovementRow copyWithCompanion(InventoryMovementsCompanion data) {
+    return InventoryMovementRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      lineNo: data.lineNo.present ? data.lineNo.value : this.lineNo,
+      quantityDelta: data.quantityDelta.present
+          ? data.quantityDelta.value
+          : this.quantityDelta,
+      unknownCostDelta: data.unknownCostDelta.present
+          ? data.unknownCostDelta.value
+          : this.unknownCostDelta,
+      valueDelta: data.valueDelta.present
+          ? data.valueDelta.value
+          : this.valueDelta,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
+      sourcePerUnit: data.sourcePerUnit.present
+          ? data.sourcePerUnit.value
+          : this.sourcePerUnit,
+      quantityAfter: data.quantityAfter.present
+          ? data.quantityAfter.value
+          : this.quantityAfter,
+      unknownAfter: data.unknownAfter.present
+          ? data.unknownAfter.value
+          : this.unknownAfter,
+      valueAfter: data.valueAfter.present
+          ? data.valueAfter.value
+          : this.valueAfter,
+      sequence: data.sequence.present ? data.sequence.value : this.sequence,
+      postedAtUtc: data.postedAtUtc.present
+          ? data.postedAtUtc.value
+          : this.postedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryMovementRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('documentId: $documentId, ')
+          ..write('itemId: $itemId, ')
+          ..write('lineNo: $lineNo, ')
+          ..write('quantityDelta: $quantityDelta, ')
+          ..write('unknownCostDelta: $unknownCostDelta, ')
+          ..write('valueDelta: $valueDelta, ')
+          ..write('variantId: $variantId, ')
+          ..write('sourcePerUnit: $sourcePerUnit, ')
+          ..write('quantityAfter: $quantityAfter, ')
+          ..write('unknownAfter: $unknownAfter, ')
+          ..write('valueAfter: $valueAfter, ')
+          ..write('sequence: $sequence, ')
+          ..write('postedAtUtc: $postedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    documentId,
+    itemId,
+    lineNo,
+    quantityDelta,
+    unknownCostDelta,
+    valueDelta,
+    variantId,
+    sourcePerUnit,
+    quantityAfter,
+    unknownAfter,
+    valueAfter,
+    sequence,
+    postedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryMovementRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.documentId == this.documentId &&
+          other.itemId == this.itemId &&
+          other.lineNo == this.lineNo &&
+          other.quantityDelta == this.quantityDelta &&
+          other.unknownCostDelta == this.unknownCostDelta &&
+          other.valueDelta == this.valueDelta &&
+          other.variantId == this.variantId &&
+          other.sourcePerUnit == this.sourcePerUnit &&
+          other.quantityAfter == this.quantityAfter &&
+          other.unknownAfter == this.unknownAfter &&
+          other.valueAfter == this.valueAfter &&
+          other.sequence == this.sequence &&
+          other.postedAtUtc == this.postedAtUtc);
+}
+
+class InventoryMovementsCompanion
+    extends UpdateCompanion<InventoryMovementRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> documentId;
+  final Value<String> itemId;
+  final Value<int> lineNo;
+  final Value<int> quantityDelta;
+  final Value<int> unknownCostDelta;
+  final Value<int> valueDelta;
+  final Value<String?> variantId;
+  final Value<int?> sourcePerUnit;
+  final Value<int> quantityAfter;
+  final Value<int> unknownAfter;
+  final Value<int> valueAfter;
+  final Value<int> sequence;
+  final Value<int> postedAtUtc;
+  final Value<int> rowid;
+  const InventoryMovementsCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.lineNo = const Value.absent(),
+    this.quantityDelta = const Value.absent(),
+    this.unknownCostDelta = const Value.absent(),
+    this.valueDelta = const Value.absent(),
+    this.variantId = const Value.absent(),
+    this.sourcePerUnit = const Value.absent(),
+    this.quantityAfter = const Value.absent(),
+    this.unknownAfter = const Value.absent(),
+    this.valueAfter = const Value.absent(),
+    this.sequence = const Value.absent(),
+    this.postedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryMovementsCompanion.insert({
+    required String id,
+    required String storeId,
+    required String documentId,
+    required String itemId,
+    required int lineNo,
+    required int quantityDelta,
+    required int unknownCostDelta,
+    required int valueDelta,
+    this.variantId = const Value.absent(),
+    this.sourcePerUnit = const Value.absent(),
+    required int quantityAfter,
+    required int unknownAfter,
+    required int valueAfter,
+    required int sequence,
+    required int postedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       documentId = Value(documentId),
+       itemId = Value(itemId),
+       lineNo = Value(lineNo),
+       quantityDelta = Value(quantityDelta),
+       unknownCostDelta = Value(unknownCostDelta),
+       valueDelta = Value(valueDelta),
+       quantityAfter = Value(quantityAfter),
+       unknownAfter = Value(unknownAfter),
+       valueAfter = Value(valueAfter),
+       sequence = Value(sequence),
+       postedAtUtc = Value(postedAtUtc);
+  static Insertable<InventoryMovementRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? documentId,
+    Expression<String>? itemId,
+    Expression<int>? lineNo,
+    Expression<int>? quantityDelta,
+    Expression<int>? unknownCostDelta,
+    Expression<int>? valueDelta,
+    Expression<String>? variantId,
+    Expression<int>? sourcePerUnit,
+    Expression<int>? quantityAfter,
+    Expression<int>? unknownAfter,
+    Expression<int>? valueAfter,
+    Expression<int>? sequence,
+    Expression<int>? postedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (documentId != null) 'document_id': documentId,
+      if (itemId != null) 'item_id': itemId,
+      if (lineNo != null) 'line_no': lineNo,
+      if (quantityDelta != null) 'quantity_delta': quantityDelta,
+      if (unknownCostDelta != null) 'unknown_cost_delta': unknownCostDelta,
+      if (valueDelta != null) 'value_delta': valueDelta,
+      if (variantId != null) 'variant_id': variantId,
+      if (sourcePerUnit != null) 'source_per_unit': sourcePerUnit,
+      if (quantityAfter != null) 'quantity_after': quantityAfter,
+      if (unknownAfter != null) 'unknown_after': unknownAfter,
+      if (valueAfter != null) 'value_after': valueAfter,
+      if (sequence != null) 'sequence': sequence,
+      if (postedAtUtc != null) 'posted_at_utc': postedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryMovementsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? documentId,
+    Value<String>? itemId,
+    Value<int>? lineNo,
+    Value<int>? quantityDelta,
+    Value<int>? unknownCostDelta,
+    Value<int>? valueDelta,
+    Value<String?>? variantId,
+    Value<int?>? sourcePerUnit,
+    Value<int>? quantityAfter,
+    Value<int>? unknownAfter,
+    Value<int>? valueAfter,
+    Value<int>? sequence,
+    Value<int>? postedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventoryMovementsCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      documentId: documentId ?? this.documentId,
+      itemId: itemId ?? this.itemId,
+      lineNo: lineNo ?? this.lineNo,
+      quantityDelta: quantityDelta ?? this.quantityDelta,
+      unknownCostDelta: unknownCostDelta ?? this.unknownCostDelta,
+      valueDelta: valueDelta ?? this.valueDelta,
+      variantId: variantId ?? this.variantId,
+      sourcePerUnit: sourcePerUnit ?? this.sourcePerUnit,
+      quantityAfter: quantityAfter ?? this.quantityAfter,
+      unknownAfter: unknownAfter ?? this.unknownAfter,
+      valueAfter: valueAfter ?? this.valueAfter,
+      sequence: sequence ?? this.sequence,
+      postedAtUtc: postedAtUtc ?? this.postedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (lineNo.present) {
+      map['line_no'] = Variable<int>(lineNo.value);
+    }
+    if (quantityDelta.present) {
+      map['quantity_delta'] = Variable<int>(quantityDelta.value);
+    }
+    if (unknownCostDelta.present) {
+      map['unknown_cost_delta'] = Variable<int>(unknownCostDelta.value);
+    }
+    if (valueDelta.present) {
+      map['value_delta'] = Variable<int>(valueDelta.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
+    }
+    if (sourcePerUnit.present) {
+      map['source_per_unit'] = Variable<int>(sourcePerUnit.value);
+    }
+    if (quantityAfter.present) {
+      map['quantity_after'] = Variable<int>(quantityAfter.value);
+    }
+    if (unknownAfter.present) {
+      map['unknown_after'] = Variable<int>(unknownAfter.value);
+    }
+    if (valueAfter.present) {
+      map['value_after'] = Variable<int>(valueAfter.value);
+    }
+    if (sequence.present) {
+      map['sequence'] = Variable<int>(sequence.value);
+    }
+    if (postedAtUtc.present) {
+      map['posted_at_utc'] = Variable<int>(postedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryMovementsCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('documentId: $documentId, ')
+          ..write('itemId: $itemId, ')
+          ..write('lineNo: $lineNo, ')
+          ..write('quantityDelta: $quantityDelta, ')
+          ..write('unknownCostDelta: $unknownCostDelta, ')
+          ..write('valueDelta: $valueDelta, ')
+          ..write('variantId: $variantId, ')
+          ..write('sourcePerUnit: $sourcePerUnit, ')
+          ..write('quantityAfter: $quantityAfter, ')
+          ..write('unknownAfter: $unknownAfter, ')
+          ..write('valueAfter: $valueAfter, ')
+          ..write('sequence: $sequence, ')
+          ..write('postedAtUtc: $postedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventoryContainerLinksTable extends InventoryContainerLinks
+    with TableInfo<$InventoryContainerLinksTable, InventoryContainerLinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryContainerLinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _containerItemIdMeta = const VerificationMeta(
+    'containerItemId',
+  );
+  @override
+  late final GeneratedColumn<String> containerItemId = GeneratedColumn<String>(
+    'container_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _variantIdMeta = const VerificationMeta(
+    'variantId',
+  );
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+    'variant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _containersPerUnitMeta = const VerificationMeta(
+    'containersPerUnit',
+  );
+  @override
+  late final GeneratedColumn<int> containersPerUnit = GeneratedColumn<int>(
+    'containers_per_unit',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(containersPerUnit).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    containerItemId,
+    variantId,
+    containersPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_container_links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryContainerLinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('container_item_id')) {
+      context.handle(
+        _containerItemIdMeta,
+        containerItemId.isAcceptableOrUnknown(
+          data['container_item_id']!,
+          _containerItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_containerItemIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(
+        _variantIdMeta,
+        variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_variantIdMeta);
+    }
+    if (data.containsKey('containers_per_unit')) {
+      context.handle(
+        _containersPerUnitMeta,
+        containersPerUnit.isAcceptableOrUnknown(
+          data['containers_per_unit']!,
+          _containersPerUnitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_containersPerUnitMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventoryContainerLinkRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryContainerLinkRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      containerItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}container_item_id'],
+      )!,
+      variantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_id'],
+      )!,
+      containersPerUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}containers_per_unit'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $InventoryContainerLinksTable createAlias(String alias) {
+    return $InventoryContainerLinksTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryContainerLinkRow extends DataClass
+    implements Insertable<InventoryContainerLinkRow> {
+  final String id;
+  final String storeId;
+  final String containerItemId;
+  final String variantId;
+  final int containersPerUnit;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const InventoryContainerLinkRow({
+    required this.id,
+    required this.storeId,
+    required this.containerItemId,
+    required this.variantId,
+    required this.containersPerUnit,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['container_item_id'] = Variable<String>(containerItemId);
+    map['variant_id'] = Variable<String>(variantId);
+    map['containers_per_unit'] = Variable<int>(containersPerUnit);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  InventoryContainerLinksCompanion toCompanion(bool nullToAbsent) {
+    return InventoryContainerLinksCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      containerItemId: Value(containerItemId),
+      variantId: Value(variantId),
+      containersPerUnit: Value(containersPerUnit),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory InventoryContainerLinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryContainerLinkRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      containerItemId: serializer.fromJson<String>(json['containerItemId']),
+      variantId: serializer.fromJson<String>(json['variantId']),
+      containersPerUnit: serializer.fromJson<int>(json['containersPerUnit']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'containerItemId': serializer.toJson<String>(containerItemId),
+      'variantId': serializer.toJson<String>(variantId),
+      'containersPerUnit': serializer.toJson<int>(containersPerUnit),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  InventoryContainerLinkRow copyWith({
+    String? id,
+    String? storeId,
+    String? containerItemId,
+    String? variantId,
+    int? containersPerUnit,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => InventoryContainerLinkRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    containerItemId: containerItemId ?? this.containerItemId,
+    variantId: variantId ?? this.variantId,
+    containersPerUnit: containersPerUnit ?? this.containersPerUnit,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  InventoryContainerLinkRow copyWithCompanion(
+    InventoryContainerLinksCompanion data,
+  ) {
+    return InventoryContainerLinkRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      containerItemId: data.containerItemId.present
+          ? data.containerItemId.value
+          : this.containerItemId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
+      containersPerUnit: data.containersPerUnit.present
+          ? data.containersPerUnit.value
+          : this.containersPerUnit,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryContainerLinkRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('containerItemId: $containerItemId, ')
+          ..write('variantId: $variantId, ')
+          ..write('containersPerUnit: $containersPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    containerItemId,
+    variantId,
+    containersPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryContainerLinkRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.containerItemId == this.containerItemId &&
+          other.variantId == this.variantId &&
+          other.containersPerUnit == this.containersPerUnit &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class InventoryContainerLinksCompanion
+    extends UpdateCompanion<InventoryContainerLinkRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> containerItemId;
+  final Value<String> variantId;
+  final Value<int> containersPerUnit;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const InventoryContainerLinksCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.containerItemId = const Value.absent(),
+    this.variantId = const Value.absent(),
+    this.containersPerUnit = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryContainerLinksCompanion.insert({
+    required String id,
+    required String storeId,
+    required String containerItemId,
+    required String variantId,
+    required int containersPerUnit,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       containerItemId = Value(containerItemId),
+       variantId = Value(variantId),
+       containersPerUnit = Value(containersPerUnit),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<InventoryContainerLinkRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? containerItemId,
+    Expression<String>? variantId,
+    Expression<int>? containersPerUnit,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (containerItemId != null) 'container_item_id': containerItemId,
+      if (variantId != null) 'variant_id': variantId,
+      if (containersPerUnit != null) 'containers_per_unit': containersPerUnit,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryContainerLinksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? containerItemId,
+    Value<String>? variantId,
+    Value<int>? containersPerUnit,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventoryContainerLinksCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      containerItemId: containerItemId ?? this.containerItemId,
+      variantId: variantId ?? this.variantId,
+      containersPerUnit: containersPerUnit ?? this.containersPerUnit,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (containerItemId.present) {
+      map['container_item_id'] = Variable<String>(containerItemId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
+    }
+    if (containersPerUnit.present) {
+      map['containers_per_unit'] = Variable<int>(containersPerUnit.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryContainerLinksCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('containerItemId: $containerItemId, ')
+          ..write('variantId: $variantId, ')
+          ..write('containersPerUnit: $containersPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventorySupplyLinksTable extends InventorySupplyLinks
+    with TableInfo<$InventorySupplyLinksTable, InventorySupplyLinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventorySupplyLinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _variantIdMeta = const VerificationMeta(
+    'variantId',
+  );
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+    'variant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityPerUnitMeta = const VerificationMeta(
+    'quantityPerUnit',
+  );
+  @override
+  late final GeneratedColumn<int> quantityPerUnit = GeneratedColumn<int>(
+    'quantity_per_unit',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantityPerUnit).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    variantId,
+    itemId,
+    quantityPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_supply_links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventorySupplyLinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(
+        _variantIdMeta,
+        variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_variantIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('quantity_per_unit')) {
+      context.handle(
+        _quantityPerUnitMeta,
+        quantityPerUnit.isAcceptableOrUnknown(
+          data['quantity_per_unit']!,
+          _quantityPerUnitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityPerUnitMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InventorySupplyLinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventorySupplyLinkRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      variantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      quantityPerUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_per_unit'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $InventorySupplyLinksTable createAlias(String alias) {
+    return $InventorySupplyLinksTable(attachedDatabase, alias);
+  }
+}
+
+class InventorySupplyLinkRow extends DataClass
+    implements Insertable<InventorySupplyLinkRow> {
+  final String id;
+  final String storeId;
+  final String variantId;
+  final String itemId;
+  final int quantityPerUnit;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const InventorySupplyLinkRow({
+    required this.id,
+    required this.storeId,
+    required this.variantId,
+    required this.itemId,
+    required this.quantityPerUnit,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['variant_id'] = Variable<String>(variantId);
+    map['item_id'] = Variable<String>(itemId);
+    map['quantity_per_unit'] = Variable<int>(quantityPerUnit);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  InventorySupplyLinksCompanion toCompanion(bool nullToAbsent) {
+    return InventorySupplyLinksCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      variantId: Value(variantId),
+      itemId: Value(itemId),
+      quantityPerUnit: Value(quantityPerUnit),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory InventorySupplyLinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventorySupplyLinkRow(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      variantId: serializer.fromJson<String>(json['variantId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      quantityPerUnit: serializer.fromJson<int>(json['quantityPerUnit']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'variantId': serializer.toJson<String>(variantId),
+      'itemId': serializer.toJson<String>(itemId),
+      'quantityPerUnit': serializer.toJson<int>(quantityPerUnit),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  InventorySupplyLinkRow copyWith({
+    String? id,
+    String? storeId,
+    String? variantId,
+    String? itemId,
+    int? quantityPerUnit,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => InventorySupplyLinkRow(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    variantId: variantId ?? this.variantId,
+    itemId: itemId ?? this.itemId,
+    quantityPerUnit: quantityPerUnit ?? this.quantityPerUnit,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  InventorySupplyLinkRow copyWithCompanion(InventorySupplyLinksCompanion data) {
+    return InventorySupplyLinkRow(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      quantityPerUnit: data.quantityPerUnit.present
+          ? data.quantityPerUnit.value
+          : this.quantityPerUnit,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventorySupplyLinkRow(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('variantId: $variantId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantityPerUnit: $quantityPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    variantId,
+    itemId,
+    quantityPerUnit,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventorySupplyLinkRow &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.variantId == this.variantId &&
+          other.itemId == this.itemId &&
+          other.quantityPerUnit == this.quantityPerUnit &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class InventorySupplyLinksCompanion
+    extends UpdateCompanion<InventorySupplyLinkRow> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> variantId;
+  final Value<String> itemId;
+  final Value<int> quantityPerUnit;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const InventorySupplyLinksCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.variantId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.quantityPerUnit = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventorySupplyLinksCompanion.insert({
+    required String id,
+    required String storeId,
+    required String variantId,
+    required String itemId,
+    required int quantityPerUnit,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       variantId = Value(variantId),
+       itemId = Value(itemId),
+       quantityPerUnit = Value(quantityPerUnit),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<InventorySupplyLinkRow> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? variantId,
+    Expression<String>? itemId,
+    Expression<int>? quantityPerUnit,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (variantId != null) 'variant_id': variantId,
+      if (itemId != null) 'item_id': itemId,
+      if (quantityPerUnit != null) 'quantity_per_unit': quantityPerUnit,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventorySupplyLinksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? variantId,
+    Value<String>? itemId,
+    Value<int>? quantityPerUnit,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return InventorySupplyLinksCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      variantId: variantId ?? this.variantId,
+      itemId: itemId ?? this.itemId,
+      quantityPerUnit: quantityPerUnit ?? this.quantityPerUnit,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (quantityPerUnit.present) {
+      map['quantity_per_unit'] = Variable<int>(quantityPerUnit.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventorySupplyLinksCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('variantId: $variantId, ')
+          ..write('itemId: $itemId, ')
+          ..write('quantityPerUnit: $quantityPerUnit, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10529,6 +15483,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FinancialServicesTable financialServices =
       $FinancialServicesTable(this);
   late final $FeeTiersTable feeTiers = $FeeTiersTable(this);
+  late final $InventoryItemsTable inventoryItems = $InventoryItemsTable(this);
+  late final $InventoryVariantMapsTable inventoryVariantMaps =
+      $InventoryVariantMapsTable(this);
+  late final $InventoryBalancesTable inventoryBalances =
+      $InventoryBalancesTable(this);
+  late final $InventoryDocumentsTable inventoryDocuments =
+      $InventoryDocumentsTable(this);
+  late final $InventoryMovementsTable inventoryMovements =
+      $InventoryMovementsTable(this);
+  late final $InventoryContainerLinksTable inventoryContainerLinks =
+      $InventoryContainerLinksTable(this);
+  late final $InventorySupplyLinksTable inventorySupplyLinks =
+      $InventorySupplyLinksTable(this);
   late final Index ixDevicesStore = Index(
     'ix_devices_store',
     'CREATE INDEX ix_devices_store ON devices (store_id)',
@@ -10633,6 +15600,66 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'ix_fee_tiers_service',
     'CREATE INDEX ix_fee_tiers_service ON fee_tiers (service_id)',
   );
+  late final Index ixInvItemsStore = Index(
+    'ix_inv_items_store',
+    'CREATE INDEX ix_inv_items_store ON inventory_items (store_id, item_kind)',
+  );
+  late final Index ixInvItemsProduct = Index(
+    'ix_inv_items_product',
+    'CREATE INDEX ix_inv_items_product ON inventory_items (product_id)',
+  );
+  late final Index ixInvMapsItem = Index(
+    'ix_inv_maps_item',
+    'CREATE INDEX ix_inv_maps_item ON inventory_variant_maps (item_id)',
+  );
+  late final Index uxInvMapsVariant = Index(
+    'ux_inv_maps_variant',
+    'CREATE UNIQUE INDEX ux_inv_maps_variant ON inventory_variant_maps (variant_id) WHERE deleted_at_utc IS NULL',
+  );
+  late final Index ixInvDocsStorePosted = Index(
+    'ix_inv_docs_store_posted',
+    'CREATE INDEX ix_inv_docs_store_posted ON inventory_documents (store_id, posted_at_utc)',
+  );
+  late final Index uxInvDocsOperation = Index(
+    'ux_inv_docs_operation',
+    'CREATE UNIQUE INDEX ux_inv_docs_operation ON inventory_documents (store_id, operation_id)',
+  );
+  late final Index uxInvDocsReverses = Index(
+    'ux_inv_docs_reverses',
+    'CREATE UNIQUE INDEX ux_inv_docs_reverses ON inventory_documents (reverses_document_id) WHERE reverses_document_id IS NOT NULL',
+  );
+  late final Index ixInvMovesItemSeq = Index(
+    'ix_inv_moves_item_seq',
+    'CREATE INDEX ix_inv_moves_item_seq ON inventory_movements (item_id, sequence)',
+  );
+  late final Index ixInvMovesDocument = Index(
+    'ix_inv_moves_document',
+    'CREATE INDEX ix_inv_moves_document ON inventory_movements (document_id)',
+  );
+  late final Index ixInvMovesStoreSeq = Index(
+    'ix_inv_moves_store_seq',
+    'CREATE INDEX ix_inv_moves_store_seq ON inventory_movements (store_id, sequence)',
+  );
+  late final Index uxInvMovesSequence = Index(
+    'ux_inv_moves_sequence',
+    'CREATE UNIQUE INDEX ux_inv_moves_sequence ON inventory_movements (store_id, sequence)',
+  );
+  late final Index ixInvContainersItem = Index(
+    'ix_inv_containers_item',
+    'CREATE INDEX ix_inv_containers_item ON inventory_container_links (container_item_id)',
+  );
+  late final Index uxInvContainersVariant = Index(
+    'ux_inv_containers_variant',
+    'CREATE UNIQUE INDEX ux_inv_containers_variant ON inventory_container_links (variant_id) WHERE deleted_at_utc IS NULL',
+  );
+  late final Index ixInvSuppliesItem = Index(
+    'ix_inv_supplies_item',
+    'CREATE INDEX ix_inv_supplies_item ON inventory_supply_links (item_id)',
+  );
+  late final Index uxInvSuppliesVariantItem = Index(
+    'ux_inv_supplies_variant_item',
+    'CREATE UNIQUE INDEX ux_inv_supplies_variant_item ON inventory_supply_links (variant_id, item_id) WHERE deleted_at_utc IS NULL',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10653,6 +15680,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     favorites,
     financialServices,
     feeTiers,
+    inventoryItems,
+    inventoryVariantMaps,
+    inventoryBalances,
+    inventoryDocuments,
+    inventoryMovements,
+    inventoryContainerLinks,
+    inventorySupplyLinks,
     ixDevicesStore,
     ixCategoriesStore,
     uxCategoriesStoreName,
@@ -10679,6 +15713,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     uxFavoritesActiveVariant,
     ixFinServicesStore,
     ixFeeTiersService,
+    ixInvItemsStore,
+    ixInvItemsProduct,
+    ixInvMapsItem,
+    uxInvMapsVariant,
+    ixInvDocsStorePosted,
+    uxInvDocsOperation,
+    uxInvDocsReverses,
+    ixInvMovesItemSeq,
+    ixInvMovesDocument,
+    ixInvMovesStoreSeq,
+    uxInvMovesSequence,
+    ixInvContainersItem,
+    uxInvContainersVariant,
+    ixInvSuppliesItem,
+    uxInvSuppliesVariantItem,
   ];
 }
 
@@ -10963,6 +16012,168 @@ final class $$StoresTableReferences
     ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_feeTiersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryItemsTable, List<InventoryItemRow>>
+  _inventoryItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.inventoryItems,
+    aliasName: 'stores__id__inventory_items__store_id',
+  );
+
+  $$InventoryItemsTableProcessedTableManager get inventoryItemsRefs {
+    final manager = $$InventoryItemsTableTableManager(
+      $_db,
+      $_db.inventoryItems,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_inventoryItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventoryVariantMapsTable,
+    List<InventoryVariantMapRow>
+  >
+  _inventoryVariantMapsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryVariantMaps,
+        aliasName: 'stores__id__inventory_variant_maps__store_id',
+      );
+
+  $$InventoryVariantMapsTableProcessedTableManager
+  get inventoryVariantMapsRefs {
+    final manager = $$InventoryVariantMapsTableTableManager(
+      $_db,
+      $_db.inventoryVariantMaps,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryVariantMapsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryBalancesTable, List<InventoryBalanceRow>>
+  _inventoryBalancesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryBalances,
+        aliasName: 'stores__id__inventory_balances__store_id',
+      );
+
+  $$InventoryBalancesTableProcessedTableManager get inventoryBalancesRefs {
+    final manager = $$InventoryBalancesTableTableManager(
+      $_db,
+      $_db.inventoryBalances,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryBalancesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventoryDocumentsTable,
+    List<InventoryDocumentRow>
+  >
+  _inventoryDocumentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryDocuments,
+        aliasName: 'stores__id__inventory_documents__store_id',
+      );
+
+  $$InventoryDocumentsTableProcessedTableManager get inventoryDocumentsRefs {
+    final manager = $$InventoryDocumentsTableTableManager(
+      $_db,
+      $_db.inventoryDocuments,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryDocumentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventoryMovementsTable,
+    List<InventoryMovementRow>
+  >
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName: 'stores__id__inventory_movements__store_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager = $$InventoryMovementsTableTableManager(
+      $_db,
+      $_db.inventoryMovements,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventoryContainerLinksTable,
+    List<InventoryContainerLinkRow>
+  >
+  _inventoryContainerLinksRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryContainerLinks,
+        aliasName: 'stores__id__inventory_container_links__store_id',
+      );
+
+  $$InventoryContainerLinksTableProcessedTableManager
+  get inventoryContainerLinksRefs {
+    final manager = $$InventoryContainerLinksTableTableManager(
+      $_db,
+      $_db.inventoryContainerLinks,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryContainerLinksRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventorySupplyLinksTable,
+    List<InventorySupplyLinkRow>
+  >
+  _inventorySupplyLinksRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventorySupplyLinks,
+        aliasName: 'stores__id__inventory_supply_links__store_id',
+      );
+
+  $$InventorySupplyLinksTableProcessedTableManager
+  get inventorySupplyLinksRefs {
+    final manager = $$InventorySupplyLinksTableTableManager(
+      $_db,
+      $_db.inventorySupplyLinks,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventorySupplyLinksRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -11354,6 +16565,182 @@ class $$StoresTableFilterComposer
           }) => $$FeeTiersTableFilterComposer(
             $db: $db,
             $table: $db.feeTiers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryItemsRefs(
+    Expression<bool> Function($$InventoryItemsTableFilterComposer f) f,
+  ) {
+    final $$InventoryItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryItems,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryVariantMapsRefs(
+    Expression<bool> Function($$InventoryVariantMapsTableFilterComposer f) f,
+  ) {
+    final $$InventoryVariantMapsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryVariantMaps,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryVariantMapsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryVariantMaps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryBalancesRefs(
+    Expression<bool> Function($$InventoryBalancesTableFilterComposer f) f,
+  ) {
+    final $$InventoryBalancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryBalances,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryBalancesTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryBalances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryDocumentsRefs(
+    Expression<bool> Function($$InventoryDocumentsTableFilterComposer f) f,
+  ) {
+    final $$InventoryDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryDocuments,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryContainerLinksRefs(
+    Expression<bool> Function($$InventoryContainerLinksTableFilterComposer f) f,
+  ) {
+    final $$InventoryContainerLinksTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryContainerLinks,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryContainerLinksTableFilterComposer(
+                $db: $db,
+                $table: $db.inventoryContainerLinks,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> inventorySupplyLinksRefs(
+    Expression<bool> Function($$InventorySupplyLinksTableFilterComposer f) f,
+  ) {
+    final $$InventorySupplyLinksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventorySupplyLinks,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventorySupplyLinksTableFilterComposer(
+            $db: $db,
+            $table: $db.inventorySupplyLinks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11795,6 +17182,188 @@ class $$StoresTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> inventoryItemsRefs<T extends Object>(
+    Expression<T> Function($$InventoryItemsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryItems,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.inventoryItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> inventoryVariantMapsRefs<T extends Object>(
+    Expression<T> Function($$InventoryVariantMapsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryVariantMapsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryVariantMaps,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryVariantMapsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryVariantMaps,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventoryBalancesRefs<T extends Object>(
+    Expression<T> Function($$InventoryBalancesTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryBalancesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryBalances,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryBalancesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryBalances,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventoryDocumentsRefs<T extends Object>(
+    Expression<T> Function($$InventoryDocumentsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryDocuments,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventoryContainerLinksRefs<T extends Object>(
+    Expression<T> Function($$InventoryContainerLinksTableAnnotationComposer a)
+    f,
+  ) {
+    final $$InventoryContainerLinksTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryContainerLinks,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryContainerLinksTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryContainerLinks,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventorySupplyLinksRefs<T extends Object>(
+    Expression<T> Function($$InventorySupplyLinksTableAnnotationComposer a) f,
+  ) {
+    final $$InventorySupplyLinksTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventorySupplyLinks,
+          getReferencedColumn: (t) => t.storeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventorySupplyLinksTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventorySupplyLinks,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$StoresTableTableManager
@@ -11825,6 +17394,13 @@ class $$StoresTableTableManager
             bool favoritesRefs,
             bool financialServicesRefs,
             bool feeTiersRefs,
+            bool inventoryItemsRefs,
+            bool inventoryVariantMapsRefs,
+            bool inventoryBalancesRefs,
+            bool inventoryDocumentsRefs,
+            bool inventoryMovementsRefs,
+            bool inventoryContainerLinksRefs,
+            bool inventorySupplyLinksRefs,
           })
         > {
   $$StoresTableTableManager(_$AppDatabase db, $StoresTable table)
@@ -11902,6 +17478,13 @@ class $$StoresTableTableManager
                 favoritesRefs = false,
                 financialServicesRefs = false,
                 feeTiersRefs = false,
+                inventoryItemsRefs = false,
+                inventoryVariantMapsRefs = false,
+                inventoryBalancesRefs = false,
+                inventoryDocumentsRefs = false,
+                inventoryMovementsRefs = false,
+                inventoryContainerLinksRefs = false,
+                inventorySupplyLinksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -11920,6 +17503,13 @@ class $$StoresTableTableManager
                     if (favoritesRefs) db.favorites,
                     if (financialServicesRefs) db.financialServices,
                     if (feeTiersRefs) db.feeTiers,
+                    if (inventoryItemsRefs) db.inventoryItems,
+                    if (inventoryVariantMapsRefs) db.inventoryVariantMaps,
+                    if (inventoryBalancesRefs) db.inventoryBalances,
+                    if (inventoryDocumentsRefs) db.inventoryDocuments,
+                    if (inventoryMovementsRefs) db.inventoryMovements,
+                    if (inventoryContainerLinksRefs) db.inventoryContainerLinks,
+                    if (inventorySupplyLinksRefs) db.inventorySupplyLinks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -12204,6 +17794,146 @@ class $$StoresTableTableManager
                           referencedColumn: 'store_id',
                           typedResults: items,
                         ),
+                      if (inventoryItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryItemRow,
+                          $InventoryItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryVariantMapsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryVariantMapRow,
+                          $InventoryVariantMapsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryVariantMapsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryVariantMapsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryBalancesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryBalanceRow,
+                          $InventoryBalancesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryBalancesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryBalancesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryDocumentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryDocumentRow,
+                          $InventoryDocumentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryDocumentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryDocumentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryMovementRow,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryContainerLinksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventoryContainerLinkRow,
+                          $InventoryContainerLinksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventoryContainerLinksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryContainerLinksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (inventorySupplyLinksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          InventorySupplyLinkRow,
+                          $InventorySupplyLinksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._inventorySupplyLinksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventorySupplyLinksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -12239,6 +17969,13 @@ typedef $$StoresTableProcessedTableManager =
         bool favoritesRefs,
         bool financialServicesRefs,
         bool feeTiersRefs,
+        bool inventoryItemsRefs,
+        bool inventoryVariantMapsRefs,
+        bool inventoryBalancesRefs,
+        bool inventoryDocumentsRefs,
+        bool inventoryMovementsRefs,
+        bool inventoryContainerLinksRefs,
+        bool inventorySupplyLinksRefs,
       })
     >;
 typedef $$DevicesTableCreateCompanionBuilder = DevicesCompanion Function({
@@ -18859,6 +24596,3224 @@ typedef $$FeeTiersTableProcessedTableManager =
       FeeTierRow,
       PrefetchHooks Function({bool storeId})
     >;
+typedef $$InventoryItemsTableCreateCompanionBuilder =
+    InventoryItemsCompanion Function({
+      required String id,
+      required String storeId,
+      required String itemKind,
+      Value<String?> productId,
+      Value<String?> label,
+      required String dimension,
+      Value<int> reorderThreshold,
+      Value<bool> active,
+      Value<int?> initializedAtUtc,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required int version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventoryItemsTableUpdateCompanionBuilder =
+    InventoryItemsCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> itemKind,
+      Value<String?> productId,
+      Value<String?> label,
+      Value<String> dimension,
+      Value<int> reorderThreshold,
+      Value<bool> active,
+      Value<int?> initializedAtUtc,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventoryItemsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $InventoryItemsTable, InventoryItemRow> {
+  $$InventoryItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_items__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryItemsTable> {
+  $$InventoryItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemKind => $composableBuilder(
+    column: $table.itemKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dimension => $composableBuilder(
+    column: $table.dimension,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reorderThreshold => $composableBuilder(
+    column: $table.reorderThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get initializedAtUtc => $composableBuilder(
+    column: $table.initializedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryItemsTable> {
+  $$InventoryItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemKind => $composableBuilder(
+    column: $table.itemKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dimension => $composableBuilder(
+    column: $table.dimension,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reorderThreshold => $composableBuilder(
+    column: $table.reorderThreshold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get initializedAtUtc => $composableBuilder(
+    column: $table.initializedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryItemsTable> {
+  $$InventoryItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get itemKind =>
+      $composableBuilder(column: $table.itemKind, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get dimension =>
+      $composableBuilder(column: $table.dimension, builder: (column) => column);
+
+  GeneratedColumn<int> get reorderThreshold => $composableBuilder(
+    column: $table.reorderThreshold,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get initializedAtUtc => $composableBuilder(
+    column: $table.initializedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryItemsTable,
+          InventoryItemRow,
+          $$InventoryItemsTableFilterComposer,
+          $$InventoryItemsTableOrderingComposer,
+          $$InventoryItemsTableAnnotationComposer,
+          $$InventoryItemsTableCreateCompanionBuilder,
+          $$InventoryItemsTableUpdateCompanionBuilder,
+          (InventoryItemRow, $$InventoryItemsTableReferences),
+          InventoryItemRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryItemsTableTableManager(
+    _$AppDatabase db,
+    $InventoryItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InventoryItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> itemKind = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                Value<String> dimension = const Value.absent(),
+                Value<int> reorderThreshold = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int?> initializedAtUtc = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryItemsCompanion(
+                id: id,
+                storeId: storeId,
+                itemKind: itemKind,
+                productId: productId,
+                label: label,
+                dimension: dimension,
+                reorderThreshold: reorderThreshold,
+                active: active,
+                initializedAtUtc: initializedAtUtc,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String itemKind,
+                Value<String?> productId = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                required String dimension,
+                Value<int> reorderThreshold = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int?> initializedAtUtc = const Value.absent(),
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryItemsCompanion.insert(
+                id: id,
+                storeId: storeId,
+                itemKind: itemKind,
+                productId: productId,
+                label: label,
+                dimension: dimension,
+                reorderThreshold: reorderThreshold,
+                active: active,
+                initializedAtUtc: initializedAtUtc,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InventoryItemsTable, InventoryItemRow>(table),
+                  $$InventoryItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventoryItemsTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventoryItemsTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryItemsTable,
+      InventoryItemRow,
+      $$InventoryItemsTableFilterComposer,
+      $$InventoryItemsTableOrderingComposer,
+      $$InventoryItemsTableAnnotationComposer,
+      $$InventoryItemsTableCreateCompanionBuilder,
+      $$InventoryItemsTableUpdateCompanionBuilder,
+      (InventoryItemRow, $$InventoryItemsTableReferences),
+      InventoryItemRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventoryVariantMapsTableCreateCompanionBuilder =
+    InventoryVariantMapsCompanion Function({
+      required String id,
+      required String storeId,
+      required String variantId,
+      required String itemId,
+      required int quantityPerUnit,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required int version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventoryVariantMapsTableUpdateCompanionBuilder =
+    InventoryVariantMapsCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> variantId,
+      Value<String> itemId,
+      Value<int> quantityPerUnit,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventoryVariantMapsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryVariantMapsTable,
+          InventoryVariantMapRow
+        > {
+  $$InventoryVariantMapsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_variant_maps__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryVariantMapsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryVariantMapsTable> {
+  $$InventoryVariantMapsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryVariantMapsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryVariantMapsTable> {
+  $$InventoryVariantMapsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryVariantMapsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryVariantMapsTable> {
+  $$InventoryVariantMapsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get variantId =>
+      $composableBuilder(column: $table.variantId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryVariantMapsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryVariantMapsTable,
+          InventoryVariantMapRow,
+          $$InventoryVariantMapsTableFilterComposer,
+          $$InventoryVariantMapsTableOrderingComposer,
+          $$InventoryVariantMapsTableAnnotationComposer,
+          $$InventoryVariantMapsTableCreateCompanionBuilder,
+          $$InventoryVariantMapsTableUpdateCompanionBuilder,
+          (InventoryVariantMapRow, $$InventoryVariantMapsTableReferences),
+          InventoryVariantMapRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryVariantMapsTableTableManager(
+    _$AppDatabase db,
+    $InventoryVariantMapsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryVariantMapsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryVariantMapsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventoryVariantMapsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> variantId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> quantityPerUnit = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryVariantMapsCompanion(
+                id: id,
+                storeId: storeId,
+                variantId: variantId,
+                itemId: itemId,
+                quantityPerUnit: quantityPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String variantId,
+                required String itemId,
+                required int quantityPerUnit,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryVariantMapsCompanion.insert(
+                id: id,
+                storeId: storeId,
+                variantId: variantId,
+                itemId: itemId,
+                quantityPerUnit: quantityPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $InventoryVariantMapsTable,
+                    InventoryVariantMapRow
+                  >(table),
+                  $$InventoryVariantMapsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventoryVariantMapsTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventoryVariantMapsTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryVariantMapsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryVariantMapsTable,
+      InventoryVariantMapRow,
+      $$InventoryVariantMapsTableFilterComposer,
+      $$InventoryVariantMapsTableOrderingComposer,
+      $$InventoryVariantMapsTableAnnotationComposer,
+      $$InventoryVariantMapsTableCreateCompanionBuilder,
+      $$InventoryVariantMapsTableUpdateCompanionBuilder,
+      (InventoryVariantMapRow, $$InventoryVariantMapsTableReferences),
+      InventoryVariantMapRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventoryBalancesTableCreateCompanionBuilder =
+    InventoryBalancesCompanion Function({
+      required String itemId,
+      required String storeId,
+      required int quantity,
+      required int unknownCostQuantity,
+      required int valueCentavos,
+      Value<int> lastSequence,
+      required int updatedAtUtc,
+      required int version,
+      Value<int> rowid,
+    });
+typedef $$InventoryBalancesTableUpdateCompanionBuilder =
+    InventoryBalancesCompanion Function({
+      Value<String> itemId,
+      Value<String> storeId,
+      Value<int> quantity,
+      Value<int> unknownCostQuantity,
+      Value<int> valueCentavos,
+      Value<int> lastSequence,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int> rowid,
+    });
+
+final class $$InventoryBalancesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryBalancesTable,
+          InventoryBalanceRow
+        > {
+  $$InventoryBalancesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_balances__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryBalancesTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryBalancesTable> {
+  $$InventoryBalancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unknownCostQuantity => $composableBuilder(
+    column: $table.unknownCostQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get valueCentavos => $composableBuilder(
+    column: $table.valueCentavos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastSequence => $composableBuilder(
+    column: $table.lastSequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryBalancesTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryBalancesTable> {
+  $$InventoryBalancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unknownCostQuantity => $composableBuilder(
+    column: $table.unknownCostQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get valueCentavos => $composableBuilder(
+    column: $table.valueCentavos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastSequence => $composableBuilder(
+    column: $table.lastSequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryBalancesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryBalancesTable> {
+  $$InventoryBalancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<int> get unknownCostQuantity => $composableBuilder(
+    column: $table.unknownCostQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get valueCentavos => $composableBuilder(
+    column: $table.valueCentavos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastSequence => $composableBuilder(
+    column: $table.lastSequence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryBalancesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryBalancesTable,
+          InventoryBalanceRow,
+          $$InventoryBalancesTableFilterComposer,
+          $$InventoryBalancesTableOrderingComposer,
+          $$InventoryBalancesTableAnnotationComposer,
+          $$InventoryBalancesTableCreateCompanionBuilder,
+          $$InventoryBalancesTableUpdateCompanionBuilder,
+          (InventoryBalanceRow, $$InventoryBalancesTableReferences),
+          InventoryBalanceRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryBalancesTableTableManager(
+    _$AppDatabase db,
+    $InventoryBalancesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryBalancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryBalancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InventoryBalancesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> itemId = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<int> quantity = const Value.absent(),
+                Value<int> unknownCostQuantity = const Value.absent(),
+                Value<int> valueCentavos = const Value.absent(),
+                Value<int> lastSequence = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryBalancesCompanion(
+                itemId: itemId,
+                storeId: storeId,
+                quantity: quantity,
+                unknownCostQuantity: unknownCostQuantity,
+                valueCentavos: valueCentavos,
+                lastSequence: lastSequence,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String itemId,
+                required String storeId,
+                required int quantity,
+                required int unknownCostQuantity,
+                required int valueCentavos,
+                Value<int> lastSequence = const Value.absent(),
+                required int updatedAtUtc,
+                required int version,
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryBalancesCompanion.insert(
+                itemId: itemId,
+                storeId: storeId,
+                quantity: quantity,
+                unknownCostQuantity: unknownCostQuantity,
+                valueCentavos: valueCentavos,
+                lastSequence: lastSequence,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InventoryBalancesTable, InventoryBalanceRow>(
+                    table,
+                  ),
+                  $$InventoryBalancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventoryBalancesTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventoryBalancesTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryBalancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryBalancesTable,
+      InventoryBalanceRow,
+      $$InventoryBalancesTableFilterComposer,
+      $$InventoryBalancesTableOrderingComposer,
+      $$InventoryBalancesTableAnnotationComposer,
+      $$InventoryBalancesTableCreateCompanionBuilder,
+      $$InventoryBalancesTableUpdateCompanionBuilder,
+      (InventoryBalanceRow, $$InventoryBalancesTableReferences),
+      InventoryBalanceRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventoryDocumentsTableCreateCompanionBuilder =
+    InventoryDocumentsCompanion Function({
+      required String id,
+      required String storeId,
+      required String deviceId,
+      required String operationId,
+      required String payloadHash,
+      required String docType,
+      Value<String?> reason,
+      Value<String?> reference,
+      Value<String?> notes,
+      Value<String?> businessDate,
+      Value<int?> wasteQuantity,
+      Value<int?> wasteValueCentavos,
+      Value<String?> reversesDocumentId,
+      required int sequence,
+      required int postedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventoryDocumentsTableUpdateCompanionBuilder =
+    InventoryDocumentsCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> deviceId,
+      Value<String> operationId,
+      Value<String> payloadHash,
+      Value<String> docType,
+      Value<String?> reason,
+      Value<String?> reference,
+      Value<String?> notes,
+      Value<String?> businessDate,
+      Value<int?> wasteQuantity,
+      Value<int?> wasteValueCentavos,
+      Value<String?> reversesDocumentId,
+      Value<int> sequence,
+      Value<int> postedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventoryDocumentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryDocumentsTable,
+          InventoryDocumentRow
+        > {
+  $$InventoryDocumentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_documents__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryDocumentsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryDocumentsTable> {
+  $$InventoryDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadHash => $composableBuilder(
+    column: $table.payloadHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wasteQuantity => $composableBuilder(
+    column: $table.wasteQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wasteValueCentavos => $composableBuilder(
+    column: $table.wasteValueCentavos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reversesDocumentId => $composableBuilder(
+    column: $table.reversesDocumentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sequence => $composableBuilder(
+    column: $table.sequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryDocumentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryDocumentsTable> {
+  $$InventoryDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadHash => $composableBuilder(
+    column: $table.payloadHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wasteQuantity => $composableBuilder(
+    column: $table.wasteQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wasteValueCentavos => $composableBuilder(
+    column: $table.wasteValueCentavos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reversesDocumentId => $composableBuilder(
+    column: $table.reversesDocumentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sequence => $composableBuilder(
+    column: $table.sequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryDocumentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryDocumentsTable> {
+  $$InventoryDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payloadHash => $composableBuilder(
+    column: $table.payloadHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get wasteQuantity => $composableBuilder(
+    column: $table.wasteQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get wasteValueCentavos => $composableBuilder(
+    column: $table.wasteValueCentavos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reversesDocumentId => $composableBuilder(
+    column: $table.reversesDocumentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sequence =>
+      $composableBuilder(column: $table.sequence, builder: (column) => column);
+
+  GeneratedColumn<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryDocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryDocumentsTable,
+          InventoryDocumentRow,
+          $$InventoryDocumentsTableFilterComposer,
+          $$InventoryDocumentsTableOrderingComposer,
+          $$InventoryDocumentsTableAnnotationComposer,
+          $$InventoryDocumentsTableCreateCompanionBuilder,
+          $$InventoryDocumentsTableUpdateCompanionBuilder,
+          (InventoryDocumentRow, $$InventoryDocumentsTableReferences),
+          InventoryDocumentRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryDocumentsTableTableManager(
+    _$AppDatabase db,
+    $InventoryDocumentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InventoryDocumentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                Value<String> payloadHash = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> businessDate = const Value.absent(),
+                Value<int?> wasteQuantity = const Value.absent(),
+                Value<int?> wasteValueCentavos = const Value.absent(),
+                Value<String?> reversesDocumentId = const Value.absent(),
+                Value<int> sequence = const Value.absent(),
+                Value<int> postedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryDocumentsCompanion(
+                id: id,
+                storeId: storeId,
+                deviceId: deviceId,
+                operationId: operationId,
+                payloadHash: payloadHash,
+                docType: docType,
+                reason: reason,
+                reference: reference,
+                notes: notes,
+                businessDate: businessDate,
+                wasteQuantity: wasteQuantity,
+                wasteValueCentavos: wasteValueCentavos,
+                reversesDocumentId: reversesDocumentId,
+                sequence: sequence,
+                postedAtUtc: postedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String deviceId,
+                required String operationId,
+                required String payloadHash,
+                required String docType,
+                Value<String?> reason = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> businessDate = const Value.absent(),
+                Value<int?> wasteQuantity = const Value.absent(),
+                Value<int?> wasteValueCentavos = const Value.absent(),
+                Value<String?> reversesDocumentId = const Value.absent(),
+                required int sequence,
+                required int postedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryDocumentsCompanion.insert(
+                id: id,
+                storeId: storeId,
+                deviceId: deviceId,
+                operationId: operationId,
+                payloadHash: payloadHash,
+                docType: docType,
+                reason: reason,
+                reference: reference,
+                notes: notes,
+                businessDate: businessDate,
+                wasteQuantity: wasteQuantity,
+                wasteValueCentavos: wasteValueCentavos,
+                reversesDocumentId: reversesDocumentId,
+                sequence: sequence,
+                postedAtUtc: postedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InventoryDocumentsTable, InventoryDocumentRow>(
+                    table,
+                  ),
+                  $$InventoryDocumentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventoryDocumentsTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventoryDocumentsTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryDocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryDocumentsTable,
+      InventoryDocumentRow,
+      $$InventoryDocumentsTableFilterComposer,
+      $$InventoryDocumentsTableOrderingComposer,
+      $$InventoryDocumentsTableAnnotationComposer,
+      $$InventoryDocumentsTableCreateCompanionBuilder,
+      $$InventoryDocumentsTableUpdateCompanionBuilder,
+      (InventoryDocumentRow, $$InventoryDocumentsTableReferences),
+      InventoryDocumentRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventoryMovementsTableCreateCompanionBuilder =
+    InventoryMovementsCompanion Function({
+      required String id,
+      required String storeId,
+      required String documentId,
+      required String itemId,
+      required int lineNo,
+      required int quantityDelta,
+      required int unknownCostDelta,
+      required int valueDelta,
+      Value<String?> variantId,
+      Value<int?> sourcePerUnit,
+      required int quantityAfter,
+      required int unknownAfter,
+      required int valueAfter,
+      required int sequence,
+      required int postedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventoryMovementsTableUpdateCompanionBuilder =
+    InventoryMovementsCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> documentId,
+      Value<String> itemId,
+      Value<int> lineNo,
+      Value<int> quantityDelta,
+      Value<int> unknownCostDelta,
+      Value<int> valueDelta,
+      Value<String?> variantId,
+      Value<int?> sourcePerUnit,
+      Value<int> quantityAfter,
+      Value<int> unknownAfter,
+      Value<int> valueAfter,
+      Value<int> sequence,
+      Value<int> postedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventoryMovementsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryMovementsTable,
+          InventoryMovementRow
+        > {
+  $$InventoryMovementsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_movements__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryMovementsTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryMovementsTable> {
+  $$InventoryMovementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNo => $composableBuilder(
+    column: $table.lineNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityDelta => $composableBuilder(
+    column: $table.quantityDelta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unknownCostDelta => $composableBuilder(
+    column: $table.unknownCostDelta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourcePerUnit => $composableBuilder(
+    column: $table.sourcePerUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityAfter => $composableBuilder(
+    column: $table.quantityAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unknownAfter => $composableBuilder(
+    column: $table.unknownAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sequence => $composableBuilder(
+    column: $table.sequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryMovementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryMovementsTable> {
+  $$InventoryMovementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNo => $composableBuilder(
+    column: $table.lineNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityDelta => $composableBuilder(
+    column: $table.quantityDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unknownCostDelta => $composableBuilder(
+    column: $table.unknownCostDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourcePerUnit => $composableBuilder(
+    column: $table.sourcePerUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityAfter => $composableBuilder(
+    column: $table.quantityAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unknownAfter => $composableBuilder(
+    column: $table.unknownAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sequence => $composableBuilder(
+    column: $table.sequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryMovementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryMovementsTable> {
+  $$InventoryMovementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNo =>
+      $composableBuilder(column: $table.lineNo, builder: (column) => column);
+
+  GeneratedColumn<int> get quantityDelta => $composableBuilder(
+    column: $table.quantityDelta,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unknownCostDelta => $composableBuilder(
+    column: $table.unknownCostDelta,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get variantId =>
+      $composableBuilder(column: $table.variantId, builder: (column) => column);
+
+  GeneratedColumn<int> get sourcePerUnit => $composableBuilder(
+    column: $table.sourcePerUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quantityAfter => $composableBuilder(
+    column: $table.quantityAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unknownAfter => $composableBuilder(
+    column: $table.unknownAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sequence =>
+      $composableBuilder(column: $table.sequence, builder: (column) => column);
+
+  GeneratedColumn<int> get postedAtUtc => $composableBuilder(
+    column: $table.postedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryMovementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryMovementsTable,
+          InventoryMovementRow,
+          $$InventoryMovementsTableFilterComposer,
+          $$InventoryMovementsTableOrderingComposer,
+          $$InventoryMovementsTableAnnotationComposer,
+          $$InventoryMovementsTableCreateCompanionBuilder,
+          $$InventoryMovementsTableUpdateCompanionBuilder,
+          (InventoryMovementRow, $$InventoryMovementsTableReferences),
+          InventoryMovementRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryMovementsTableTableManager(
+    _$AppDatabase db,
+    $InventoryMovementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryMovementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryMovementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InventoryMovementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> documentId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> lineNo = const Value.absent(),
+                Value<int> quantityDelta = const Value.absent(),
+                Value<int> unknownCostDelta = const Value.absent(),
+                Value<int> valueDelta = const Value.absent(),
+                Value<String?> variantId = const Value.absent(),
+                Value<int?> sourcePerUnit = const Value.absent(),
+                Value<int> quantityAfter = const Value.absent(),
+                Value<int> unknownAfter = const Value.absent(),
+                Value<int> valueAfter = const Value.absent(),
+                Value<int> sequence = const Value.absent(),
+                Value<int> postedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryMovementsCompanion(
+                id: id,
+                storeId: storeId,
+                documentId: documentId,
+                itemId: itemId,
+                lineNo: lineNo,
+                quantityDelta: quantityDelta,
+                unknownCostDelta: unknownCostDelta,
+                valueDelta: valueDelta,
+                variantId: variantId,
+                sourcePerUnit: sourcePerUnit,
+                quantityAfter: quantityAfter,
+                unknownAfter: unknownAfter,
+                valueAfter: valueAfter,
+                sequence: sequence,
+                postedAtUtc: postedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String documentId,
+                required String itemId,
+                required int lineNo,
+                required int quantityDelta,
+                required int unknownCostDelta,
+                required int valueDelta,
+                Value<String?> variantId = const Value.absent(),
+                Value<int?> sourcePerUnit = const Value.absent(),
+                required int quantityAfter,
+                required int unknownAfter,
+                required int valueAfter,
+                required int sequence,
+                required int postedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryMovementsCompanion.insert(
+                id: id,
+                storeId: storeId,
+                documentId: documentId,
+                itemId: itemId,
+                lineNo: lineNo,
+                quantityDelta: quantityDelta,
+                unknownCostDelta: unknownCostDelta,
+                valueDelta: valueDelta,
+                variantId: variantId,
+                sourcePerUnit: sourcePerUnit,
+                quantityAfter: quantityAfter,
+                unknownAfter: unknownAfter,
+                valueAfter: valueAfter,
+                sequence: sequence,
+                postedAtUtc: postedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InventoryMovementsTable, InventoryMovementRow>(
+                    table,
+                  ),
+                  $$InventoryMovementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventoryMovementsTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventoryMovementsTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryMovementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryMovementsTable,
+      InventoryMovementRow,
+      $$InventoryMovementsTableFilterComposer,
+      $$InventoryMovementsTableOrderingComposer,
+      $$InventoryMovementsTableAnnotationComposer,
+      $$InventoryMovementsTableCreateCompanionBuilder,
+      $$InventoryMovementsTableUpdateCompanionBuilder,
+      (InventoryMovementRow, $$InventoryMovementsTableReferences),
+      InventoryMovementRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventoryContainerLinksTableCreateCompanionBuilder =
+    InventoryContainerLinksCompanion Function({
+      required String id,
+      required String storeId,
+      required String containerItemId,
+      required String variantId,
+      required int containersPerUnit,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required int version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventoryContainerLinksTableUpdateCompanionBuilder =
+    InventoryContainerLinksCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> containerItemId,
+      Value<String> variantId,
+      Value<int> containersPerUnit,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventoryContainerLinksTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryContainerLinksTable,
+          InventoryContainerLinkRow
+        > {
+  $$InventoryContainerLinksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_container_links__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventoryContainerLinksTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryContainerLinksTable> {
+  $$InventoryContainerLinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get containerItemId => $composableBuilder(
+    column: $table.containerItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get containersPerUnit => $composableBuilder(
+    column: $table.containersPerUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryContainerLinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryContainerLinksTable> {
+  $$InventoryContainerLinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get containerItemId => $composableBuilder(
+    column: $table.containerItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get containersPerUnit => $composableBuilder(
+    column: $table.containersPerUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryContainerLinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryContainerLinksTable> {
+  $$InventoryContainerLinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get containerItemId => $composableBuilder(
+    column: $table.containerItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get variantId =>
+      $composableBuilder(column: $table.variantId, builder: (column) => column);
+
+  GeneratedColumn<int> get containersPerUnit => $composableBuilder(
+    column: $table.containersPerUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventoryContainerLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryContainerLinksTable,
+          InventoryContainerLinkRow,
+          $$InventoryContainerLinksTableFilterComposer,
+          $$InventoryContainerLinksTableOrderingComposer,
+          $$InventoryContainerLinksTableAnnotationComposer,
+          $$InventoryContainerLinksTableCreateCompanionBuilder,
+          $$InventoryContainerLinksTableUpdateCompanionBuilder,
+          (InventoryContainerLinkRow, $$InventoryContainerLinksTableReferences),
+          InventoryContainerLinkRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventoryContainerLinksTableTableManager(
+    _$AppDatabase db,
+    $InventoryContainerLinksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryContainerLinksTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$InventoryContainerLinksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventoryContainerLinksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> containerItemId = const Value.absent(),
+                Value<String> variantId = const Value.absent(),
+                Value<int> containersPerUnit = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryContainerLinksCompanion(
+                id: id,
+                storeId: storeId,
+                containerItemId: containerItemId,
+                variantId: variantId,
+                containersPerUnit: containersPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String containerItemId,
+                required String variantId,
+                required int containersPerUnit,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryContainerLinksCompanion.insert(
+                id: id,
+                storeId: storeId,
+                containerItemId: containerItemId,
+                variantId: variantId,
+                containersPerUnit: containersPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $InventoryContainerLinksTable,
+                    InventoryContainerLinkRow
+                  >(table),
+                  $$InventoryContainerLinksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable:
+                            $$InventoryContainerLinksTableReferences
+                                ._storeIdTable(db),
+                        referencedColumn:
+                            $$InventoryContainerLinksTableReferences
+                                ._storeIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventoryContainerLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryContainerLinksTable,
+      InventoryContainerLinkRow,
+      $$InventoryContainerLinksTableFilterComposer,
+      $$InventoryContainerLinksTableOrderingComposer,
+      $$InventoryContainerLinksTableAnnotationComposer,
+      $$InventoryContainerLinksTableCreateCompanionBuilder,
+      $$InventoryContainerLinksTableUpdateCompanionBuilder,
+      (InventoryContainerLinkRow, $$InventoryContainerLinksTableReferences),
+      InventoryContainerLinkRow,
+      PrefetchHooks Function({bool storeId})
+    >;
+typedef $$InventorySupplyLinksTableCreateCompanionBuilder =
+    InventorySupplyLinksCompanion Function({
+      required String id,
+      required String storeId,
+      required String variantId,
+      required String itemId,
+      required int quantityPerUnit,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required int version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$InventorySupplyLinksTableUpdateCompanionBuilder =
+    InventorySupplyLinksCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> variantId,
+      Value<String> itemId,
+      Value<int> quantityPerUnit,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$InventorySupplyLinksTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventorySupplyLinksTable,
+          InventorySupplyLinkRow
+        > {
+  $$InventorySupplyLinksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('inventory_supply_links__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventorySupplyLinksTableFilterComposer
+    extends Composer<_$AppDatabase, $InventorySupplyLinksTable> {
+  $$InventorySupplyLinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventorySupplyLinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventorySupplyLinksTable> {
+  $$InventorySupplyLinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventorySupplyLinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventorySupplyLinksTable> {
+  $$InventorySupplyLinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get variantId =>
+      $composableBuilder(column: $table.variantId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get quantityPerUnit => $composableBuilder(
+    column: $table.quantityPerUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventorySupplyLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventorySupplyLinksTable,
+          InventorySupplyLinkRow,
+          $$InventorySupplyLinksTableFilterComposer,
+          $$InventorySupplyLinksTableOrderingComposer,
+          $$InventorySupplyLinksTableAnnotationComposer,
+          $$InventorySupplyLinksTableCreateCompanionBuilder,
+          $$InventorySupplyLinksTableUpdateCompanionBuilder,
+          (InventorySupplyLinkRow, $$InventorySupplyLinksTableReferences),
+          InventorySupplyLinkRow,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$InventorySupplyLinksTableTableManager(
+    _$AppDatabase db,
+    $InventorySupplyLinksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventorySupplyLinksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventorySupplyLinksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventorySupplyLinksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> variantId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> quantityPerUnit = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventorySupplyLinksCompanion(
+                id: id,
+                storeId: storeId,
+                variantId: variantId,
+                itemId: itemId,
+                quantityPerUnit: quantityPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String variantId,
+                required String itemId,
+                required int quantityPerUnit,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventorySupplyLinksCompanion.insert(
+                id: id,
+                storeId: storeId,
+                variantId: variantId,
+                itemId: itemId,
+                quantityPerUnit: quantityPerUnit,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $InventorySupplyLinksTable,
+                    InventorySupplyLinkRow
+                  >(table),
+                  $$InventorySupplyLinksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$InventorySupplyLinksTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$InventorySupplyLinksTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventorySupplyLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventorySupplyLinksTable,
+      InventorySupplyLinkRow,
+      $$InventorySupplyLinksTableFilterComposer,
+      $$InventorySupplyLinksTableOrderingComposer,
+      $$InventorySupplyLinksTableAnnotationComposer,
+      $$InventorySupplyLinksTableCreateCompanionBuilder,
+      $$InventorySupplyLinksTableUpdateCompanionBuilder,
+      (InventorySupplyLinkRow, $$InventorySupplyLinksTableReferences),
+      InventorySupplyLinkRow,
+      PrefetchHooks Function({bool storeId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -18893,4 +27848,21 @@ class $AppDatabaseManager {
       $$FinancialServicesTableTableManager(_db, _db.financialServices);
   $$FeeTiersTableTableManager get feeTiers =>
       $$FeeTiersTableTableManager(_db, _db.feeTiers);
+  $$InventoryItemsTableTableManager get inventoryItems =>
+      $$InventoryItemsTableTableManager(_db, _db.inventoryItems);
+  $$InventoryVariantMapsTableTableManager get inventoryVariantMaps =>
+      $$InventoryVariantMapsTableTableManager(_db, _db.inventoryVariantMaps);
+  $$InventoryBalancesTableTableManager get inventoryBalances =>
+      $$InventoryBalancesTableTableManager(_db, _db.inventoryBalances);
+  $$InventoryDocumentsTableTableManager get inventoryDocuments =>
+      $$InventoryDocumentsTableTableManager(_db, _db.inventoryDocuments);
+  $$InventoryMovementsTableTableManager get inventoryMovements =>
+      $$InventoryMovementsTableTableManager(_db, _db.inventoryMovements);
+  $$InventoryContainerLinksTableTableManager get inventoryContainerLinks =>
+      $$InventoryContainerLinksTableTableManager(
+        _db,
+        _db.inventoryContainerLinks,
+      );
+  $$InventorySupplyLinksTableTableManager get inventorySupplyLinks =>
+      $$InventorySupplyLinksTableTableManager(_db, _db.inventorySupplyLinks);
 }

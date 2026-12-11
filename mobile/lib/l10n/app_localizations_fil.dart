@@ -1399,4 +1399,766 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get scanFeedbackNote =>
       'Isang beep: may nahanap na paninda. Dalawang beep: wala pa ang barcode sa listahan.';
+
+  @override
+  String get errHasStock =>
+      'May stock pa ang paninda na ito. Bilangin o iwasto muna ito hanggang zero.';
+
+  @override
+  String get errStockLocked =>
+      'May imbentaryo na ang paninda na ito, kaya hindi na mapapalitan ang uri, setting ng stock at base unit nito.';
+
+  @override
+  String get moduleInventory => 'Imbentaryo';
+
+  @override
+  String invPieces(int count, String n) {
+    return '$n piraso';
+  }
+
+  @override
+  String get invBasePiece => 'piraso';
+
+  @override
+  String get invStatusUninitialized => 'Hindi pa nabibilang';
+
+  @override
+  String get invStatusInStock => 'May stock';
+
+  @override
+  String get invStatusLow => 'Mababang Stock';
+
+  @override
+  String get invStatusOut => 'Ubos na';
+
+  @override
+  String get invKindProduct => 'Paninda';
+
+  @override
+  String get invKindFinished => 'Nirepack';
+
+  @override
+  String get invKindSupply => 'Gamit sa serbisyo';
+
+  @override
+  String get invKindContainer => 'Mga Bakanteng Bote';
+
+  @override
+  String get invDocOpening => 'Panimulang Stock';
+
+  @override
+  String get invDocReceipt => 'Dagdag Stock';
+
+  @override
+  String get invDocAdjustment => 'Pagwawasto ng Stock';
+
+  @override
+  String get invDocCount => 'Bilang ng Stock';
+
+  @override
+  String get invDocRepack => 'Paghahati at Pagbabalot';
+
+  @override
+  String get invDocExchange => 'Palit-bote';
+
+  @override
+  String get invDocCostCorrection => 'Pagwawasto ng Halaga';
+
+  @override
+  String get invDocReversal => 'Pagbawi';
+
+  @override
+  String get invReasonCount => 'Pagwawasto ayon sa bilang';
+
+  @override
+  String get invReasonDamage => 'Sira';
+
+  @override
+  String get invReasonExpiry => 'Lampas sa Petsa';
+
+  @override
+  String get invReasonLoss => 'Nawala';
+
+  @override
+  String get invReasonSupplierReturn => 'Ibinalik sa supplier';
+
+  @override
+  String get invReasonFound => 'Nakitang stock';
+
+  @override
+  String get invReasonOther => 'Iba pa (kailangan ng tala)';
+
+  @override
+  String get invReasonTitle => 'Dahilan';
+
+  @override
+  String get invAdds => 'Nagdadagdag ng stock';
+
+  @override
+  String get invRemoves => 'Nagbabawas ng stock';
+
+  @override
+  String get invEitherWay => 'Dagdag o bawas';
+
+  @override
+  String get invErrGeneric => 'Hindi nai-save. Walang nabago.';
+
+  @override
+  String get invErrNotFound => 'Wala na ang item na ito.';
+
+  @override
+  String get invErrStale =>
+      'Nagbago ang stock habang bukas ito. Isara at buksan ulit.';
+
+  @override
+  String get invErrNotTracked =>
+      'Hindi binibilang ang stock nito (serbisyo, singil o hindi binibilang).';
+
+  @override
+  String get invErrAlreadyMapped => 'Naka-set na ang sukat o ugnayang iyon.';
+
+  @override
+  String get invErrDimension => 'Hindi tugma ang mga yunit (hal. gramo at mL).';
+
+  @override
+  String get invErrAlreadyInitialized =>
+      'May panimulang stock na. Gamitin ang Bilang ng Stock o Pagwawasto.';
+
+  @override
+  String get invErrNotInitialized => 'Itala muna ang panimulang stock.';
+
+  @override
+  String get invErrInsufficient =>
+      'Kulang ang stock. Hindi puwedeng bumaba sa zero.';
+
+  @override
+  String get invErrQuantity => 'Maglagay ng tamang buong bilang.';
+
+  @override
+  String get invErrCost =>
+      'Ilagay ang halaga, o piliin ang \"Hindi ko alam ang halaga\".';
+
+  @override
+  String get invErrTooLarge => 'Masyadong malaki ang bilang.';
+
+  @override
+  String get invErrMixedCost =>
+      'May bahagi ng stock na walang alam na halaga. Itama muna ang halaga.';
+
+  @override
+  String get invErrNotConserved =>
+      'Hindi tugma ang dami. Ilagay ang nasayang kung mayroon.';
+
+  @override
+  String get invErrConflict =>
+      'Na-save na ito na iba ang detalye. Isara at subukan ulit.';
+
+  @override
+  String get invErrAlreadyReversed => 'Nabawi na ito.';
+
+  @override
+  String get invErrReversalUnsafe =>
+      'May galaw na ng stock pagkatapos nito, kaya hindi na eksaktong mababawi. Gumamit ng pagwawasto.';
+
+  @override
+  String get invErrNotReversible => 'Hindi mababawi ang tala na ito.';
+
+  @override
+  String get invErrInactive => 'Hindi aktibo ang item na ito.';
+
+  @override
+  String get invErrContainer =>
+      'Hindi para sa inuming iyon ang mga boteng iyon.';
+
+  @override
+  String get invErrNoteRequired => 'Maglagay ng tala.';
+
+  @override
+  String get invErrBatch => 'Sobrang dami ng linya (hanggang 200 lang).';
+
+  @override
+  String get invErrBlankLabel => 'Maglagay ng pangalan.';
+
+  @override
+  String get invErrDuplicateConsumption =>
+      'Dalawang beses mababawas ang parehong stock (add-on na ito o ang item mismo).';
+
+  @override
+  String get invErrSameItem =>
+      'Isang beses lang puwedeng ilagay ang bawat item dito.';
+
+  @override
+  String get invErrReason => 'Hindi tugma ang dahilan sa pagdagdag o pagbawas.';
+
+  @override
+  String get invErrHasHistory =>
+      'May kasaysayan na ang stock na ito, kaya hindi na mapapalitan ang mga sukat.';
+
+  @override
+  String get invErrTextTooLong => 'Masyadong mahaba ang teksto.';
+
+  @override
+  String invAveragePer(String amount, String unit) {
+    return 'Karaniwang puhunan $amount bawat $unit';
+  }
+
+  @override
+  String get invCostUnknown => 'Hindi alam ang halaga';
+
+  @override
+  String get invConfirmPost => 'Oo, i-save';
+
+  @override
+  String get invQuantityLabel => 'Dami';
+
+  @override
+  String get invCostTitle => 'Puhunan';
+
+  @override
+  String get invCostTotal => 'Kabuuang halaga';
+
+  @override
+  String get invCostPerUnit => 'Halaga bawat isa';
+
+  @override
+  String invCostPerUnitOf(String unit) {
+    return 'Halaga bawat $unit';
+  }
+
+  @override
+  String get invCostUnknownOption => 'Hindi ko alam ang halaga';
+
+  @override
+  String get invCostUnknownHint =>
+      'Ipapakitang kulang ang halaga ng imbentaryo hanggang maitama.';
+
+  @override
+  String get invCostFreeHint => 'I-type ang 0 kung libre lang talaga.';
+
+  @override
+  String get invPreviewTitle => 'Pagkatapos i-save';
+
+  @override
+  String invPreviewNow(String quantity) {
+    return 'Ngayon: $quantity';
+  }
+
+  @override
+  String invPreviewAfter(String quantity) {
+    return 'Bagong stock: $quantity';
+  }
+
+  @override
+  String get invPreviewAfterMissing =>
+      'Ilagay ang dami at halaga para makita ang bagong stock.';
+
+  @override
+  String invPreviewValue(String before, String after) {
+    return 'Halaga: $before → $after';
+  }
+
+  @override
+  String invValueIncomplete(String amount) {
+    return '$amount (kulang)';
+  }
+
+  @override
+  String invValueTotal(String amount) {
+    return 'Halaga ng stock $amount';
+  }
+
+  @override
+  String invUnknownQty(String quantity) {
+    return '$quantity na walang alam na halaga';
+  }
+
+  @override
+  String get invNoteOptional => 'Tala (opsyonal)';
+
+  @override
+  String get invNoteRequired => 'Tala (kailangan)';
+
+  @override
+  String get invNewItem => 'Bagong stock';
+
+  @override
+  String get invEditItem => 'I-edit ang stock';
+
+  @override
+  String get invItemType => 'Ano ang bibilangin?';
+
+  @override
+  String get invSupplyHint => 'Papel, baso, plato na gamit sa serbisyo';
+
+  @override
+  String get invContainerHint =>
+      'Ibinabalik na bote, hiwalay ang bilang sa inumin';
+
+  @override
+  String get invNoCandidates =>
+      'Walang nakitang paninda na binibilang ang stock.';
+
+  @override
+  String get invChange => 'Palitan';
+
+  @override
+  String get invPickSizes => 'Piliin ang mga sukat';
+
+  @override
+  String get invSizeHasStock => 'May naka-set nang stock';
+
+  @override
+  String invSizeUses(String quantity) {
+    return 'Bawat isa ay $quantity';
+  }
+
+  @override
+  String get invShared => 'Iisang stock para sa mga sukat na ito';
+
+  @override
+  String get invSharedOn =>
+      'Kinukuha sa iisang bulk na stock (hal. mantika 250 mL at 500 mL mula sa 5 L).';
+
+  @override
+  String get invSharedOff => 'Hiwalay ang bilang ng bawat sukat.';
+
+  @override
+  String get invFinished => 'Nirepack sa tindahan';
+
+  @override
+  String get invFinishedHint =>
+      'Mga pakete na gawa mula sa bulk gamit ang Paghahati at Pagbabalot.';
+
+  @override
+  String get invCountPieces => 'Bilangin bilang piraso';
+
+  @override
+  String get invMeasuredIn => 'Binibilang sa';
+
+  @override
+  String get invItemName => 'Pangalan';
+
+  @override
+  String get invPoolLabelOptional =>
+      'Dagdag na pangalan (opsyonal, hal. \"bulk\")';
+
+  @override
+  String get invThreshold => 'Antas ng mababang stock';
+
+  @override
+  String get invThresholdHint =>
+      'Ipapakitang Mababang Stock kapag ganito o mas mababa. 0 para patayin ang babala.';
+
+  @override
+  String get invThresholdOff => 'Walang babala sa mababang stock';
+
+  @override
+  String invThresholdValue(String quantity) {
+    return 'Mababa kapag $quantity';
+  }
+
+  @override
+  String get invActive => 'Aktibo';
+
+  @override
+  String get invInactive => 'Hindi aktibo';
+
+  @override
+  String get invOpeningTitle => 'Panimulang Stock';
+
+  @override
+  String get invOpeningHint =>
+      'Bilangin ang nasa istante ngayon. Ilagay ang 0 kung wala.';
+
+  @override
+  String invOpeningConfirm(String item, String quantity) {
+    return 'Itala ang $quantity bilang panimulang stock ng $item? Isang beses lang ito.';
+  }
+
+  @override
+  String get invSaveOpening => 'I-save ang panimulang stock';
+
+  @override
+  String get invCountedNow => 'Bilang ngayon';
+
+  @override
+  String get invCountTitle => 'Bilang ng Stock';
+
+  @override
+  String get invCountMatches => 'Tugma sa tala';
+
+  @override
+  String invCountDifference(String quantity) {
+    return 'Diperensya: $quantity';
+  }
+
+  @override
+  String invCountConfirm(String counted, String difference) {
+    return 'Nabilang: $counted. Pagbabago: $difference. I-save?';
+  }
+
+  @override
+  String get invSurplusCostHint =>
+      'Mas marami kaysa sa tala. Magkano ang puhunan ng sobra?';
+
+  @override
+  String get invSaveCount => 'I-save ang bilang';
+
+  @override
+  String get invAdjustTitle => 'Pagwawasto ng Stock';
+
+  @override
+  String invAdjustConfirm(String reason, String quantity, String item) {
+    return '$reason: $quantity ng $item. I-save?';
+  }
+
+  @override
+  String get invQuantityToAdd => 'Dami na idadagdag';
+
+  @override
+  String get invQuantityToRemove => 'Dami na ibabawas';
+
+  @override
+  String get invSaveAdjustment => 'I-save ang pagwawasto';
+
+  @override
+  String get invStockInTitle => 'Dagdag Stock';
+
+  @override
+  String get invStockInScan => 'Dagdag Stock sa Pag-scan';
+
+  @override
+  String get invAddItem => 'Hanapin ang item';
+
+  @override
+  String get invNoLines => 'I-scan o hanapin ang mga dumating na paninda.';
+
+  @override
+  String get invRemoveLine => 'Alisin ang linya';
+
+  @override
+  String get invStartAtZero => 'Walang laman ang istante bago nito';
+
+  @override
+  String get invStartAtZeroHint =>
+      'Wala pang panimulang stock. Lagyan ng tsek kung wala talaga; kung mayroon, bilangin muna.';
+
+  @override
+  String get invNeedsOpening =>
+      'May item na wala pang panimulang stock. Bilangin muna, o kumpirmahing walang laman ang istante.';
+
+  @override
+  String get invSupplierReference => 'Supplier / numero ng resibo (opsyonal)';
+
+  @override
+  String get invAddLineFirst => 'Magdagdag ng kahit isang item.';
+
+  @override
+  String invLineError(String item, String error) {
+    return '$item: $error';
+  }
+
+  @override
+  String invKnownCostTotal(String amount) {
+    return 'Kabuuang puhunan: $amount';
+  }
+
+  @override
+  String get invSomeCostUnknown => 'May mga halagang hindi alam.';
+
+  @override
+  String get invSaveStockIn => 'I-save ang dagdag stock';
+
+  @override
+  String get invDiscardTitle => 'Itapon ang listahang ito?';
+
+  @override
+  String get invDiscardBody => 'Hindi mase-save ang mga inilagay mo.';
+
+  @override
+  String get invDiscard => 'Itapon';
+
+  @override
+  String get invKeepEditing => 'Ituloy';
+
+  @override
+  String get invScanNoPool => 'Wala pang naka-set na stock ang sukat na ito.';
+
+  @override
+  String get invScanDeleted =>
+      'Para sa binurang paninda ang barcode na ito. Hindi ito madadagdagan ng stock.';
+
+  @override
+  String get invScanUnknownUseScanner =>
+      'Hindi kilala ang barcode. Gamitin ang \"Dagdag Stock sa Pag-scan\" para i-register muna.';
+
+  @override
+  String invScanUnknown(String code) {
+    return 'Hindi kilalang barcode $code';
+  }
+
+  @override
+  String get invScanNotTracked =>
+      'Hindi binibilang ang stock nito (serbisyo, singil o hindi binibilang). Walang idadagdag.';
+
+  @override
+  String get invSetUpStock => 'I-set ang stock';
+
+  @override
+  String invScanConfirm(String quantity, String item) {
+    return 'Idagdag ang $quantity sa $item?';
+  }
+
+  @override
+  String invScanSaved(String quantity) {
+    return 'Nai-save: $quantity';
+  }
+
+  @override
+  String get invPickItem => 'Pumili ng item';
+
+  @override
+  String get invPickSize => 'Pumili ng sukat ng paninda';
+
+  @override
+  String get invEmpty =>
+      'Wala pang stock. Pindutin ang \"Bagong stock\" para magsimula.';
+
+  @override
+  String get invEmptySearch => 'Walang tugma.';
+
+  @override
+  String invItemActions(String item) {
+    return 'Mga aksyon para sa $item';
+  }
+
+  @override
+  String invHomeAttention(int count) {
+    return '$count mababa o ubos';
+  }
+
+  @override
+  String get invRepackTitle => 'Paghahati at Pagbabalot';
+
+  @override
+  String get invRepackSourceQty => 'Dami na kukunin sa bulk';
+
+  @override
+  String get invRepackOutputs => 'Mga nagawang pakete';
+
+  @override
+  String get invRepackAddOutput => 'Magdagdag ng uri ng pakete';
+
+  @override
+  String get invRepackMade => 'Dami ng nagawa';
+
+  @override
+  String get invRepackPerPiece => 'Dami ng bulk sa bawat piraso';
+
+  @override
+  String get invRepackWasteLabel => 'Nasayang (natapon o nawala)';
+
+  @override
+  String get invRepackWasteHint =>
+      'Inaalis ang halaga nito sa imbentaryo, hindi idinadagdag sa pakete.';
+
+  @override
+  String get invRepackPackagingNone => 'Walang binibilang na pambalot';
+
+  @override
+  String get invRepackPackagingHint =>
+      'Bote o supot mula sa Gamit; kasama ang halaga nila sa pakete.';
+
+  @override
+  String get invRepackPackagingQty => 'Nagamit na pambalot';
+
+  @override
+  String invRepackNotConserved(String used, String accounted) {
+    return 'Ginamit ang $used, pero ang pakete at nasayang ay $accounted.';
+  }
+
+  @override
+  String get invRepackIncomplete => 'Punan muna ang mga dami.';
+
+  @override
+  String invRepackUses(String quantity, String item) {
+    return 'Gagamitin ang $quantity ng $item';
+  }
+
+  @override
+  String invRepackWaste(String quantity) {
+    return 'Nasayang: $quantity';
+  }
+
+  @override
+  String invRepackWasteValue(String amount) {
+    return 'Halagang inalis bilang nasayang: $amount';
+  }
+
+  @override
+  String get invSaveRepack => 'I-save ang paghahati';
+
+  @override
+  String get invExchangeTitle => 'Palit-bote sa supplier';
+
+  @override
+  String get invExchangePickDrink => 'Piliin ang dumating na inumin.';
+
+  @override
+  String get invExchangeNoDrinks =>
+      'Wala pang inuming gumagamit ng boteng ito. I-ugnay muna.';
+
+  @override
+  String get invExchangeFull => 'Dumating na puno';
+
+  @override
+  String get invExchangeEmpties => 'Ibinalik na bakanteng bote';
+
+  @override
+  String invExchangeConfirm(String quantity, String item, String empties) {
+    return 'Tanggapin ang $quantity ng $item at ibalik ang $empties na bakante?';
+  }
+
+  @override
+  String get invSaveExchange => 'I-save ang palit-bote';
+
+  @override
+  String get invCostCorrectionTitle => 'Pagwawasto ng Halaga';
+
+  @override
+  String get invCostCorrectionHint =>
+      'Halaga lang ang binabago, hindi ang dami. Mananatili sa kasaysayan ang mga lumang tala.';
+
+  @override
+  String invCostResolveQty(String quantity) {
+    return 'Dami na bibigyan ng halaga (hanggang $quantity)';
+  }
+
+  @override
+  String get invCostNewTotal => 'Tamang kabuuang halaga';
+
+  @override
+  String invCostCurrentTotal(String amount) {
+    return 'Ngayon $amount';
+  }
+
+  @override
+  String invCostCorrectionConfirm(String before, String after) {
+    return 'Palitan ang halaga ng stock mula $before papuntang $after?';
+  }
+
+  @override
+  String get invSaveCorrection => 'I-save ang pagwawasto';
+
+  @override
+  String get invLinksAction => 'Mga kaugnay na paninda';
+
+  @override
+  String get invContainerLinksTitle => 'Mga inumin sa boteng ito';
+
+  @override
+  String get invContainerLinksHint =>
+      'Ang punong bote ay bilang sa stock ng inumin; ito ang mga bakante.';
+
+  @override
+  String get invSupplyLinksTitle => 'Ginagamit ng';
+
+  @override
+  String get invSupplyLinksHint =>
+      'Preview lang muna. Mababawas ang gamit kapag may Magbenta na.';
+
+  @override
+  String get invNoLinks => 'Wala pang kaugnay.';
+
+  @override
+  String get invAddLink => 'Iugnay sa paninda';
+
+  @override
+  String invUsesPerUnit(String quantity) {
+    return 'Gumagamit ng $quantity bawat isa';
+  }
+
+  @override
+  String invSupplyPerUnitTitle(String item) {
+    return 'Gaano karami ang nagagamit ng isang $item?';
+  }
+
+  @override
+  String get invUnlinkTitle => 'Alisin ang ugnayan?';
+
+  @override
+  String invUnlinkBody(String item) {
+    return 'Hindi na kaugnay ang $item.';
+  }
+
+  @override
+  String get invUnlink => 'Alisin ang ugnayan';
+
+  @override
+  String get invRecentMovements => 'Pinakahuling galaw';
+
+  @override
+  String get invNoMovements => 'Wala pang galaw.';
+
+  @override
+  String invMovementQty(String change, String after) {
+    return '$change → $after';
+  }
+
+  @override
+  String invMovementValue(String amount) {
+    return 'Halaga $amount';
+  }
+
+  @override
+  String get invReversedTag => 'nabawi';
+
+  @override
+  String get invHistoryTitle => 'Galaw ng Stock';
+
+  @override
+  String get invMovementActions => 'Mga aksyon sa galaw';
+
+  @override
+  String get invReverseTitle => 'Bawiin ang talang ito?';
+
+  @override
+  String invReverseBody(String entry) {
+    return 'May bagong tala na eksaktong babawi sa $entry na ito. Mananatili sa kasaysayan ang orihinal.';
+  }
+
+  @override
+  String get invReverse => 'Bawiin';
+
+  @override
+  String get invReversed => 'Nabawi na.';
+
+  @override
+  String get invShowMore => 'Ipakita pa';
+
+  @override
+  String get invValuationTitle => 'Halaga ng Imbentaryo';
+
+  @override
+  String get invValuationIncomplete =>
+      'Kulang: may stock na walang alam na halaga o hindi pa nabibilang.';
+
+  @override
+  String invValuationPools(int count) {
+    return '$count stock';
+  }
+
+  @override
+  String invValuationUnknownPools(int count) {
+    return '$count na may hindi alam na halaga';
+  }
+
+  @override
+  String invValuationUncounted(int count) {
+    return '$count na hindi pa nabibilang';
+  }
+
+  @override
+  String get invValuationNote =>
+      'Puhunan ng stock na nasa tindahan. Hindi kasama ang serbisyo, singil at deposito ng bote. Hindi ito tubo.';
 }

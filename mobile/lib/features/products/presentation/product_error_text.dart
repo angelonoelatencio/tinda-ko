@@ -31,6 +31,8 @@ String productErrorText(AppLocalizations l10n, ProductException e) {
     ProductErrorCode.invalidPricing => l10n.errInvalidPricing,
     ProductErrorCode.invalidUnit => l10n.errInvalidUnit,
     ProductErrorCode.invalidChargeClass => l10n.errInvalidChargeClass,
+    ProductErrorCode.hasStock => l10n.errHasStock,
+    ProductErrorCode.stockLocked => l10n.errStockLocked,
   };
   final row = e.variantIndex;
   return row == null ? message : l10n.errInVariant(row + 1, message);

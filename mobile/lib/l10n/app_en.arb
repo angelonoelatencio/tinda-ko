@@ -568,5 +568,337 @@
   },
   "scanVibrationSetting": "Vibrate when scanning",
   "scanTestSound": "Test the beeps",
-  "scanFeedbackNote": "One beep: the item was found. Two beeps: the barcode is not in the list."
+  "scanFeedbackNote": "One beep: the item was found. Two beeps: the barcode is not in the list.",
+  "errHasStock": "This item still has stock. Count or adjust it to zero first.",
+  "errStockLocked": "This item already has inventory, so its kind, stock setting and base unit can't change.",
+  "moduleInventory": "Inventory",
+  "invPieces": "{count, plural, =1{{n} piece} other{{n} pieces}}",
+  "@invPieces": {
+    "placeholders": {"count":{"type":"int"},"n":{"type":"String"}}
+  },
+  "invBasePiece": "piece",
+  "invStatusUninitialized": "Not counted yet",
+  "invStatusInStock": "In stock",
+  "invStatusLow": "Low stock",
+  "invStatusOut": "Out of stock",
+  "invKindProduct": "Products",
+  "invKindFinished": "Repacked",
+  "invKindSupply": "Supplies",
+  "invKindContainer": "Empty Bottles",
+  "invDocOpening": "Opening Stock",
+  "invDocReceipt": "Stock In",
+  "invDocAdjustment": "Stock Adjustment",
+  "invDocCount": "Stock Count",
+  "invDocRepack": "Repack",
+  "invDocExchange": "Bottle exchange",
+  "invDocCostCorrection": "Cost correction",
+  "invDocReversal": "Undo",
+  "invReasonCount": "Count correction",
+  "invReasonDamage": "Damaged",
+  "invReasonExpiry": "Expired",
+  "invReasonLoss": "Lost or missing",
+  "invReasonSupplierReturn": "Returned to supplier",
+  "invReasonFound": "Found stock",
+  "invReasonOther": "Other (note required)",
+  "invReasonTitle": "Reason",
+  "invAdds": "Adds stock",
+  "invRemoves": "Removes stock",
+  "invEitherWay": "Adds or removes",
+  "invErrGeneric": "Could not save. Nothing was changed.",
+  "invErrNotFound": "This item no longer exists.",
+  "invErrStale": "The stock changed while this was open. Close and open it again.",
+  "invErrNotTracked": "This item is not stock-tracked (service, charge or not counted).",
+  "invErrAlreadyMapped": "That size or link is already set up.",
+  "invErrDimension": "These units don't match (e.g. grams and mL).",
+  "invErrAlreadyInitialized": "Opening stock was already recorded. Use Stock Count or Adjustment instead.",
+  "invErrNotInitialized": "Record the opening stock first.",
+  "invErrInsufficient": "Not enough stock. Stock can never go below zero.",
+  "invErrQuantity": "Enter a valid whole number.",
+  "invErrCost": "Enter the cost, or choose \"I don't know the cost\".",
+  "invErrTooLarge": "That number is too large.",
+  "invErrMixedCost": "Some of this stock has no known cost. Correct the cost first.",
+  "invErrNotConserved": "The amounts don't add up. Enter the waste if some was lost.",
+  "invErrConflict": "This was already saved with different details. Close and try again.",
+  "invErrAlreadyReversed": "This was already undone.",
+  "invErrReversalUnsafe": "Stock moved after this, so it can't be undone exactly. Use an adjustment instead.",
+  "invErrNotReversible": "This entry can't be undone.",
+  "invErrInactive": "This item is inactive.",
+  "invErrContainer": "Those bottles don't belong to that drink.",
+  "invErrNoteRequired": "Please write a note.",
+  "invErrBatch": "Too many lines at once (200 maximum).",
+  "invErrBlankLabel": "Enter a name.",
+  "invErrDuplicateConsumption": "This would deduct the same stock twice (it's already an add-on or the item itself).",
+  "invErrSameItem": "Each item can appear only once here.",
+  "invErrReason": "That reason doesn't fit adding or removing.",
+  "invErrHasHistory": "This stock already has history, so its sizes can't change.",
+  "invErrTextTooLong": "That text is too long.",
+  "invAveragePer": "Average cost {amount} per {unit}",
+  "@invAveragePer": {
+    "placeholders": {"amount":{"type":"String"},"unit":{"type":"String"}}
+  },
+  "invCostUnknown": "Cost unknown",
+  "invConfirmPost": "Yes, save",
+  "invQuantityLabel": "Quantity",
+  "invCostTitle": "Cost",
+  "invCostTotal": "Total cost",
+  "invCostPerUnit": "Cost each",
+  "invCostPerUnitOf": "Cost per {unit}",
+  "@invCostPerUnitOf": {
+    "placeholders": {"unit":{"type":"String"}}
+  },
+  "invCostUnknownOption": "I don't know the cost",
+  "invCostUnknownHint": "The stock value will show as incomplete until you correct it.",
+  "invCostFreeHint": "Type 0 only if it was free.",
+  "invPreviewTitle": "After saving",
+  "invPreviewNow": "Now: {quantity}",
+  "@invPreviewNow": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invPreviewAfter": "New stock: {quantity}",
+  "@invPreviewAfter": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invPreviewAfterMissing": "Enter the quantity and cost to see the new stock.",
+  "invPreviewValue": "Value: {before} → {after}",
+  "@invPreviewValue": {
+    "placeholders": {"before":{"type":"String"},"after":{"type":"String"}}
+  },
+  "invValueIncomplete": "{amount} (incomplete)",
+  "@invValueIncomplete": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invValueTotal": "Stock value {amount}",
+  "@invValueTotal": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invUnknownQty": "{quantity} with unknown cost",
+  "@invUnknownQty": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invNoteOptional": "Note (optional)",
+  "invNoteRequired": "Note (required)",
+  "invNewItem": "New stock item",
+  "invEditItem": "Edit stock item",
+  "invItemType": "What will you count?",
+  "invSupplyHint": "Paper, cups, plates used for services",
+  "invContainerHint": "Returnable bottles, counted separately from drinks",
+  "invNoCandidates": "No counted products found. Products must be merchandise with a counted stock setting.",
+  "invChange": "Change",
+  "invPickSizes": "Choose the sizes",
+  "invSizeHasStock": "Already has stock set up",
+  "invSizeUses": "Each one uses {quantity}",
+  "@invSizeUses": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invShared": "One shared stock for these sizes",
+  "invSharedOn": "Sold from one bulk stock (e.g. oil by 250 mL and 500 mL from one 5 L).",
+  "invSharedOff": "Each size is counted on its own.",
+  "invFinished": "Repacked in the store",
+  "invFinishedHint": "Packs made from bulk stock with Repack.",
+  "invCountPieces": "Count these in pieces",
+  "invMeasuredIn": "Counted in",
+  "invItemName": "Name",
+  "invPoolLabelOptional": "Extra name (optional, e.g. \"bulk\")",
+  "invThreshold": "Low stock level",
+  "invThresholdHint": "Shown as Low Stock at or below this. 0 turns the warning off.",
+  "invThresholdOff": "No low-stock warning",
+  "invThresholdValue": "Low stock at {quantity}",
+  "@invThresholdValue": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invActive": "Active",
+  "invInactive": "Inactive",
+  "invOpeningTitle": "Opening Stock",
+  "invOpeningHint": "Count what is on the shelf now. Enter 0 if there is none.",
+  "invOpeningConfirm": "Record {quantity} as the opening stock of {item}? This is done only once.",
+  "@invOpeningConfirm": {
+    "placeholders": {"item":{"type":"String"},"quantity":{"type":"String"}}
+  },
+  "invSaveOpening": "Save opening stock",
+  "invCountedNow": "Counted now",
+  "invCountTitle": "Stock Count",
+  "invCountMatches": "Matches the records",
+  "invCountDifference": "Difference: {quantity}",
+  "@invCountDifference": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invCountConfirm": "Counted {counted}. Change: {difference}. Save?",
+  "@invCountConfirm": {
+    "placeholders": {"counted":{"type":"String"},"difference":{"type":"String"}}
+  },
+  "invSurplusCostHint": "There is more than recorded. What did the extra cost?",
+  "invSaveCount": "Save count",
+  "invAdjustTitle": "Stock Adjustment",
+  "invAdjustConfirm": "{reason}: {quantity} of {item}. Save?",
+  "@invAdjustConfirm": {
+    "placeholders": {"reason":{"type":"String"},"quantity":{"type":"String"},"item":{"type":"String"}}
+  },
+  "invQuantityToAdd": "Quantity to add",
+  "invQuantityToRemove": "Quantity to remove",
+  "invSaveAdjustment": "Save adjustment",
+  "invStockInTitle": "Stock In",
+  "invStockInScan": "Stock In by Scan",
+  "invAddItem": "Find item",
+  "invNoLines": "Scan or find the items you received.",
+  "invRemoveLine": "Remove line",
+  "invStartAtZero": "The shelf was empty before this",
+  "invStartAtZeroHint": "No opening stock yet. Tick only if there was none; otherwise count it first.",
+  "invNeedsOpening": "Some items have no opening stock. Count them first, or confirm the shelf was empty.",
+  "invSupplierReference": "Supplier / receipt no. (optional)",
+  "invAddLineFirst": "Add at least one item.",
+  "invLineError": "{item}: {error}",
+  "@invLineError": {
+    "placeholders": {"item":{"type":"String"},"error":{"type":"String"}}
+  },
+  "invKnownCostTotal": "Total cost: {amount}",
+  "@invKnownCostTotal": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invSomeCostUnknown": "Some costs are unknown.",
+  "invSaveStockIn": "Save stock in",
+  "invDiscardTitle": "Discard this list?",
+  "invDiscardBody": "The items you entered will not be saved.",
+  "invDiscard": "Discard",
+  "invKeepEditing": "Keep editing",
+  "invScanNoPool": "This size has no stock set up yet.",
+  "invScanDeleted": "This barcode belongs to a deleted item. It can't be stocked.",
+  "invScanUnknownUseScanner": "Unknown barcode. Use \"Stock In by Scan\" to register it first.",
+  "invScanUnknown": "Unknown barcode {code}",
+  "@invScanUnknown": {
+    "placeholders": {"code":{"type":"String"}}
+  },
+  "invScanNotTracked": "This item's stock is not counted (service, charge or not tracked). Nothing to add.",
+  "invSetUpStock": "Set up stock",
+  "invScanConfirm": "Add {quantity} to {item}?",
+  "@invScanConfirm": {
+    "placeholders": {"quantity":{"type":"String"},"item":{"type":"String"}}
+  },
+  "invScanSaved": "Saved: {quantity}",
+  "@invScanSaved": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invPickItem": "Choose item",
+  "invPickSize": "Choose product size",
+  "invEmpty": "No stock items yet. Tap \"New stock item\" to start counting.",
+  "invEmptySearch": "Nothing matches.",
+  "invItemActions": "Actions for {item}",
+  "@invItemActions": {
+    "placeholders": {"item":{"type":"String"}}
+  },
+  "invHomeAttention": "{count, plural, =1{1 low or out} other{{count} low or out}}",
+  "@invHomeAttention": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "invRepackTitle": "Repack",
+  "invRepackSourceQty": "Amount used from bulk",
+  "invRepackOutputs": "Packs made",
+  "invRepackAddOutput": "Add pack type",
+  "invRepackMade": "Number made",
+  "invRepackPerPiece": "Bulk amount in each piece",
+  "invRepackWasteLabel": "Waste (spilled or lost)",
+  "invRepackWasteHint": "Its cost is removed from stock value, not added to the packs.",
+  "invRepackPackagingNone": "No tracked packaging",
+  "invRepackPackagingHint": "Bottles or bags from Supplies; their cost goes into the packs.",
+  "invRepackPackagingQty": "Packaging used",
+  "invRepackNotConserved": "Used {used}, but packs and waste add up to {accounted}.",
+  "@invRepackNotConserved": {
+    "placeholders": {"used":{"type":"String"},"accounted":{"type":"String"}}
+  },
+  "invRepackIncomplete": "Fill in the amounts first.",
+  "invRepackUses": "Uses {quantity} of {item}",
+  "@invRepackUses": {
+    "placeholders": {"quantity":{"type":"String"},"item":{"type":"String"}}
+  },
+  "invRepackWaste": "Waste: {quantity}",
+  "@invRepackWaste": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invRepackWasteValue": "Value removed as waste: {amount}",
+  "@invRepackWasteValue": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invSaveRepack": "Save repack",
+  "invExchangeTitle": "Bottle exchange with supplier",
+  "invExchangePickDrink": "Choose the drink received.",
+  "invExchangeNoDrinks": "No drinks use these bottles yet. Link them first.",
+  "invExchangeFull": "Full drinks received",
+  "invExchangeEmpties": "Empty bottles given back",
+  "invExchangeConfirm": "Receive {quantity} of {item} and give back {empties} empties?",
+  "@invExchangeConfirm": {
+    "placeholders": {"quantity":{"type":"String"},"item":{"type":"String"},"empties":{"type":"String"}}
+  },
+  "invSaveExchange": "Save exchange",
+  "invCostCorrectionTitle": "Cost correction",
+  "invCostCorrectionHint": "Changes only the value, not the quantity. The old entries stay in the history.",
+  "invCostResolveQty": "Quantity now given a cost (up to {quantity})",
+  "@invCostResolveQty": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invCostNewTotal": "Correct total value",
+  "invCostCurrentTotal": "Now {amount}",
+  "@invCostCurrentTotal": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invCostCorrectionConfirm": "Change the stock value from {before} to {after}?",
+  "@invCostCorrectionConfirm": {
+    "placeholders": {"before":{"type":"String"},"after":{"type":"String"}}
+  },
+  "invSaveCorrection": "Save correction",
+  "invLinksAction": "Linked items",
+  "invContainerLinksTitle": "Drinks in these bottles",
+  "invContainerLinksHint": "Full bottles are counted in the drink's own stock; these are the empties.",
+  "invSupplyLinksTitle": "Used by",
+  "invSupplyLinksHint": "Shown as a preview now. Sales will deduct supplies when selling is available.",
+  "invNoLinks": "Nothing linked yet.",
+  "invAddLink": "Link a product",
+  "invUsesPerUnit": "Uses {quantity} each",
+  "@invUsesPerUnit": {
+    "placeholders": {"quantity":{"type":"String"}}
+  },
+  "invSupplyPerUnitTitle": "How much does one {item} use?",
+  "@invSupplyPerUnitTitle": {
+    "placeholders": {"item":{"type":"String"}}
+  },
+  "invUnlinkTitle": "Remove link?",
+  "invUnlinkBody": "{item} will no longer be linked.",
+  "@invUnlinkBody": {
+    "placeholders": {"item":{"type":"String"}}
+  },
+  "invUnlink": "Remove link",
+  "invRecentMovements": "Latest movements",
+  "invNoMovements": "No movements yet.",
+  "invMovementQty": "{change} → {after}",
+  "@invMovementQty": {
+    "placeholders": {"change":{"type":"String"},"after":{"type":"String"}}
+  },
+  "invMovementValue": "Value {amount}",
+  "@invMovementValue": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "invReversedTag": "undone",
+  "invHistoryTitle": "Stock Movements",
+  "invMovementActions": "Movement actions",
+  "invReverseTitle": "Undo this entry?",
+  "invReverseBody": "A new entry will undo this {entry} exactly. The original stays in the history.",
+  "@invReverseBody": {
+    "placeholders": {"entry":{"type":"String"}}
+  },
+  "invReverse": "Undo",
+  "invReversed": "Undone.",
+  "invShowMore": "Show more",
+  "invValuationTitle": "Inventory Value",
+  "invValuationIncomplete": "Incomplete: some stock has no known cost or was never counted.",
+  "invValuationPools": "{count, plural, =1{1 stock item} other{{count} stock items}}",
+  "@invValuationPools": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "invValuationUnknownPools": "{count} with unknown cost",
+  "@invValuationUnknownPools": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "invValuationUncounted": "{count} not counted yet",
+  "@invValuationUncounted": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "invValuationNote": "Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit."
 }

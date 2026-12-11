@@ -42,6 +42,13 @@ enum ProductErrorCode {
 
   /// A charge needs a classification (packaging or other); others none.
   invalidChargeClass,
+
+  /// The product or size still has stock on hand (inventory, v5).
+  hasStock,
+
+  /// Kind, stock policy or base unit cannot change once the product has
+  /// stock pools.
+  stockLocked,
 }
 
 class ProductException implements Exception {
