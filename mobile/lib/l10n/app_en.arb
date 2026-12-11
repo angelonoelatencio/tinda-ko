@@ -69,5 +69,217 @@
   "@appVersion": {
     "placeholders": { "version": { "type": "String" } }
   },
-  "offlineOnlyNote": "This app works offline only. Data is saved on this phone and is not backed up or synced yet."
+  "offlineOnlyNote": "This app works offline only. Data is saved on this phone and is not synced. Make a backup above and keep a copy off the phone.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "editAction": "Edit",
+  "deleteAction": "Delete",
+  "renameAction": "Rename",
+  "deleted": "Deleted.",
+  "discardTitle": "Discard changes?",
+  "discardBody": "Your changes have not been saved.",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "setupTitle": "Set up your store",
+  "setupBody": "Enter your store's name. You can change it later in Settings. No account or internet is needed.",
+  "setupSave": "Start using TindaKo",
+  "storeNameLabel": "Store name",
+  "storeNameBlank": "Please enter the store name.",
+  "storeNameTooLong": "Use at most {max} characters.",
+  "@storeNameTooLong": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "renameStoreTitle": "Change store name",
+  "settingsStore": "Store",
+  "settingsCategories": "Product categories",
+  "productsTitle": "Products",
+  "addProduct": "Add product",
+  "allCategories": "All",
+  "uncategorized": "Uncategorized",
+  "productsEmpty": "No products yet. Tap \"Add product\" to add your first one.",
+  "moreVariants": "+{count} more",
+  "@moreVariants": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "newProductTitle": "New product",
+  "editProductTitle": "Edit product",
+  "savedProduct": "Saved.",
+  "fieldName": "Product name",
+  "fieldAliases": "Other names (separate with commas)",
+  "skuHelp": "Short code for this product. It must be unique and is never reused.",
+  "generateSku": "Make a SKU",
+  "legacyCategoryNote": "Old category: \"{name}\". Please choose a category.",
+  "@legacyCategoryNote": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "photoLabel": "Photo",
+  "takePhoto": "Take photo",
+  "choosePhoto": "Choose from gallery",
+  "removePhoto": "Remove photo",
+  "photoPermissionDenied": "Camera or photo access was not allowed. You can allow it in the phone's settings.",
+  "photoUnavailable": "Could not open the camera or gallery.",
+  "photoInvalid": "That image cannot be used. Please try another photo.",
+  "photoRecovered": "A photo taken earlier was recovered.",
+  "variantsHeader": "Sizes and prices",
+  "variantHeading": "Size {number}",
+  "@variantHeading": {
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "removeVariant": "Remove {label}",
+  "@removeVariant": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "addVariant": "Add size",
+  "fieldLabel": "Size name (e.g. 250 mL, 1 pack)",
+  "fieldQuantity": "Amount",
+  "fieldSellingPrice": "Selling price",
+  "fieldBarcodeOptional": "Barcode (optional)",
+  "ownerOnlyNote": "Cost and profit are shown in Owner view only. This is a display setting, not security.",
+  "costSection": "Purchase cost",
+  "costUnknown": "Not known",
+  "costModeUnit": "Per piece (tingi)",
+  "costModeBulk": "Bulk (maramihan)",
+  "fieldUnitCost": "Purchase cost",
+  "fieldBulkCost": "Bulk purchase cost",
+  "fieldBulkQuantity": "Bulk amount",
+  "fieldPackagingCost": "Packaging per portion",
+  "packagingNote": "Packaging is added to each portion. Estimates do not include spills or waste.",
+  "openCalculator": "Price calculator",
+  "fieldProfit": "Profit",
+  "fieldMargin": "Margin",
+  "fieldMarkup": "Markup",
+  "profitSummary": "Cost {cost} · Profit {profit} · Margin {margin}",
+  "@profitSummary": {
+    "placeholders": {
+      "cost": { "type": "String" },
+      "profit": { "type": "String" },
+      "margin": { "type": "String" }
+    }
+  },
+  "profitUnknown": "Profit unknown (no purchase cost entered).",
+  "belowCostWarning": "The selling price is below cost.",
+  "confirmBelowCostTitle": "Sell below cost?",
+  "confirmBelowCostBody": "{label} is priced below what it costs. Save anyway?",
+  "@confirmBelowCostBody": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "saveAnyway": "Save anyway",
+  "deleteProductTitle": "Delete {name}?",
+  "@deleteProductTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "deleteProductBody": "It will be removed from the product list and price lookup with all its sizes. Its history is kept.",
+  "calcTitle": "Price calculator",
+  "calcFor": "For: {label}",
+  "@calcFor": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "calcMarkupHelp": "Markup is profit compared to cost. 20% markup on a ₱19.00 cost gives ₱22.80.",
+  "calcMarginHelp": "Margin is the share of the selling price that is profit. A 20% margin on a ₱19.00 cost gives ₱23.75.",
+  "calcPercentLabel": "Target percent",
+  "calcRounding": "Round the price up to",
+  "roundCentavo": "Centavo",
+  "roundPeso": "Whole peso",
+  "calcPortionCost": "Cost per portion",
+  "calcSuggested": "Suggested price",
+  "calcAtPrice": "At {price}",
+  "@calcAtPrice": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "calcAtCurrent": "At the current price {price}",
+  "@calcAtCurrent": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "calcApply": "Use this price",
+  "calcNeedInputs": "Enter the cost and a target percent to see a suggestion.",
+  "calcNeedQuantity": "Enter this size's amount first.",
+  "calcMarginTooHigh": "Margin must be below 100%.",
+  "errInVariant": "Size {number}: {message}",
+  "@errInVariant": {
+    "placeholders": {
+      "number": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "errBlankName": "Please enter the product name.",
+  "errTooLong": "This is too long.",
+  "errBlankSku": "Please enter a SKU, or tap \"Make a SKU\".",
+  "errDuplicateSku": "This SKU is already used (or was used by a deleted product).",
+  "errNoVariants": "Add at least one size with a price.",
+  "errBlankLabel": "Please enter a size name.",
+  "errInvalidQuantity": "Enter an amount above zero (whole grams, milliliters or pieces).",
+  "errInvalidAmount": "Enter a valid peso amount, e.g. 23 or 23.50.",
+  "errAmountTooLarge": "The amount is too large.",
+  "errInvalidCost": "Please check the cost amounts.",
+  "errPortionExceedsBulk": "This size is bigger than the bulk purchase.",
+  "errDuplicateBarcodeInForm": "Two sizes have the same barcode.",
+  "errDuplicateBarcode": "This barcode is already used (or was used by a deleted item).",
+  "errInvalidCategory": "That category no longer exists. Please choose another.",
+  "errCategoryNameTaken": "A category with this name already exists.",
+  "errBlankCategoryName": "Please enter a category name.",
+  "errCategoryInUse": "{count} products still use this category.",
+  "@errCategoryInUse": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "errStaleVersion": "This was changed on another screen. Please close it and open it again.",
+  "errNotFound": "This item no longer exists.",
+  "categoriesTitle": "Categories",
+  "addCategory": "Add category",
+  "newCategoryTitle": "New category",
+  "renameCategoryTitle": "Rename category",
+  "categoryNameLabel": "Category name",
+  "categoriesEmpty": "No categories yet. Tap \"Add category\" to add one.",
+  "categoryProductCount": "{count, plural, =0{No products} =1{1 product} other{{count} products}}",
+  "@categoryProductCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "deleteCategoryTitle": "Delete category \"{name}\"?",
+  "@deleteCategoryTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "deleteCategoryInUse": "{count, plural, =1{1 product uses this category. Move it to:} other{{count} products use this category. Move them to:}}",
+  "@deleteCategoryInUse": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "deleteCategoryBody": "No products will be deleted.",
+  "moveAndDelete": "Move and delete",
+  "settingsBackup": "Backup",
+  "backupNote": "A backup copies your products, photos, settings and pending changes into one file. Save it, then keep a copy off this phone (for example on a computer). Uninstalling the app can erase data kept only on this phone.",
+  "backupPrivacyNote": "The backup file is not encrypted and contains private store data. Keep it somewhere safe.",
+  "backupCreate": "Make a backup",
+  "backupNever": "No backup yet.",
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "backupInProgress": "Making the backup…",
+  "backupSaved": "Backup saved: {file}",
+  "@backupSaved": {
+    "placeholders": { "file": { "type": "String" } }
+  },
+  "backupCancelled": "The backup was not saved.",
+  "backupFailed": "The backup could not be made. Your data was not changed.",
+  "restoreAction": "Restore from backup",
+  "restoreChecking": "Checking the backup file…",
+  "restoreConfirmTitle": "Replace all data with this backup?",
+  "restoreConfirmBody": "Backup of {store} from {date} ({count} products).\n\nEverything in TindaKo on this phone will be REPLACED by this backup. Changes made after {date} will be lost. A safety copy of the current data is saved first.",
+  "@restoreConfirmBody": {
+    "placeholders": {
+      "store": { "type": "String" },
+      "date": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "restoreConfirm": "Replace data",
+  "restoreInProgress": "Restoring the backup… Please do not close the app.",
+  "restoreDone": "The backup was restored.",
+  "restoreFailedKept": "The restore did not finish. Your previous data was kept.",
+  "restoreInterruptedRecovered": "The last restore did not finish. Your previous data was kept.",
+  "backupErrNotArchive": "This is not a TindaKo backup file, or it is damaged.",
+  "backupErrDamaged": "The backup file is damaged (its checks do not match).",
+  "backupErrUnsafe": "The file has unexpected content and was rejected.",
+  "backupErrNewer": "This backup is from a newer TindaKo version. Update the app first.",
+  "backupErrWrongProfile": "This backup is from the demo (or the real) store and cannot be restored here.",
+  "backupErrDifferentStore": "This backup belongs to a different store. Restoring another store is not supported yet.",
+  "backupErrTooLarge": "The backup file is too large."
 }

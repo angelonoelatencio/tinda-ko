@@ -79,11 +79,11 @@ class HomeScreen extends ConsumerWidget {
                     statusText: module.available
                         ? null
                         : l10n.notYetAvailableShort,
-                    onTap: () => context.push(
-                      module == AppModule.prices
-                          ? AppRoutes.prices
-                          : AppRoutes.comingSoon(module),
-                    ),
+                    onTap: () => context.push(switch (module) {
+                      AppModule.prices => AppRoutes.prices,
+                      AppModule.products => AppRoutes.products,
+                      _ => AppRoutes.comingSoon(module),
+                    }),
                   ),
               ],
             ),

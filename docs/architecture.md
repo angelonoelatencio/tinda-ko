@@ -1,35 +1,55 @@
-# TindaKo — Architecture (Day 1, v2 plan)
+# TindaKo — Architecture (Day 2, v2 plan)
 
-Day 1 is an **offline-only Android app**. There is no backend, network client,
-cloud SDK or Docker. The app must launch and work with no internet and no
-server configuration.
+TindaKo is an **offline-only Android app**. There is no backend, network
+client, cloud SDK or Docker, and the main manifest declares **no permissions**
+(no INTERNET, no broad storage). The app must launch and work with no internet
+and no server configuration.
+
+Day 2 adds product and category management, photos, an exact pricing
+calculator, first-run store setup, a manual backup/restore and schema v2.
 
 ## Layers
 
 ```text
 mobile/lib/
-  main.dart            Opens the DB, ensures store/device identity, seeds demo
-                       data (demo DB only), loads preferences, runs the app.
-  app.dart             MaterialApp.router: theme, locale, text-size scaling.
+  main.dart            Resolves data paths, recovers an interrupted restore,
+                       opens the session, runs TindaKoRoot.
+  root.dart            TindaKoRoot: owns the open session. A ProviderScope keyed
+                       by "generation", so a restore can close the DB, swap the
+                       files and reopen with every provider rebuilt.
+  app.dart             MaterialApp(.router): theme, locale, text-size scaling.
+                       Shows StoreSetupScreen until a real store is named.
   core/
-    database/          Drift tables, AppDatabase (schema v1), DatabaseProfile
-    identity/          IdentityService: one store + device, created atomically once
-    money/             Centavos: integer money, ₱ formatting
+    database/          Drift tables, AppDatabase (schema v2 + migrations)
+    identity/          IdentityService: one store + device, created once
+    money/             Centavos: integer money, exact ₱ parsing and formatting
     routing/           GoRouter routes, AppModule (home tiles)
-    sync/              OutboxWriter (local outbox only; no transport)
-    theme/             Material 3, green, high contrast, large targets
-    widgets/           ModuleTile, StatusBanner
-    providers.dart     Root providers (DB, profile, identity, app version)
+    session/           DataPaths, AppSession, WriteLock, RestoreJournal,
+                       SessionController
+    sync/              OutboxWriter, SyncRecorder (local outbox; no transport)
+    text/              SearchText: normalized search keys
+    theme/, widgets/   Theme, ModuleTile, StatusBanner, side drawer, confirm dialog
   features/
-    dashboard/         Home screen (six tiles)
-    products/          domain (models), data (repository, demo catalog),
-                       presentation (price list, detail drawer, providers)
-    settings/          domain (preferences), data (repository), presentation
+    dashboard/         Home screen (six tiles; Presyo and Paninda available)
+    products/          domain: models, pricing, quantity units, errors
+                       data: product/category repositories, photo storage and
+                             picker, demo catalog, sync payloads
+                       presentation: product list, form drawer, detail drawer,
+                             delete dialog, pricing calculator, category list,
+                             category form drawer, category delete dialog,
+                             price lookup
+    store/             StoreRepository (setup, rename), setup screen, rename drawer
+    backup/            BackupService (archive, validation), BackupFiles
+                       (system document picker), settings section
+    settings/          Preferences
     placeholders/      Coming-soon screen for unbuilt modules
   l10n/                app_en.arb, app_fil.arb + generated classes
 ```
 
 Widgets never run SQL. They read Riverpod providers that call repositories.
+CRUD screens follow one pattern: the **list is the landing page**, each row has
+a **3-dot menu** with every action (view details, edit, delete), **create/edit
+and details open as side drawers**, and each action lives in its own file.
 
 ## Packages
 
@@ -38,55 +58,145 @@ Widgets never run SQL. They read Riverpod providers that call repositories.
 | Material widgets | `material_ui` (Flutter 3.50 moved Material out of `package:flutter`) |
 | State | `flutter_riverpod` 3.x |
 | Navigation | `go_router` |
-| Local DB | `drift`, `drift_flutter` (SQLite) |
+| Local DB | `drift`, `drift_flutter`, `sqlite3` (SQLite) |
 | IDs | `uuid` (v4) |
 | Formatting | `intl` |
 | Localization | `flutter_localizations` + `flutter gen-l10n` |
 | App version | `package_info_plus` |
+| Photos (Day 2) | `image_picker` (camera/gallery, no storage permission) |
+| Backup file location (Day 2) | `file_picker` (Storage Access Framework save/open) |
+| Backup archive (Day 2) | `archive` (zip, STORED entries), `crypto` (SHA-256) |
+| Paths (Day 2) | `path`, `path_provider` |
 
 ## Local database
 
-- One SQLite file in the app-private documents directory, opened by
-  `drift_flutter`. `PRAGMA foreign_keys = ON` runs on every connection.
-- **Schema version 1.** `onCreate` creates all tables. `onUpgrade` throws, so
-  every future version must add an explicit migration step. There is
-  **no destructive "drop and recreate" fallback**.
-- IDs are UUID v4 strings. Timestamps are UTC epoch milliseconds
-  (`…Utc` columns). Money is integer centavos. Quantities are integer base
-  units (piece, gram, milliliter). No floating point for business values.
+- One SQLite file per profile in the app documents directory:
+  `<documents>/tindako.sqlite` (real) or `tindako_demo.sqlite` (demo). The path
+  is **unchanged from Day 1**, so an app update opens the existing file.
+- `PRAGMA foreign_keys = ON` on every connection.
+- IDs are UUID v4. Timestamps are UTC epoch ms (`…_utc`). Money is integer
+  centavos. Quantities are integer base units (piece, gram, milliliter). No
+  floating point for business values.
 
-| Table | Notes |
+### Schema v2 (diff from v1)
+
+| Table | Change |
 |---|---|
-| `stores` | `id, name, is_demo, created_at_utc` |
-| `devices` | `id, store_id → stores, created_at_utc` |
-| `app_settings` | PK `store_id`; `locale` (`fil`/`en`), `text_size_preference`, `selected_mode` (local only) |
-| `products` | `id, store_id, name, alias, sku, category, base_unit, created/updated_at_utc, version ≥ 1, deleted_at_utc`. Unique `(store_id, sku)` and `(id, store_id)` |
-| `product_variants` | `id, store_id, product_id, label, base_quantity > 0, selling_price_centavos ≥ 0, barcode?, …, version ≥ 1, deleted_at_utc`. Composite FK `(product_id, store_id) → products(id, store_id)`, so a variant must be in its product's store. Partial unique index on `(store_id, barcode) WHERE barcode IS NOT NULL` |
-| `sync_outbox` | `operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, status, retry_count, last_error` |
+| `stores` | + `version` (≥ 1, default 1), `updated_at_utc?`, `setup_completed_at_utc?` |
+| `app_settings` | + `last_backup_at_utc?`, `last_backup_file_name?` |
+| `categories` | **new**: `id, store_id, name (1–60), normalized_name, created/updated_at_utc, version, deleted_at_utc`. Partial unique `(store_id, normalized_name) WHERE deleted_at_utc IS NULL`; unique `(id, store_id)` |
+| `products` | + `category_id?` with composite FK `(category_id, store_id) → categories(id, store_id)`; + `search_text`; index `(store_id, category_id)`. Legacy text column `category` is **kept** (read-only, shown as "old category") |
+| `product_variants` | + `cost_mode?` (`unit`/`bulk`), `unit_cost_centavos?`, `bulk_cost_centavos?`, `bulk_quantity?`, `packaging_cost_centavos?` with CHECKs (non-negative, bulk qty > 0, fields consistent with the mode) |
+| `product_photos` | **new**: `id, store_id, product_id, relative_path, mime_type, size_bytes > 0, sha256, status (active/replaced/removed), timestamps, version, deleted_at_utc`. Composite FK to products; partial unique "one active photo per product" |
+| `sync_outbox` | + `sequence` (unique, monotonic); `payload_version` is now 2 for new entries |
 
-Normalization happens in the repository: SKU is trimmed and upper-cased, so
-uniqueness is effectively case-insensitive. A blank barcode becomes `NULL`,
-so "no barcode" never takes part in a uniqueness check.
+The exported schemas are in `mobile/drift_schemas/` (`drift_schema_v1.json`,
+`drift_schema_v2.json`); generated migration helpers are in
+`mobile/test/generated_migrations/`.
 
-There is **no stock column**. Future stock must come from a movement ledger.
-The price screen says stock tracking is not available.
+### Migration policy
+
+- `onUpgrade` validates the range, turns foreign keys **off**, runs each step in
+  **one transaction**, then runs `PRAGMA foreign_key_check` and fails on any
+  violation. If anything throws, the transaction rolls back and the file is
+  left as it was (tested).
+- v1 → v2: additive `ADD COLUMN` / `CREATE TABLE` / `CREATE INDEX`, except
+  `products`, which is rebuilt with Drift's `TableMigration` (SQLite cannot add
+  a table-level composite FK). All rows, IDs, versions and tombstones are
+  copied. Outbox `sequence` is backfilled by `ROW_NUMBER()` over
+  `(created_at_utc, rowid)`, preserving order. `search_text` is rebuilt.
+  Existing real stores get `setup_completed_at_utc = NULL`, so the owner is
+  asked to confirm the store name once.
+- A database **newer** than the app (`user_version > 2`) is refused with
+  `UnsupportedSchemaException`; the file is not touched.
+- There is **no destructive fallback** (never drop and recreate).
 
 ### Search
 
-`ProductRepository.watchPriceViews(query)` is a reactive Drift query, scoped
-to the local store, that excludes soft-deleted rows. It trims and lower-cases
-the input, escapes `%`, `_` and `\`, and binds the value as a parameter. It
-matches name, alias, SKU or any active variant's barcode, then returns all
-active variants of each matching product, sorted by name and then base
-quantity. Products with no active variant are not shown, since they have no
-price.
+`watchPriceViews(query, filter)` normalizes the query with `SearchText`
+(lower-case, Latin diacritics folded, e.g. `Ñ → n`, whitespace collapsed),
+escapes `%`, `_`, `\`, and matches it against the precomputed
+`products.search_text` (name | aliases | SKU | active barcodes). The optional
+category filter is all / uncategorized / one category. Soft-deleted rows are
+excluded. With 1,000 products, the first list emission took 20 ms and a search
+2 ms on the development PC (see the Day 2 summary).
 
-Known limit: SQLite `lower()` only folds ASCII, so accented capitals such as
-`Ñ` are compared case-sensitively.
+### Writes and integrity
+
+- Every write (product, category, store, photo, restore snapshot) runs under a
+  shared async `WriteLock`, so a backup snapshot never sees a half-done edit.
+- Product edits are **version-guarded** (`expectedVersion`); a stale edit fails
+  with a clear message. Only changed rows are bumped; a no-op edit writes
+  nothing.
+- A product must keep at least one variant. Removed variants become
+  tombstones.
+- SKUs and barcodes of deleted items stay **reserved** (never reused), so a
+  future server cannot confuse them.
+- Deleting a category that products use requires choosing where they go
+  (another category or Uncategorized); products are never deleted with it.
+
+## Pricing
+
+`products/domain/pricing.dart` uses exact rational arithmetic (`BigInt`):
+
+- Portion cost = unit cost, or bulk cost × portion ÷ bulk quantity, plus
+  packaging per portion.
+- Markup price = ⌈cost × (1 + p)⌉; margin price = ⌈cost ÷ (1 − p)⌉ (p < 100%).
+  Rounding options: centavo, whole peso, ₱5, always **up**.
+- Displayed costs round half away from zero; profit, margin and markup are
+  computed from the exact cost.
+- The calculator never writes. "Use this price" fills the form; only **I-save**
+  stores it. Saving below cost needs a separate confirmation.
+- Costs are shown only in Owner view, which is a display preference, not
+  security.
+
+## Photos
+
+- Taken or chosen with `image_picker` (resized to ≤ 1200 px, quality 80), then
+  checked by magic bytes (JPEG/PNG/WebP), size (≤ 3 MB) and a decode test.
+- Stored in app-private storage: `<documents>/photos/<profile>/<uuid>.<ext>`,
+  written as `.part` then renamed. Leftover `.part` files are removed at start.
+- The database stores only the relative file name. Replacing or removing a
+  photo marks the old row `replaced`/`removed` in the same transaction.
+- Old files are deleted after commit only when no pending outbox entry refers
+  to them. For a real store this means old photo files are kept for now (see
+  known issues); demo files are deleted.
+
+## Backup and restore
+
+**Format**: a `.zip` with STORED (uncompressed) entries:
+
+```text
+manifest.json     format version, app version, schema version, profile,
+                  store id/name, created time, product count, and the
+                  SHA-256 + size of every other entry
+database.sqlite   consistent snapshot (VACUUM INTO under the write lock)
+photos/<uuid>.ext referenced photo files
+```
+
+**Backup**: snapshot → copy photos → write manifest → zip → re-open and verify
+→ the owner picks where to save it (system document picker; no storage
+permission) → `last_backup_at_utc` is recorded.
+
+**Restore validation** (before anything is replaced): size limits, entry names
+(no absolute paths, `..`, `\`, `:`, directories or symlinks), no duplicate,
+unexpected, encrypted or compressed entries, all listed entries present and
+nothing unlisted, SHA-256 match, schema not newer, same profile (demo/real),
+same store. An older snapshot is migrated **in staging**, then
+`integrity_check`, `foreign_key_check` and photo references are verified.
+
+**Restore swap**: the owner confirms (shows store, date and product count, and
+warns that everything is replaced) → a verified safety backup of the current
+data is kept in `<documents>/maintenance/<profile>/safety/` (last two) →
+`SessionController.replaceData` closes the database and providers →
+`RestoreJournal` moves current files to a "previous" generation and the staged
+files in, using renames and a journal file → the app reopens. If the swap or
+reopen fails, the previous generation is moved back. On the next start,
+`RestoreJournal.recover()` finishes or rolls back an interrupted restore.
+
+Backups are **not encrypted**; the UI says so.
 
 ## Demo data isolation
-
-`DatabaseProfile.current()` picks the database file:
 
 | Build | File | Seeded? |
 |---|---|---|
@@ -94,55 +204,40 @@ Known limit: SQLite `lower()` only folds ASCII, so accented capitals such as
 | debug with `--dart-define=TINDAKO_DEMO=false` | `tindako.sqlite` | no |
 | profile / release | `tindako.sqlite` | never |
 
-Further safeguards:
-
-- The store row records `is_demo`. `IdentityService` refuses to open a demo
-  file as a real store, and the reverse.
-- `DemoCatalogSeeder` throws unless the store is a demo store.
-- Demo seeding passes `enqueueSync: false`, so demo rows never enter the
-  outbox. The repository refuses `enqueueSync: false` for a real store.
-- The home screen shows a "DEMO MODE" banner in the demo database.
+The store row records `is_demo`; a demo file cannot be opened as a real store
+or the reverse; demo photos live in their own folder; demo writes never enter
+the outbox (`SyncRecorder` is disabled for demo); a demo backup cannot be
+restored into a real store or the reverse.
 
 ## Sync readiness (no transport)
 
-Every syncable write in `DriftProductRepository.createProduct` inserts the
-business rows **and** their outbox entries inside one Drift transaction. If
-either fails, both roll back (covered by tests). Each outbox entry carries an
-operation UUID (the future idempotency key), entity type and ID, store and
-device IDs, the operation type, a JSON payload with a `payload_version`, a UTC
-timestamp and `status = pending`. There is no retry worker and no
-acknowledgement.
+Every syncable write inserts the business rows **and** their outbox entries in
+one transaction (store, category, product, product_variant, product_photo).
+Entries get a monotonic `sequence`; creates are recorded parent-first and
+deletes children-first, so a future server can apply them in order. Deletes
+are tombstones. Payloads carry `payload_version` 2. There is no retry worker,
+transport or acknowledgement.
 
 ### Future protocol (to design with the backend; not built)
 
-1. **Push**: the client sends pending operations in order. Each
-   `operation_id` is an idempotency key. The server applies each one
-   atomically and records it, so retries never duplicate a sale or payment.
-2. **Acknowledge**: an entry leaves `pending` only after a durable server
-   acknowledgement. Failures increment `retry_count`, store `last_error`, and
-   retry with backoff.
-3. **Pull**: the client requests changes since a **server-issued opaque
-   cursor**, never a device clock. It applies the changes and advances the
-   cursor in one transaction, without overwriting unsent local changes.
-4. **Conflicts**: the server keeps its own revision per entity. The local
-   `version` is not a server revision. Stale product edits need
-   reconciliation. Deletes travel as tombstones (`deleted_at_utc`).
-5. **Ledgers**: financial and inventory events are immutable. Corrections are
-   reversals, never last-write-wins.
-6. **Multiple devices**: offline inventory can temporarily diverge. The app
-   must not promise real-time accuracy while offline.
+1. **Push** pending operations in `sequence` order; `operation_id` is the
+   idempotency key.
+2. **Acknowledge** durably before leaving `pending`; failures increment
+   `retry_count` and back off.
+3. **Pull** with a server-issued opaque cursor, never a device clock.
+4. **Conflicts**: server revisions per entity; local `version` is not a server
+   revision; tombstones travel as deletes.
+5. **Ledgers**: financial and inventory events are immutable; corrections are
+   reversals.
+6. **Multiple devices**: offline inventory can temporarily diverge.
 
 ## Accessibility
 
-- Body text is 18sp, primary labels 20sp, prices 30sp, and touch targets are
-  at least 48dp (primary actions 56dp, home tiles at least 112dp).
-- The phone's font-size setting is always respected. The in-app "text size"
-  setting multiplies it by 1.0, 1.15 or 1.3 and never reduces it.
-- Home tiles switch to one column on narrow screens or with large text.
-  Variant rows wrap. Every screen scrolls.
-- Icons always have text. Unavailable modules are labeled
-  "Hindi pa available", not shown by color alone. Selected options use a
-  radio icon plus the selected/checked semantics flags.
-- Screen readers hear each variant as "250 mL, ₱23.00".
-- Owner/Simple mode is a **display preference only, not authorization**, and
-  is labeled that way.
+- Body text 18sp, primary labels 20sp, prices 30sp; touch targets ≥ 48dp.
+- The phone's font size is always respected; the in-app size only enlarges.
+- Every screen and drawer scrolls; drawers take the full width under 600dp.
+  Product list, form, calculator and detail drawers are tested at 320dp with
+  200% text.
+- Icons always have text or a tooltip; warnings (below cost, errors) are text,
+  not color alone, and are announced as live regions.
+- Owner/Simple mode is a **display preference only, not authorization**.

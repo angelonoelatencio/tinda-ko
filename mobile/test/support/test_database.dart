@@ -33,3 +33,11 @@ openSeededDemo() async {
   await DemoCatalogSeeder(db, identity, repo).seed();
   return (db: db, identity: identity, repo: repo);
 }
+
+/// A real (non-demo) store that has not completed first-run setup.
+Future<({AppDatabase db, LocalIdentity identity})> openRealStore() async {
+  final db = openMemoryDatabase();
+  final identity = await IdentityService(db)
+      .ensureInitialized(defaultStoreName: 'Aking Tindahan', isDemo: false);
+  return (db: db, identity: identity);
+}

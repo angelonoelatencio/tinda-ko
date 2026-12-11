@@ -57,6 +57,9 @@ class IdentityService {
               name: defaultStoreName,
               isDemo: Value(isDemo),
               createdAtUtc: now,
+              updatedAtUtc: Value(now),
+              // A real store asks the owner for its name on first launch.
+              setupCompletedAtUtc: Value(isDemo ? now : null),
             ),
           );
       await _db

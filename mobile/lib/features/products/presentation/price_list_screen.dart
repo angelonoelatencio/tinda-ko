@@ -56,7 +56,7 @@ class _PriceListScreenState extends ConsumerState<PriceListScreen> {
       appBar: AppBar(title: Text(l10n.modulePrices)),
       endDrawer: _selected == null
           ? null
-          : ProductDetailDrawer(product: _selected!),
+          : ProductDetailDrawer(productId: _selected!.productId),
       body: SafeArea(
         child: Column(
           children: [

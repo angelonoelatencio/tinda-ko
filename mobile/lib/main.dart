@@ -1,50 +1,31 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app.dart';
-import 'core/database/app_database.dart';
 import 'core/database/database_profile.dart';
-import 'core/identity/local_identity.dart';
-import 'core/providers.dart';
-import 'features/products/data/demo_catalog.dart';
-import 'features/products/data/product_repository.dart';
-import 'features/settings/data/settings_repository.dart';
-import 'features/settings/presentation/settings_providers.dart';
+import 'core/session/app_session.dart';
+import 'core/session/data_paths.dart';
+import 'core/session/restore_journal.dart';
+import 'core/session/session_controller.dart';
+import 'root.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final profile = DatabaseProfile.current();
-  final db = AppDatabase(profile.openExecutor());
+  final paths = await DataPaths.resolve(profile);
 
-  final identity = await IdentityService(db).ensureInitialized(
-    defaultStoreName: profile.isDemo ? 'Demo Tindahan' : 'Aking Tindahan',
-    isDemo: profile.isDemo,
-  );
+  // Finish or undo a restore that was interrupted (e.g. phone switched off)
+  // before the database is opened, so data is never in a mixed state.
+  final recovery = await RestoreJournal(paths).recover();
 
-  if (profile.isDemo) {
-    // DEMO ONLY: seeds the separate demo database; never the real store.
-    await DemoCatalogSeeder(
-      db,
-      identity,
-      DriftProductRepository(db, identity),
-    ).seed();
-  }
-
-  final preferences = await SettingsRepository(db, identity.storeId).load();
+  final session = await AppSession.open(profile, paths);
 
   runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWith((ref) {
-          ref.onDispose(db.close);
-          return db;
-        }),
-        databaseProfileProvider.overrideWithValue(profile),
-        localIdentityProvider.overrideWithValue(identity),
-        initialPreferencesProvider.overrideWithValue(preferences),
-      ],
-      child: const TindaKoApp(),
+    TindaKoRoot(
+      initial: session,
+      reopen: () => AppSession.open(profile, paths),
+      initialNotice: recovery == RecoveryOutcome.rolledBack
+          ? SessionNotice.interruptedRestoreRecovered
+          : null,
     ),
   );
 }

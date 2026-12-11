@@ -175,5 +175,523 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get offlineOnlyNote =>
-      'Offline lang gumagana ang app. Naka-save ang data sa phone na ito at wala pang backup o sync.';
+      'Offline lang gumagana ang app. Naka-save ang datos sa teleponong ito at walang sync. Gumawa ng backup sa itaas at magtabi ng kopya sa labas ng telepono.';
+
+  @override
+  String get save => 'I-save';
+
+  @override
+  String get cancel => 'Kanselahin';
+
+  @override
+  String get editAction => 'I-edit';
+
+  @override
+  String get deleteAction => 'Burahin';
+
+  @override
+  String get renameAction => 'Palitan ang pangalan';
+
+  @override
+  String get deleted => 'Nabura na.';
+
+  @override
+  String get discardTitle => 'Itapon ang mga binago?';
+
+  @override
+  String get discardBody => 'Hindi pa naka-save ang mga binago mo.';
+
+  @override
+  String get discard => 'Itapon';
+
+  @override
+  String get keepEditing => 'Ituloy ang pag-edit';
+
+  @override
+  String get setupTitle => 'I-set up ang tindahan';
+
+  @override
+  String get setupBody =>
+      'Ilagay ang pangalan ng tindahan. Mapapalitan ito mamaya sa Mga Setting. Walang account o internet na kailangan.';
+
+  @override
+  String get setupSave => 'Simulan ang TindaKo';
+
+  @override
+  String get storeNameLabel => 'Pangalan ng tindahan';
+
+  @override
+  String get storeNameBlank => 'Pakilagay ang pangalan ng tindahan.';
+
+  @override
+  String storeNameTooLong(int max) {
+    return 'Hanggang $max na titik lang.';
+  }
+
+  @override
+  String get renameStoreTitle => 'Palitan ang pangalan ng tindahan';
+
+  @override
+  String get settingsStore => 'Tindahan';
+
+  @override
+  String get settingsCategories => 'Mga kategorya ng paninda';
+
+  @override
+  String get productsTitle => 'Paninda';
+
+  @override
+  String get addProduct => 'Dagdag Paninda';
+
+  @override
+  String get allCategories => 'Lahat';
+
+  @override
+  String get uncategorized => 'Walang kategorya';
+
+  @override
+  String get productsEmpty =>
+      'Wala pang paninda. Pindutin ang \"Dagdag Paninda\" para magdagdag.';
+
+  @override
+  String moreVariants(int count) {
+    return '+$count pa';
+  }
+
+  @override
+  String get newProductTitle => 'Bagong paninda';
+
+  @override
+  String get editProductTitle => 'I-edit ang paninda';
+
+  @override
+  String get savedProduct => 'Na-save na.';
+
+  @override
+  String get fieldName => 'Pangalan ng paninda';
+
+  @override
+  String get fieldAliases => 'Ibang tawag (paghiwalayin ng kuwit)';
+
+  @override
+  String get skuHelp =>
+      'Maikling code ng paninda. Dapat walang kapareho at hindi na muling gagamitin.';
+
+  @override
+  String get generateSku => 'Gumawa ng SKU';
+
+  @override
+  String legacyCategoryNote(String name) {
+    return 'Lumang kategorya: \"$name\". Pumili ng Kategorya.';
+  }
+
+  @override
+  String get photoLabel => 'Larawan';
+
+  @override
+  String get takePhoto => 'Kumuha ng larawan';
+
+  @override
+  String get choosePhoto => 'Pumili sa gallery';
+
+  @override
+  String get removePhoto => 'Alisin ang larawan';
+
+  @override
+  String get photoPermissionDenied =>
+      'Hindi pinayagan ang camera o larawan. Maaari itong payagan sa settings ng telepono.';
+
+  @override
+  String get photoUnavailable => 'Hindi mabuksan ang camera o gallery.';
+
+  @override
+  String get photoInvalid =>
+      'Hindi magamit ang larawang iyon. Subukan ang ibang larawan.';
+
+  @override
+  String get photoRecovered => 'Naibalik ang larawang kinuha kanina.';
+
+  @override
+  String get variantsHeader => 'Mga sukat at presyo';
+
+  @override
+  String variantHeading(int number) {
+    return 'Sukat $number';
+  }
+
+  @override
+  String removeVariant(String label) {
+    return 'Alisin ang $label';
+  }
+
+  @override
+  String get addVariant => 'Magdagdag ng sukat';
+
+  @override
+  String get fieldLabel => 'Pangalan ng sukat (hal. 250 mL, 1 pakete)';
+
+  @override
+  String get fieldQuantity => 'Dami';
+
+  @override
+  String get fieldSellingPrice => 'Presyo ng Benta';
+
+  @override
+  String get fieldBarcodeOptional => 'Barcode (opsyonal)';
+
+  @override
+  String get ownerOnlyNote =>
+      'Sa Owner view lang makikita ang puhunan at tubo. Display setting lang ito, hindi seguridad.';
+
+  @override
+  String get costSection => 'Presyo ng Puhunan';
+
+  @override
+  String get costUnknown => 'Hindi alam';
+
+  @override
+  String get costModeUnit => 'Bawat piraso (Tingi)';
+
+  @override
+  String get costModeBulk => 'Maramihan';
+
+  @override
+  String get fieldUnitCost => 'Presyo ng Puhunan';
+
+  @override
+  String get fieldBulkCost => 'Halaga ng maramihang bili';
+
+  @override
+  String get fieldBulkQuantity => 'Dami ng maramihang bili';
+
+  @override
+  String get fieldPackagingCost => 'Lalagyan bawat tingi';
+
+  @override
+  String get packagingNote =>
+      'Idinadagdag ang lalagyan sa bawat tingi. Hindi kasama sa tantiya ang natapon o nasayang.';
+
+  @override
+  String get openCalculator => 'Calculator ng presyo';
+
+  @override
+  String get fieldProfit => 'Tubo';
+
+  @override
+  String get fieldMargin => 'Margin';
+
+  @override
+  String get fieldMarkup => 'Patong (markup)';
+
+  @override
+  String profitSummary(String cost, String profit, String margin) {
+    return 'Puhunan $cost · Tubo $profit · Margin $margin';
+  }
+
+  @override
+  String get profitUnknown =>
+      'Hindi alam ang tubo (walang nakalagay na puhunan).';
+
+  @override
+  String get belowCostWarning =>
+      'Mas mababa ang Presyo ng Benta kaysa sa puhunan.';
+
+  @override
+  String get confirmBelowCostTitle => 'Ibenta nang lugi?';
+
+  @override
+  String confirmBelowCostBody(String label) {
+    return 'Mas mababa sa puhunan ang presyo ng $label. I-save pa rin?';
+  }
+
+  @override
+  String get saveAnyway => 'I-save pa rin';
+
+  @override
+  String deleteProductTitle(String name) {
+    return 'Burahin ang $name?';
+  }
+
+  @override
+  String get deleteProductBody =>
+      'Aalisin ito sa listahan ng paninda at presyo, kasama ang lahat ng sukat. Mananatili ang kasaysayan nito.';
+
+  @override
+  String get calcTitle => 'Calculator ng presyo';
+
+  @override
+  String calcFor(String label) {
+    return 'Para sa: $label';
+  }
+
+  @override
+  String get calcMarkupHelp =>
+      'Ang patong (markup) ay tubo kumpara sa puhunan. 20% na patong sa puhunang ₱19.00 = ₱22.80.';
+
+  @override
+  String get calcMarginHelp =>
+      'Ang margin ay bahagi ng Presyo ng Benta na tubo. 20% na margin sa puhunang ₱19.00 = ₱23.75.';
+
+  @override
+  String get calcPercentLabel => 'Target na porsiyento';
+
+  @override
+  String get calcRounding => 'I-round pataas ang presyo sa';
+
+  @override
+  String get roundCentavo => 'Sentimo';
+
+  @override
+  String get roundPeso => 'Buong piso';
+
+  @override
+  String get calcPortionCost => 'Puhunan bawat tingi';
+
+  @override
+  String get calcSuggested => 'Mungkahing presyo';
+
+  @override
+  String calcAtPrice(String price) {
+    return 'Sa $price';
+  }
+
+  @override
+  String calcAtCurrent(String price) {
+    return 'Sa kasalukuyang presyo na $price';
+  }
+
+  @override
+  String get calcApply => 'Gamitin ang presyong ito';
+
+  @override
+  String get calcNeedInputs =>
+      'Ilagay ang puhunan at target na porsiyento para makita ang mungkahi.';
+
+  @override
+  String get calcNeedQuantity => 'Ilagay muna ang dami ng sukat na ito.';
+
+  @override
+  String get calcMarginTooHigh => 'Dapat mas mababa sa 100% ang margin.';
+
+  @override
+  String errInVariant(int number, String message) {
+    return 'Sukat $number: $message';
+  }
+
+  @override
+  String get errBlankName => 'Pakilagay ang pangalan ng paninda.';
+
+  @override
+  String get errTooLong => 'Masyadong mahaba ito.';
+
+  @override
+  String get errBlankSku =>
+      'Pakilagay ang SKU, o pindutin ang \"Gumawa ng SKU\".';
+
+  @override
+  String get errDuplicateSku =>
+      'Gamit na ang SKU na ito (o ng nabura nang paninda).';
+
+  @override
+  String get errNoVariants => 'Magdagdag ng kahit isang sukat na may presyo.';
+
+  @override
+  String get errBlankLabel => 'Pakilagay ang pangalan ng sukat.';
+
+  @override
+  String get errInvalidQuantity =>
+      'Maglagay ng dami na higit sa zero (buong gramo, mililitro o piraso).';
+
+  @override
+  String get errInvalidAmount =>
+      'Maglagay ng tamang halaga sa piso, hal. 23 o 23.50.';
+
+  @override
+  String get errAmountTooLarge => 'Masyadong malaki ang halaga.';
+
+  @override
+  String get errInvalidCost => 'Pakisuri ang mga halaga ng puhunan.';
+
+  @override
+  String get errPortionExceedsBulk =>
+      'Mas malaki ang sukat na ito kaysa sa maramihang bili.';
+
+  @override
+  String get errDuplicateBarcodeInForm =>
+      'Magkapareho ang barcode ng dalawang sukat.';
+
+  @override
+  String get errDuplicateBarcode =>
+      'Gamit na ang barcode na ito (o ng nabura nang item).';
+
+  @override
+  String get errInvalidCategory =>
+      'Wala na ang kategoryang iyon. Pumili ng iba.';
+
+  @override
+  String get errCategoryNameTaken => 'May kategorya nang ganito ang pangalan.';
+
+  @override
+  String get errBlankCategoryName => 'Pakilagay ang pangalan ng kategorya.';
+
+  @override
+  String errCategoryInUse(int count) {
+    return 'May $count paninda pa sa kategoryang ito.';
+  }
+
+  @override
+  String get errStaleVersion =>
+      'Nabago ito sa ibang screen. Pakisara at buksan muli.';
+
+  @override
+  String get errNotFound => 'Wala na ang item na ito.';
+
+  @override
+  String get categoriesTitle => 'Mga Kategorya';
+
+  @override
+  String get addCategory => 'Dagdag Kategorya';
+
+  @override
+  String get newCategoryTitle => 'Bagong Kategorya';
+
+  @override
+  String get renameCategoryTitle => 'Palitan ang pangalan ng Kategorya';
+
+  @override
+  String get categoryNameLabel => 'Pangalan ng Kategorya';
+
+  @override
+  String get categoriesEmpty =>
+      'Wala pang kategorya. Pindutin ang \"Dagdag Kategorya\" para magdagdag.';
+
+  @override
+  String categoryProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paninda',
+      one: '1 paninda',
+      zero: 'Walang paninda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return 'Burahin ang kategoryang \"$name\"?';
+  }
+
+  @override
+  String deleteCategoryInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'May $count paninda sa kategoryang ito. Ilipat sila sa:',
+      one: 'May 1 paninda sa kategoryang ito. Ilipat ito sa:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteCategoryBody => 'Walang paninda na mabubura.';
+
+  @override
+  String get moveAndDelete => 'Ilipat at burahin';
+
+  @override
+  String get settingsBackup => 'Backup';
+
+  @override
+  String get backupNote =>
+      'Kinokopya ng backup ang mga paninda, larawan, setting at mga nakabinbing pagbabago sa iisang file. I-save ito, at magtabi ng kopya sa labas ng teleponong ito (hal. sa computer). Kapag in-uninstall ang app, maaaring mabura ang datos na nasa teleponong ito lang.';
+
+  @override
+  String get backupPrivacyNote =>
+      'Hindi naka-encrypt ang backup file at may pribadong datos ng tindahan. Itago ito nang maayos.';
+
+  @override
+  String get backupCreate => 'Gumawa ng backup';
+
+  @override
+  String get backupNever => 'Wala pang backup.';
+
+  @override
+  String backupLast(String date) {
+    return 'Huling backup: $date';
+  }
+
+  @override
+  String get backupInProgress => 'Ginagawa ang backup…';
+
+  @override
+  String backupSaved(String file) {
+    return 'Na-save ang backup: $file';
+  }
+
+  @override
+  String get backupCancelled => 'Hindi na-save ang backup.';
+
+  @override
+  String get backupFailed =>
+      'Hindi nagawa ang backup. Hindi nagbago ang datos mo.';
+
+  @override
+  String get restoreAction => 'Ibalik mula sa backup';
+
+  @override
+  String get restoreChecking => 'Sinusuri ang backup file…';
+
+  @override
+  String get restoreConfirmTitle =>
+      'Palitan ang lahat ng datos ng backup na ito?';
+
+  @override
+  String restoreConfirmBody(String store, String date, int count) {
+    return 'Backup ng $store noong $date ($count paninda).\n\nPAPALITAN ng backup na ito ang lahat ng nasa TindaKo sa teleponong ito. Mawawala ang mga binago pagkatapos ng $date. May safety copy muna ng kasalukuyang datos.';
+  }
+
+  @override
+  String get restoreConfirm => 'Palitan ang datos';
+
+  @override
+  String get restoreInProgress => 'Ibinabalik ang backup… Huwag isara ang app.';
+
+  @override
+  String get restoreDone => 'Naibalik na ang backup.';
+
+  @override
+  String get restoreFailedKept =>
+      'Hindi natuloy ang pag-restore. Naiwan ang dating datos.';
+
+  @override
+  String get restoreInterruptedRecovered =>
+      'Hindi natapos ang huling pag-restore. Naiwan ang dating datos.';
+
+  @override
+  String get backupErrNotArchive =>
+      'Hindi ito TindaKo backup file, o sira ito.';
+
+  @override
+  String get backupErrDamaged =>
+      'Sira ang backup file (hindi tugma ang pagsusuri).';
+
+  @override
+  String get backupErrUnsafe =>
+      'May hindi inaasahang laman ang file kaya tinanggihan.';
+
+  @override
+  String get backupErrNewer =>
+      'Galing sa mas bagong bersyon ng TindaKo ang backup na ito. I-update muna ang app.';
+
+  @override
+  String get backupErrWrongProfile =>
+      'Galing ang backup na ito sa demo (o sa totoong) tindahan at hindi maibabalik dito.';
+
+  @override
+  String get backupErrDifferentStore =>
+      'Para sa ibang tindahan ang backup na ito. Hindi pa suportado ang paglipat ng ibang tindahan.';
+
+  @override
+  String get backupErrTooLarge => 'Masyadong malaki ang backup file.';
 }

@@ -22,8 +22,9 @@ void main() {
     expect(find.text('Magandang araw!'), findsOneWidget);
     expect(find.text('Offline mode — naka-save sa phone'), findsOneWidget);
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
-    // Five unavailable modules are labeled as such, not by color alone.
-    expect(find.text('Hindi pa available'), findsNWidgets(5));
+    // Four unavailable modules are labeled as such, not by color alone.
+    // (Day 2: Paninda is now available.)
+    expect(find.text('Hindi pa available'), findsNWidgets(4));
   });
 
   testWidgets('Prices tile opens the price lookup', (tester) async {
@@ -49,18 +50,23 @@ void main() {
     expect(find.text('Magandang araw!'), findsOneWidget);
   });
 
+  testWidgets('Products tile opens the product list', (tester) async {
+    await pumpTindaKo(tester);
+
+    await scrollTo(tester, find.text('Paninda'), 'home-list');
+    await tester.tap(find.text('Paninda'));
+    await settle(tester);
+
+    expect(find.byKey(const Key('product-list')), findsOneWidget);
+    expect(find.text('Dagdag Paninda'), findsOneWidget);
+  });
+
   testWidgets('unavailable modules show a coming-soon page with back button', (
     tester,
   ) async {
     await pumpTindaKo(tester);
 
-    for (final label in [
-      'Magbenta',
-      'Palista',
-      'Paninda',
-      'Dagdag Stock',
-      'Mga Benta',
-    ]) {
+    for (final label in ['Magbenta', 'Palista', 'Dagdag Stock', 'Mga Benta']) {
       await scrollTo(tester, find.text(label), 'home-list');
       await tester.tap(find.text(label));
       await settle(tester);

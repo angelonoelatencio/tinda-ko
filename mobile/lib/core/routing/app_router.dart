@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/dashboard/presentation/home_screen.dart';
 import '../../features/placeholders/presentation/coming_soon_screen.dart';
+import '../../features/products/presentation/category_list_screen.dart';
 import '../../features/products/presentation/price_list_screen.dart';
+import '../../features/products/presentation/product_list_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'app_module.dart';
 
@@ -11,6 +13,8 @@ abstract final class AppRoutes {
   static const home = '/';
   static const prices = '/prices';
   static const settings = '/settings';
+  static const products = '/products';
+  static const categories = '/categories';
   static String comingSoon(AppModule module) => '/coming-soon/${module.code}';
 }
 
@@ -25,6 +29,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.prices,
         builder: (context, state) => const PriceListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.products,
+        builder: (context, state) => const ProductListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        builder: (context, state) => const CategoryListScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,

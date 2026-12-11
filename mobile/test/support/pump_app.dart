@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tindako/app.dart';
@@ -6,29 +9,58 @@ import 'package:tindako/core/database/app_database.dart';
 import 'package:tindako/core/database/database_profile.dart';
 import 'package:tindako/core/identity/local_identity.dart';
 import 'package:tindako/core/providers.dart';
+import 'package:tindako/core/session/data_paths.dart';
+import 'package:tindako/core/session/session_controller.dart';
 import 'package:tindako/features/settings/data/settings_repository.dart';
+import 'package:tindako/features/settings/domain/app_preferences.dart';
 import 'package:tindako/features/settings/presentation/settings_providers.dart';
+import 'package:tindako/features/store/data/store_repository.dart';
+import 'package:tindako/features/store/presentation/store_providers.dart';
 
 import 'test_database.dart';
 
-/// Pumps the full app against a seeded in-memory demo database.
+/// Pumps the full app against a seeded in-memory demo database, or with
+/// [realStore] an empty real store that has not finished setup.
 Future<({AppDatabase db, LocalIdentity identity})> pumpTindaKo(
-  WidgetTester tester,
-) async {
-  final seeded = await openSeededDemo();
-  final prefs = await SettingsRepository(
-    seeded.db,
-    seeded.identity.storeId,
-  ).load();
+  WidgetTester tester, {
+  bool realStore = false,
+  List<Override> overrides = const [],
+  DisplayMode? mode,
+  AppLanguage? language,
+  SessionController? session,
+  ({AppDatabase db, LocalIdentity identity})? seeded,
+}) async {
+  final ({AppDatabase db, LocalIdentity identity}) data =
+      seeded ??
+      (realStore
+          ? await openRealStore()
+          : await openSeededDemo().then(
+              (s) => (db: s.db, identity: s.identity),
+            ));
+  final profile = realStore ? DatabaseProfile.store : DatabaseProfile.demo;
+  final store = await StoreRepository(data.db, data.identity).loadStore();
+  final docs = Directory.systemTemp.createTempSync('tindako_widget_');
+  final settings = SettingsRepository(data.db, data.identity.storeId);
+  if (mode != null) await settings.setMode(mode);
+  if (language != null) await settings.setLocale(language);
+  final prefs = await settings.load();
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        databaseProvider.overrideWithValue(seeded.db),
-        databaseProfileProvider.overrideWithValue(DatabaseProfile.demo),
-        localIdentityProvider.overrideWithValue(seeded.identity),
+        databaseProvider.overrideWithValue(data.db),
+        databaseProfileProvider.overrideWithValue(profile),
+        localIdentityProvider.overrideWithValue(data.identity),
         initialPreferencesProvider.overrideWithValue(prefs),
         appVersionProvider.overrideWith((ref) async => '1.0.0+1'),
+        dataPathsProvider.overrideWithValue(
+          DataPaths(documentsDir: docs, profile: profile),
+        ),
+        initialStoreInfoProvider.overrideWithValue(store),
+        sessionControllerProvider.overrideWithValue(
+          session ?? FakeSessionController(),
+        ),
+        ...overrides,
       ],
       child: const TindaKoApp(),
     ),
@@ -38,10 +70,15 @@ Future<({AppDatabase db, LocalIdentity identity})> pumpTindaKo(
   addTearDown(() async {
     // Unmount first so Drift stream subscriptions are cancelled, then close.
     await tester.pumpWidget(const SizedBox.shrink());
-    await seeded.db.close();
+    await data.db.close();
+    try {
+      docs.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Best effort on Windows.
+    }
   });
 
-  return (db: seeded.db, identity: seeded.identity);
+  return (db: data.db, identity: data.identity);
 }
 
 /// Lets Drift query streams emit, then settles animations.
@@ -80,4 +117,16 @@ void useNarrowPhone(WidgetTester tester, {double textScale = 2.0}) {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+/// Records restore requests instead of swapping data.
+class FakeSessionController implements SessionController {
+  int calls = 0;
+
+  @override
+  Future<void> replaceData({
+    required Future<void> Function() swap,
+    required Future<void> Function() rollback,
+    required Future<void> Function() commit,
+  }) async => calls++;
 }

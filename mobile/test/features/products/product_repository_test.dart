@@ -5,6 +5,7 @@ import 'package:tindako/core/identity/local_identity.dart';
 import 'package:tindako/core/sync/outbox_writer.dart';
 import 'package:tindako/features/products/data/demo_catalog.dart';
 import 'package:tindako/features/products/data/product_repository.dart';
+import 'package:tindako/features/products/domain/product_errors.dart';
 import 'package:tindako/features/products/domain/product_models.dart';
 
 import '../../support/test_database.dart';
@@ -210,7 +211,7 @@ void main() {
             ],
           ),
         ),
-        throwsArgumentError,
+        throwsA(isA<ProductException>()),
       );
       expect(
         () => repo.createProduct(
@@ -223,7 +224,7 @@ void main() {
             ],
           ),
         ),
-        throwsArgumentError,
+        throwsA(isA<ProductException>()),
       );
     });
 
@@ -305,7 +306,10 @@ void main() {
       expect(outbox.every((e) => e.status == OutboxStatus.pending), isTrue);
       expect(outbox.every((e) => e.storeId == identity.storeId), isTrue);
       expect(outbox.every((e) => e.deviceId == identity.deviceId), isTrue);
-      expect(outbox.every((e) => e.payloadVersion == 1), isTrue);
+      expect(
+        outbox.every((e) => e.payloadVersion == OutboxWriter.payloadVersion),
+        isTrue,
+      );
       expect(outbox.map((e) => e.operationId).toSet(), hasLength(3));
       expect(
         outbox

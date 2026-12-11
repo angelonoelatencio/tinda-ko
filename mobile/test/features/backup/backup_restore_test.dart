@@ -1,0 +1,503 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart' as sqlite;
+import 'package:tindako/core/database/app_database.dart';
+import 'package:tindako/core/database/database_profile.dart';
+import 'package:tindako/core/identity/local_identity.dart';
+import 'package:tindako/core/session/data_paths.dart';
+import 'package:tindako/core/session/restore_journal.dart';
+import 'package:tindako/features/backup/data/backup_service.dart';
+import 'package:tindako/features/products/data/category_repository.dart';
+import 'package:tindako/features/products/data/photo_storage.dart';
+import 'package:tindako/features/products/data/product_repository.dart';
+import 'package:tindako/features/products/domain/product_models.dart';
+import 'package:tindako/features/settings/data/settings_repository.dart';
+import 'package:tindako/features/settings/domain/app_preferences.dart';
+
+final _jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 9, 8, 7, 6, 5]);
+
+Matcher _backupError(BackupError c) =>
+    throwsA(isA<BackupException>().having((e) => e.code, 'code', c));
+
+/// Writes a STORED zip from raw entries (lets tests craft bad archives).
+File _zip(Directory dir, List<(String, List<int>)> entries, {int level = 0}) {
+  final f = File(p.join(dir.path, 'crafted-${entries.length}-$level.zip'));
+  final enc = ZipFileEncoder()..create(f.path, level: level);
+  for (final (name, bytes) in entries) {
+    enc.addArchiveFile(
+      ArchiveFile.bytes(name, bytes)
+        ..compression = level == 0
+            ? CompressionType.none
+            : CompressionType.deflate,
+    );
+  }
+  enc.closeSync();
+  return f;
+}
+
+Map<String, List<int>> _entries(File zip) {
+  final a = ZipDecoder().decodeBytes(zip.readAsBytesSync());
+  return {for (final f in a.files) f.name: f.content};
+}
+
+String _sha(List<int> b) => sha256.convert(b).toString();
+
+class _Env {
+  _Env(this.root, {this.profile = DatabaseProfile.store});
+  final Directory root;
+  final DatabaseProfile profile;
+  late final DataPaths paths = DataPaths(
+    documentsDir: Directory(p.join(root.path, 'docs')),
+    profile: profile,
+  );
+  late AppDatabase db;
+  late LocalIdentity identity;
+  late PhotoStorage photos;
+  late DriftProductRepository repo;
+
+  Future<void> open() async {
+    await paths.documentsDir.create(recursive: true);
+    db = AppDatabase(NativeDatabase(paths.databaseFile));
+    identity = await IdentityService(
+      db,
+    ).ensureInitialized(defaultStoreName: 'Tindahan', isDemo: profile.isDemo);
+    photos = PhotoStorage(paths.photosDir, decodeCheck: (_) async => true);
+    repo = DriftProductRepository(db, identity, photos: photos);
+  }
+
+  BackupService service() =>
+      BackupService(paths: paths, profile: profile, identity: identity);
+
+  Future<String> addProduct(String name, {bool photo = false}) async {
+    final staged = photo
+        ? await photos.stage(
+            _jpeg,
+            id: '00000000-0000-4000-8000-${name.hashCode.abs().toString().padLeft(12, '0').substring(0, 12)}',
+          )
+        : null;
+    return repo.createProduct(
+      ProductInput(
+        name: name,
+        sku: name.toUpperCase(),
+        baseUnit: BaseUnit.piece,
+        variants: const [
+          VariantInput(
+            label: '1 pc',
+            baseQuantity: 1,
+            sellingPriceCentavos: 900,
+          ),
+        ],
+      ),
+      photo: staged,
+    );
+  }
+
+  Future<List<Map<String, Object?>>> rows(String sql) async =>
+      (await db.customSelect(sql).get()).map((r) => r.data).toList();
+}
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late Directory tmp;
+  late _Env env;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('tk_backup');
+    env = _Env(tmp);
+    await env.open();
+  });
+  tearDown(() async {
+    await env.db.close();
+    await tmp.delete(recursive: true);
+  });
+
+  test('round trip restores DB, photos, settings, IDs and outbox', () async {
+    final cat = await DriftCategoryRepository(
+      env.db,
+      env.identity,
+    ).createCategory('Grocery');
+    final oil = await env.addProduct('Oil', photo: true);
+    await env.addProduct('Egg');
+    await SettingsRepository(
+      env.db,
+      env.identity.storeId,
+    ).setLocale(AppLanguage.english);
+    final outboxBefore = await env.rows(
+      'SELECT * FROM sync_outbox ORDER BY sequence',
+    );
+    final productsBefore = await env.rows('SELECT * FROM products ORDER BY id');
+
+    final service = env.service();
+    final archive = await service.createArchive(env.db);
+    final entries = _entries(archive);
+    expect(entries.keys.toSet(), {
+      'manifest.json',
+      'database.sqlite',
+      'photos/${(await env.repo.getProduct(oil))!.photo!.relativePath}',
+    });
+    final manifest = BackupManifest.parse(
+      utf8.decode(entries['manifest.json']!),
+    );
+    expect(manifest.storeId, env.identity.storeId);
+    expect(manifest.profile, 'store');
+    expect(manifest.schemaVersion, AppDatabase.currentSchemaVersion);
+    expect(manifest.productCount, 2);
+    expect(manifest.pendingOutboxCount, outboxBefore.length);
+    final zipIn = InputFileStream(archive.path);
+    final zipDir = ZipDirectory()..read(zipIn);
+    expect(
+      zipDir.fileHeaders.every((h) => h.compressionMethod == 0),
+      isTrue,
+      reason: 'all entries stored, none compressed',
+    );
+    await zipIn.close();
+
+    // Change live data after the backup.
+    await env.addProduct('Sardinas');
+    await env.repo.deleteProduct(oil, expectedVersion: 1);
+    await DriftCategoryRepository(
+      env.db,
+      env.identity,
+    ).deleteCategory(cat, expectedVersion: 1);
+
+    final candidate = await service.prepareRestore(archive.openRead());
+    await service.discardStaging(archive);
+    expect(candidate.manifest.createdAtUtc, manifest.createdAtUtc);
+
+    await env.db.close();
+    final journal = RestoreJournal(env.paths);
+    await journal.swapIn(
+      stagedDb: candidate.databaseFile,
+      stagedPhotos: candidate.photosDir,
+    );
+    env.db = AppDatabase(NativeDatabase(env.paths.databaseFile));
+    expect(
+      await env.rows('SELECT * FROM sync_outbox ORDER BY sequence'),
+      outboxBefore,
+      reason: 'pending operations restored as-is, none added',
+    );
+    expect(
+      await env.rows('SELECT * FROM products ORDER BY id'),
+      productsBefore,
+    );
+    expect(await env.rows('SELECT locale FROM app_settings'), [
+      {'locale': 'en'},
+    ]);
+    await journal.commit();
+    await service.discard(candidate);
+    final photo = (await DriftProductRepository(
+      env.db,
+      env.identity,
+    ).getProduct(oil))!.photo!;
+    expect(env.photos.fileFor(photo.relativePath).readAsBytesSync(), _jpeg);
+    expect(env.paths.previousGeneration.existsSync(), isFalse);
+    expect(env.paths.restoreJournal.existsSync(), isFalse);
+  });
+
+  test('snapshot is consistent in WAL mode (latest commit included)', () async {
+    await env.db.customStatement('PRAGMA journal_mode = WAL');
+    await env.addProduct('Committed');
+    final archive = await env.service().createArchive(env.db);
+    final dbBytes = _entries(archive)['database.sqlite']!;
+    final copy = File(p.join(tmp.path, 'snap.sqlite'))
+      ..writeAsBytesSync(dbBytes);
+    final raw = sqlite.sqlite3.open(copy.path);
+    expect(raw.select('SELECT name FROM products').single['name'], 'Committed');
+    expect(raw.select('PRAGMA journal_mode').single.values.single, 'delete');
+    raw.close();
+  });
+
+  group('restore rejects', () {
+    late File good;
+    late Map<String, List<int>> parts;
+    setUp(() async {
+      await env.addProduct('Oil', photo: true);
+      good = await env.service().createArchive(env.db);
+      parts = _entries(good);
+    });
+
+    Future<void> rejects(File f, BackupError code) async {
+      await expectLater(
+        env.service().prepareRestore(f.openRead()),
+        _backupError(code),
+      );
+      // Staging is always cleaned up.
+      final leftovers = env.paths.stagingRoot.listSync().where(
+        (e) => e.path.contains('restore-'),
+      );
+      expect(leftovers, isEmpty);
+    }
+
+    test('truncated or non-zip files', () async {
+      final bytes = good.readAsBytesSync();
+      await rejects(
+        File(p.join(tmp.path, 'trunc.zip'))
+          ..writeAsBytesSync(bytes.sublist(0, bytes.length ~/ 2)),
+        BackupError.notAnArchive,
+      );
+      await rejects(
+        File(p.join(tmp.path, 'text.zip'))..writeAsStringSync('hello'),
+        BackupError.notAnArchive,
+      );
+    });
+
+    test('tampered content (checksum mismatch)', () async {
+      final db = List<int>.of(parts['database.sqlite']!);
+      db[db.length - 1] ^= 0xFF;
+      await rejects(
+        _zip(tmp, [
+          ('manifest.json', parts['manifest.json']!),
+          ('database.sqlite', db),
+        ]),
+        BackupError.checksumMismatch,
+      );
+    });
+
+    test(
+      'path traversal, absolute, unexpected and compressed entries',
+      () async {
+        for (final (name, code) in [
+          ('../evil.sqlite', BackupError.unsafeEntry),
+          ('/abs/x', BackupError.unsafeEntry),
+          (r'photos\..\x.jpg', BackupError.unsafeEntry),
+          ('photos/not-a-uuid.jpg', BackupError.unexpectedEntry),
+          ('run.sh', BackupError.unexpectedEntry),
+        ]) {
+          await rejects(
+            _zip(tmp, [
+              ('manifest.json', parts['manifest.json']!),
+              ('database.sqlite', parts['database.sqlite']!),
+              (name, [1, 2, 3]),
+            ]),
+            code,
+          );
+        }
+        await rejects(
+          _zip(tmp, [
+            ('manifest.json', parts['manifest.json']!),
+            ('database.sqlite', parts['database.sqlite']!),
+          ], level: 6),
+          BackupError.compressedEntry,
+        );
+      },
+    );
+
+    test('missing manifest or database', () async {
+      await rejects(
+        _zip(tmp, [('database.sqlite', parts['database.sqlite']!)]),
+        BackupError.missingEntry,
+      );
+    });
+
+    test('newer schema version', () async {
+      final m = jsonDecode(utf8.decode(parts['manifest.json']!)) as Map;
+      m['schemaVersion'] = 99;
+      final others = parts.entries.where((e) => e.key != 'manifest.json');
+      await rejects(
+        _zip(tmp, [
+          ('manifest.json', utf8.encode(jsonEncode(m))),
+          for (final e in others) (e.key, e.value),
+        ]),
+        BackupError.newerSchema,
+      );
+    });
+
+    test('different store, and demo backup into a real store', () async {
+      final otherEnv = _Env(Directory(p.join(tmp.path, 'other')));
+      await otherEnv.open();
+      final foreign = await otherEnv.service().createArchive(otherEnv.db);
+      await otherEnv.db.close();
+      await rejects(foreign, BackupError.differentStore);
+
+      final demoEnv = _Env(
+        Directory(p.join(tmp.path, 'demo')),
+        profile: DatabaseProfile.demo,
+      );
+      await demoEnv.open();
+      final demo = await demoEnv.service().createArchive(demoEnv.db);
+      await demoEnv.db.close();
+      await rejects(demo, BackupError.wrongProfile);
+    });
+
+    test('a manifest that does not list a payload file', () async {
+      final m = jsonDecode(utf8.decode(parts['manifest.json']!)) as Map;
+      (m['entries'] as List).removeWhere(
+        (e) => (e as Map)['path'].toString().startsWith('photos/'),
+      );
+      final others = parts.entries.where((e) => e.key != 'manifest.json');
+      await rejects(
+        _zip(tmp, [
+          ('manifest.json', utf8.encode(jsonEncode(m))),
+          for (final e in others) (e.key, e.value),
+        ]),
+        BackupError.unexpectedEntry,
+      );
+    });
+
+    test('cancelled/failed read leaves live data and no staging', () async {
+      Stream<List<int>> broken() async* {
+        yield good.readAsBytesSync().sublist(0, 100);
+        throw const FileSystemException('cancelled');
+      }
+
+      await expectLater(
+        env.service().prepareRestore(broken()),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(
+        env.paths.stagingRoot.listSync().where(
+          (e) => e.path.contains('restore-'),
+        ),
+        isEmpty,
+      );
+      expect(await env.rows('SELECT name FROM products'), [
+        {'name': 'Oil'},
+      ]);
+    });
+  });
+
+  test('older (v1) snapshot is migrated in staging before swap', () async {
+    // Build a v1 database for this same store from the committed fixture.
+    final v1 = File(p.join(tmp.path, 'v1.sqlite'));
+    final raw = sqlite.sqlite3.open(v1.path)
+      ..execute(File('test/fixtures/v1_fixture.sql').readAsStringSync());
+    final fixtureStore =
+        raw.select('SELECT id FROM stores').single['id'] as String;
+    raw
+      ..execute(
+        "UPDATE stores SET id = '${env.identity.storeId}'; "
+        "UPDATE devices SET store_id = '${env.identity.storeId}'; "
+        "UPDATE app_settings SET store_id = '${env.identity.storeId}'; "
+        "UPDATE products SET store_id = '${env.identity.storeId}'; "
+        "UPDATE product_variants SET store_id = '${env.identity.storeId}'; "
+        "UPDATE sync_outbox SET store_id = '${env.identity.storeId}';",
+      )
+      ..close();
+    expect(fixtureStore, isNot(env.identity.storeId));
+    final bytes = v1.readAsBytesSync();
+    final manifest = {
+      'format': 'tindako-backup',
+      'formatVersion': 1,
+      'schemaVersion': 1,
+      'createdAtUtc': 1,
+      'storeId': env.identity.storeId,
+      'storeName': 'Aking Tindahan',
+      'deviceId': 'x',
+      'profile': 'store',
+      'appVersion': '0.1.0',
+      'productCount': 3,
+      'pendingOutboxCount': 9,
+      'missingPhotos': <String>[],
+      'entries': [
+        {
+          'path': 'database.sqlite',
+          'size': bytes.length,
+          'sha256': _sha(bytes),
+        },
+      ],
+    };
+    // FK off during the raw id rewrite above; the staged check validates.
+    final candidate = await env.service().prepareRestore(
+      _zip(tmp, [
+        ('manifest.json', utf8.encode(jsonEncode(manifest))),
+        ('database.sqlite', bytes),
+      ]).openRead(),
+    );
+    final staged = sqlite.sqlite3.open(candidate.databaseFile.path);
+    expect(staged.select('PRAGMA user_version').single.values.single, 2);
+    expect(
+      staged.select('SELECT COUNT(*) FROM sync_outbox').single.values.single,
+      9,
+    );
+    staged.close();
+    await env.service().discard(candidate);
+  });
+
+  group('swap failure and interruption', () {
+    Future<RestoreCandidate> candidate() async {
+      await env.addProduct('InBackup');
+      final archive = await env.service().createArchive(env.db);
+      final c = await env.service().prepareRestore(archive.openRead());
+      await env.addProduct('AfterBackup');
+      await env.db.close();
+      return c;
+    }
+
+    Future<List<String>> liveNames() async {
+      final db = AppDatabase(NativeDatabase(env.paths.databaseFile));
+      final names = [
+        for (final r
+            in await db
+                .customSelect('SELECT name FROM products ORDER BY name')
+                .get())
+          r.read<String>('name'),
+      ];
+      await db.close();
+      return names;
+    }
+
+    tearDown(() async {
+      env.db = AppDatabase(NativeDatabase.memory()); // outer tearDown closes
+    });
+
+    test('injected failure during swap rolls back to previous data', () async {
+      final c = await candidate();
+      await c.databaseFile.delete(); // makes "new in" fail
+      final journal = RestoreJournal(env.paths);
+      await expectLater(
+        journal.swapIn(stagedDb: c.databaseFile, stagedPhotos: c.photosDir),
+        throwsA(isA<FileSystemException>()),
+      );
+      await journal.rollback();
+      expect(await liveNames(), ['AfterBackup', 'InBackup']);
+      expect(env.paths.restoreJournal.existsSync(), isFalse);
+    });
+
+    test('crash after swap, before commit → previous generation', () async {
+      final c = await candidate();
+      final journal = RestoreJournal(env.paths);
+      await journal.swapIn(stagedDb: c.databaseFile, stagedPhotos: c.photosDir);
+      expect(await liveNames(), ['InBackup']);
+      // App killed here. Next launch:
+      expect(
+        await RestoreJournal(env.paths).recover(),
+        RecoveryOutcome.rolledBack,
+      );
+      expect(await liveNames(), ['AfterBackup', 'InBackup']);
+      expect(env.paths.photosDir.existsSync(), isTrue);
+    });
+
+    test('crash midway through "old out" → previous generation', () async {
+      final c = await candidate();
+      // Reproduce the state after the journal write and the DB move only.
+      final journal = RestoreJournal(env.paths);
+      await env.paths.maintenanceDir.create(recursive: true);
+      env.paths.restoreJournal.writeAsStringSync('{"phase":"swapping"}');
+      await env.paths.previousGeneration.create(recursive: true);
+      await env.paths.databaseFile.rename(
+        p.join(env.paths.previousGeneration.path, 'database.sqlite'),
+      );
+      expect(env.paths.databaseFile.existsSync(), isFalse);
+      expect(await journal.recover(), RecoveryOutcome.rolledBack);
+      expect(await liveNames(), ['AfterBackup', 'InBackup']);
+      expect(c.stagingDir.existsSync(), isFalse, reason: 'staging cleared');
+    });
+
+    test('crash after commit flag → keeps new data, cleans up', () async {
+      final c = await candidate();
+      final journal = RestoreJournal(env.paths);
+      await journal.swapIn(stagedDb: c.databaseFile, stagedPhotos: c.photosDir);
+      env.paths.restoreJournal.writeAsStringSync('{"phase":"committed"}');
+      expect(await journal.recover(), RecoveryOutcome.finishedCommit);
+      expect(await liveNames(), ['InBackup']);
+      expect(env.paths.previousGeneration.existsSync(), isFalse);
+    });
+  });
+}

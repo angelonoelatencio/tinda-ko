@@ -1,15 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers.dart';
-import '../data/product_repository.dart';
 import '../domain/product_models.dart';
+import 'product_providers.dart';
 
-final productRepositoryProvider = Provider<ProductRepository>(
-  (ref) => DriftProductRepository(
-    ref.watch(databaseProvider),
-    ref.watch(localIdentityProvider),
-  ),
-);
+export 'product_providers.dart' show productRepositoryProvider;
 
 /// Search text on the price screen. Resets when the screen is closed.
 final priceSearchQueryProvider =

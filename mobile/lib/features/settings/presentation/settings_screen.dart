@@ -1,9 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../core/providers.dart';
+import '../../../core/routing/app_router.dart';
+import '../../../core/widgets/side_drawer.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../backup/presentation/backup_section.dart';
+import '../../store/presentation/store_providers.dart';
+import '../../store/presentation/store_rename_drawer.dart';
 import '../domain/app_preferences.dart';
 import 'settings_providers.dart';
 
@@ -16,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final prefs = ref.watch(currentPreferencesProvider);
     final repo = ref.watch(settingsRepositoryProvider);
     final version = ref.watch(appVersionProvider);
+    final store = ref.watch(currentStoreInfoProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -59,6 +67,33 @@ class SettingsScreen extends ConsumerWidget {
                 selected: prefs.mode == mode,
                 onTap: () => repo.setMode(mode),
               ),
+            const Divider(height: 24),
+            _SectionHeader(l10n.settingsStore),
+            ListTile(
+              key: const Key('store-name-tile'),
+              minVerticalPadding: 12,
+              title: Text(l10n.storeNameLabel),
+              subtitle: Text(
+                store.name,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () => showSideDrawer<void>(
+                context,
+                builder: (_) => StoreRenameDrawer(currentName: store.name),
+              ),
+            ),
+            ListTile(
+              key: const Key('settings-categories'),
+              minVerticalPadding: 12,
+              leading: const Icon(Icons.category_outlined),
+              title: Text(l10n.settingsCategories),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.categories),
+            ),
+            const Divider(height: 24),
+            _SectionHeader(l10n.settingsBackup),
+            const BackupSection(),
             const Divider(height: 24),
             _SectionHeader(l10n.settingsAbout),
             Padding(

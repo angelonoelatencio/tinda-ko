@@ -1,23 +1,31 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../database/app_database.dart';
 
 /// Entity types that may be synchronized in the future.
 abstract final class SyncEntityType {
+  static const store = 'store';
+  static const category = 'category';
   static const product = 'product';
   static const productVariant = 'product_variant';
+
+  /// Photo metadata only; the image bytes are never put in the outbox.
+  static const productPhoto = 'product_photo';
 }
 
 /// Operation types recorded in the outbox.
 abstract final class SyncOperationType {
   static const create = 'create';
   static const update = 'update';
+
+  /// Tombstone: the payload carries identity, version and deletedAtUtc.
   static const delete = 'delete';
 }
 
-/// Day 1 has no transport, so every entry stays `pending`.
+/// There is no transport yet, so every entry stays `pending`.
 abstract final class OutboxStatus {
   static const pending = 'pending';
 }
@@ -25,7 +33,9 @@ abstract final class OutboxStatus {
 /// Appends an operation to the local outbox.
 ///
 /// Must be called inside the same Drift transaction as the business write so
-/// both commit or both roll back. This class never contacts a server.
+/// both commit or both roll back. Each entry gets the next [sequence]
+/// number; callers enqueue in dependency order (category → product →
+/// variant → photo). This class never contacts a server.
 class OutboxWriter {
   OutboxWriter({Uuid? uuid, DateTime Function()? clock})
     : _uuid = uuid ?? const Uuid(),
@@ -35,7 +45,9 @@ class OutboxWriter {
   final DateTime Function() _clock;
 
   /// Payload schema version for the JSON written by this app version.
-  static const payloadVersion = 1;
+  /// v1: Day 1 product/variant payloads. v2 adds category, store, photo and
+  /// variant cost fields; v1 fields keep their meaning.
+  static const payloadVersion = 2;
 
   Future<void> enqueue(
     AppDatabase db, {
@@ -46,6 +58,12 @@ class OutboxWriter {
     required String operationType,
     required Map<String, Object?> payload,
   }) async {
+    final next = await db
+        .customSelect(
+          'SELECT COALESCE(MAX(sequence), 0) + 1 AS next FROM sync_outbox',
+          readsFrom: {db.syncOutbox},
+        )
+        .getSingle();
     await db
         .into(db.syncOutbox)
         .insert(
@@ -59,6 +77,7 @@ class OutboxWriter {
             payloadJson: jsonEncode(payload),
             payloadVersion: payloadVersion,
             createdAtUtc: _clock().toUtc().millisecondsSinceEpoch,
+            sequence: Value(next.read<int>('next')),
           ),
         );
   }

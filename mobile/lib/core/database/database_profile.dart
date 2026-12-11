@@ -29,6 +29,10 @@ enum DatabaseProfile {
         : DatabaseProfile.store;
   }
 
-  /// Persistent SQLite file in the app-private documents directory.
-  QueryExecutor openExecutor() => driftDatabase(name: fileName);
+  /// Persistent SQLite file in the app-private documents directory, at
+  /// [path] (see `DataPaths.databaseFile`: the same path Day 1 used).
+  QueryExecutor openExecutor(String path) => driftDatabase(
+    name: fileName,
+    native: DriftNativeOptions(databasePath: () async => path),
+  );
 }

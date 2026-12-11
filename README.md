@@ -3,10 +3,11 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 1 prototype.** It works offline on one phone. It includes the price
-> lookup and settings, a local database and a sync-ready outbox. It has **no
-> backend, no cloud sync, no login and no backup**. Do not use it for a real
-> store's records yet.
+> **Day 2 build.** It works offline on one phone. It includes the price lookup,
+> product and category management (sizes, prices, costs, photos), an exact
+> pricing calculator, first-run store setup, settings, a manual backup and
+> restore, a local database and a sync-ready outbox. It has **no backend, no
+> cloud sync and no login**. Inventory (Day 3) and selling (Day 4) are not built.
 
 ## Repository layout
 
@@ -16,11 +17,14 @@ docs/     Plans, architecture, manual test checklist, daily summaries
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the design and
-[docs/day-01-summary.md](docs/day-01-summary.md) for what was built and verified.
+[docs/day-01-summary.md](docs/day-01-summary.md) and
+[docs/day-02-summary.md](docs/day-02-summary.md) for what was built and verified.
+The Day 2 manual checks are in
+[docs/day-02-manual-test-checklist.md](docs/day-02-manual-test-checklist.md).
 
 ## Prerequisites
 
-- Flutter stable (Day 1 used 3.50.1, Dart 3.14.0)
+- Flutter stable (Days 1–2 used 3.50.1, Dart 3.14.0)
 - Android SDK with an emulator or a physical phone (USB debugging on)
 - JDK 17
 
@@ -45,6 +49,8 @@ files) is committed. Regenerate it after changing tables or ARB files:
 
 ```powershell
 dart run build_runner build --delete-conflicting-outputs   # Drift
+dart run drift_dev schema dump lib/core/database/app_database.dart drift_schemas/   # after a schema change
+dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
 flutter gen-l10n                                            # Localization
 ```
 
@@ -61,7 +67,8 @@ flutter run            # debug build -> demo database with sample products
 cd mobile
 dart format lib test integration_test
 flutter analyze
-flutter test
+flutter test                                  # includes the 1,000-product performance check
+flutter test --exclude-tags performance     # skip it
 flutter test integration_test -d <device-id>   # needs an emulator or phone
 ```
 
@@ -90,15 +97,25 @@ deferred.
 Demo products are never written to the sync outbox. A demo database cannot be
 opened as a real store, and the reverse is also refused.
 
-## ⚠ Data-loss risk
+## ⚠ Data-loss risk and backups
 
-All data is stored **only on the phone**, in the app's private storage.
-There is no backup, export or cloud sync yet.
+All data is stored **only on the phone**, in the app's private storage. There
+is no cloud sync.
 
-- **Uninstalling the app or clearing its storage deletes everything.**
+- **Uninstalling the app or clearing its storage deletes everything** that
+  was not backed up.
+- Make backups in **Settings → Backup → Make a backup**. The phone asks where
+  to save the `.zip` file; keep a copy **off the phone** (for example on a
+  computer). The file is **not encrypted** and contains private store data.
+- **Restore from backup** replaces all data in the app with the backup, after
+  a confirmation and an automatic safety copy of the current data (the last
+  two are kept inside app storage). Only backups of the same store and the
+  same profile (demo or real) can be restored.
+- App updates install over the existing data. The database is migrated in
+  place (schema v1 → v2) without dropping anything; see
+  [docs/architecture.md](docs/architecture.md).
 - If `adb install` reports a signature mismatch, **do not uninstall** to work
-  around it without first backing up and getting approval.
-- Verified backup/restore is planned before any real store use.
+  around it without first making and copying a backup.
 
 ## Troubleshooting
 

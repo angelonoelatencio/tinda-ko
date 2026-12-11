@@ -54,8 +54,50 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, Store> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, isDemo, createdAtUtc];
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _setupCompletedAtUtcMeta =
+      const VerificationMeta('setupCompletedAtUtc');
+  @override
+  late final GeneratedColumn<int> setupCompletedAtUtc = GeneratedColumn<int>(
+    'setup_completed_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    isDemo,
+    createdAtUtc,
+    version,
+    updatedAtUtc,
+    setupCompletedAtUtc,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -98,6 +140,30 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, Store> {
     } else if (isInserting) {
       context.missing(_createdAtUtcMeta);
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('setup_completed_at_utc')) {
+      context.handle(
+        _setupCompletedAtUtcMeta,
+        setupCompletedAtUtc.isAcceptableOrUnknown(
+          data['setup_completed_at_utc']!,
+          _setupCompletedAtUtcMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -123,6 +189,18 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, Store> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at_utc'],
       )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      ),
+      setupCompletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}setup_completed_at_utc'],
+      ),
     );
   }
 
@@ -134,17 +212,28 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, Store> {
 
 class Store extends DataClass implements Insertable<Store> {
   final String id;
+
+  /// Display name. Set by the owner during first-run setup (v2).
   final String name;
 
   /// True only for the debug demo database. Demo seeding refuses to run
   /// against a store where this is false.
   final bool isDemo;
   final int createdAtUtc;
+  final int version;
+  final int? updatedAtUtc;
+
+  /// When the owner confirmed the store name. NULL = setup still needed.
+  /// Demo stores are always considered set up.
+  final int? setupCompletedAtUtc;
   const Store({
     required this.id,
     required this.name,
     required this.isDemo,
     required this.createdAtUtc,
+    required this.version,
+    this.updatedAtUtc,
+    this.setupCompletedAtUtc,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -153,6 +242,13 @@ class Store extends DataClass implements Insertable<Store> {
     map['name'] = Variable<String>(name);
     map['is_demo'] = Variable<bool>(isDemo);
     map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || updatedAtUtc != null) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    }
+    if (!nullToAbsent || setupCompletedAtUtc != null) {
+      map['setup_completed_at_utc'] = Variable<int>(setupCompletedAtUtc);
+    }
     return map;
   }
 
@@ -162,6 +258,13 @@ class Store extends DataClass implements Insertable<Store> {
       name: Value(name),
       isDemo: Value(isDemo),
       createdAtUtc: Value(createdAtUtc),
+      version: Value(version),
+      updatedAtUtc: updatedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtUtc),
+      setupCompletedAtUtc: setupCompletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(setupCompletedAtUtc),
     );
   }
 
@@ -175,6 +278,11 @@ class Store extends DataClass implements Insertable<Store> {
       name: serializer.fromJson<String>(json['name']),
       isDemo: serializer.fromJson<bool>(json['isDemo']),
       createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAtUtc: serializer.fromJson<int?>(json['updatedAtUtc']),
+      setupCompletedAtUtc: serializer.fromJson<int?>(
+        json['setupCompletedAtUtc'],
+      ),
     );
   }
   @override
@@ -185,16 +293,31 @@ class Store extends DataClass implements Insertable<Store> {
       'name': serializer.toJson<String>(name),
       'isDemo': serializer.toJson<bool>(isDemo),
       'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'version': serializer.toJson<int>(version),
+      'updatedAtUtc': serializer.toJson<int?>(updatedAtUtc),
+      'setupCompletedAtUtc': serializer.toJson<int?>(setupCompletedAtUtc),
     };
   }
 
-  Store copyWith({String? id, String? name, bool? isDemo, int? createdAtUtc}) =>
-      Store(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        isDemo: isDemo ?? this.isDemo,
-        createdAtUtc: createdAtUtc ?? this.createdAtUtc,
-      );
+  Store copyWith({
+    String? id,
+    String? name,
+    bool? isDemo,
+    int? createdAtUtc,
+    int? version,
+    Value<int?> updatedAtUtc = const Value.absent(),
+    Value<int?> setupCompletedAtUtc = const Value.absent(),
+  }) => Store(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    isDemo: isDemo ?? this.isDemo,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    version: version ?? this.version,
+    updatedAtUtc: updatedAtUtc.present ? updatedAtUtc.value : this.updatedAtUtc,
+    setupCompletedAtUtc: setupCompletedAtUtc.present
+        ? setupCompletedAtUtc.value
+        : this.setupCompletedAtUtc,
+  );
   Store copyWithCompanion(StoresCompanion data) {
     return Store(
       id: data.id.present ? data.id.value : this.id,
@@ -203,6 +326,13 @@ class Store extends DataClass implements Insertable<Store> {
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      setupCompletedAtUtc: data.setupCompletedAtUtc.present
+          ? data.setupCompletedAtUtc.value
+          : this.setupCompletedAtUtc,
     );
   }
 
@@ -212,13 +342,24 @@ class Store extends DataClass implements Insertable<Store> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('isDemo: $isDemo, ')
-          ..write('createdAtUtc: $createdAtUtc')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('version: $version, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('setupCompletedAtUtc: $setupCompletedAtUtc')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, isDemo, createdAtUtc);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    isDemo,
+    createdAtUtc,
+    version,
+    updatedAtUtc,
+    setupCompletedAtUtc,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -226,7 +367,10 @@ class Store extends DataClass implements Insertable<Store> {
           other.id == this.id &&
           other.name == this.name &&
           other.isDemo == this.isDemo &&
-          other.createdAtUtc == this.createdAtUtc);
+          other.createdAtUtc == this.createdAtUtc &&
+          other.version == this.version &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.setupCompletedAtUtc == this.setupCompletedAtUtc);
 }
 
 class StoresCompanion extends UpdateCompanion<Store> {
@@ -234,12 +378,18 @@ class StoresCompanion extends UpdateCompanion<Store> {
   final Value<String> name;
   final Value<bool> isDemo;
   final Value<int> createdAtUtc;
+  final Value<int> version;
+  final Value<int?> updatedAtUtc;
+  final Value<int?> setupCompletedAtUtc;
   final Value<int> rowid;
   const StoresCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.isDemo = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.setupCompletedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StoresCompanion.insert({
@@ -247,6 +397,9 @@ class StoresCompanion extends UpdateCompanion<Store> {
     required String name,
     this.isDemo = const Value.absent(),
     required int createdAtUtc,
+    this.version = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.setupCompletedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -256,6 +409,9 @@ class StoresCompanion extends UpdateCompanion<Store> {
     Expression<String>? name,
     Expression<bool>? isDemo,
     Expression<int>? createdAtUtc,
+    Expression<int>? version,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? setupCompletedAtUtc,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -263,6 +419,10 @@ class StoresCompanion extends UpdateCompanion<Store> {
       if (name != null) 'name': name,
       if (isDemo != null) 'is_demo': isDemo,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (version != null) 'version': version,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (setupCompletedAtUtc != null)
+        'setup_completed_at_utc': setupCompletedAtUtc,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -272,6 +432,9 @@ class StoresCompanion extends UpdateCompanion<Store> {
     Value<String>? name,
     Value<bool>? isDemo,
     Value<int>? createdAtUtc,
+    Value<int>? version,
+    Value<int?>? updatedAtUtc,
+    Value<int?>? setupCompletedAtUtc,
     Value<int>? rowid,
   }) {
     return StoresCompanion(
@@ -279,6 +442,9 @@ class StoresCompanion extends UpdateCompanion<Store> {
       name: name ?? this.name,
       isDemo: isDemo ?? this.isDemo,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      version: version ?? this.version,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      setupCompletedAtUtc: setupCompletedAtUtc ?? this.setupCompletedAtUtc,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -298,6 +464,15 @@ class StoresCompanion extends UpdateCompanion<Store> {
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<int>(createdAtUtc.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (setupCompletedAtUtc.present) {
+      map['setup_completed_at_utc'] = Variable<int>(setupCompletedAtUtc.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -311,6 +486,9 @@ class StoresCompanion extends UpdateCompanion<Store> {
           ..write('name: $name, ')
           ..write('isDemo: $isDemo, ')
           ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('version: $version, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('setupCompletedAtUtc: $setupCompletedAtUtc, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -638,12 +816,36 @@ class $AppSettingsTable extends AppSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('simple'),
   );
+  static const VerificationMeta _lastBackupAtUtcMeta = const VerificationMeta(
+    'lastBackupAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> lastBackupAtUtc = GeneratedColumn<int>(
+    'last_backup_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastBackupFileNameMeta =
+      const VerificationMeta('lastBackupFileName');
+  @override
+  late final GeneratedColumn<String> lastBackupFileName =
+      GeneratedColumn<String>(
+        'last_backup_file_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     storeId,
     locale,
     textSizePreference,
     selectedMode,
+    lastBackupAtUtc,
+    lastBackupFileName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -689,6 +891,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('last_backup_at_utc')) {
+      context.handle(
+        _lastBackupAtUtcMeta,
+        lastBackupAtUtc.isAcceptableOrUnknown(
+          data['last_backup_at_utc']!,
+          _lastBackupAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_backup_file_name')) {
+      context.handle(
+        _lastBackupFileNameMeta,
+        lastBackupFileName.isAcceptableOrUnknown(
+          data['last_backup_file_name']!,
+          _lastBackupFileNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -714,6 +934,14 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}selected_mode'],
       )!,
+      lastBackupAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_backup_at_utc'],
+      ),
+      lastBackupFileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_backup_file_name'],
+      ),
     );
   }
 
@@ -734,11 +962,17 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
   /// `simple` or `owner`. Presentation only. This is NOT authorization.
   final String selectedMode;
+
+  /// Last backup the owner exported successfully (local info only).
+  final int? lastBackupAtUtc;
+  final String? lastBackupFileName;
   const AppSettingsRow({
     required this.storeId,
     required this.locale,
     required this.textSizePreference,
     required this.selectedMode,
+    this.lastBackupAtUtc,
+    this.lastBackupFileName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -747,6 +981,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['locale'] = Variable<String>(locale);
     map['text_size_preference'] = Variable<String>(textSizePreference);
     map['selected_mode'] = Variable<String>(selectedMode);
+    if (!nullToAbsent || lastBackupAtUtc != null) {
+      map['last_backup_at_utc'] = Variable<int>(lastBackupAtUtc);
+    }
+    if (!nullToAbsent || lastBackupFileName != null) {
+      map['last_backup_file_name'] = Variable<String>(lastBackupFileName);
+    }
     return map;
   }
 
@@ -756,6 +996,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       locale: Value(locale),
       textSizePreference: Value(textSizePreference),
       selectedMode: Value(selectedMode),
+      lastBackupAtUtc: lastBackupAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastBackupAtUtc),
+      lastBackupFileName: lastBackupFileName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastBackupFileName),
     );
   }
 
@@ -771,6 +1017,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         json['textSizePreference'],
       ),
       selectedMode: serializer.fromJson<String>(json['selectedMode']),
+      lastBackupAtUtc: serializer.fromJson<int?>(json['lastBackupAtUtc']),
+      lastBackupFileName: serializer.fromJson<String?>(
+        json['lastBackupFileName'],
+      ),
     );
   }
   @override
@@ -781,6 +1031,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'locale': serializer.toJson<String>(locale),
       'textSizePreference': serializer.toJson<String>(textSizePreference),
       'selectedMode': serializer.toJson<String>(selectedMode),
+      'lastBackupAtUtc': serializer.toJson<int?>(lastBackupAtUtc),
+      'lastBackupFileName': serializer.toJson<String?>(lastBackupFileName),
     };
   }
 
@@ -789,11 +1041,19 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     String? locale,
     String? textSizePreference,
     String? selectedMode,
+    Value<int?> lastBackupAtUtc = const Value.absent(),
+    Value<String?> lastBackupFileName = const Value.absent(),
   }) => AppSettingsRow(
     storeId: storeId ?? this.storeId,
     locale: locale ?? this.locale,
     textSizePreference: textSizePreference ?? this.textSizePreference,
     selectedMode: selectedMode ?? this.selectedMode,
+    lastBackupAtUtc: lastBackupAtUtc.present
+        ? lastBackupAtUtc.value
+        : this.lastBackupAtUtc,
+    lastBackupFileName: lastBackupFileName.present
+        ? lastBackupFileName.value
+        : this.lastBackupFileName,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -805,6 +1065,12 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       selectedMode: data.selectedMode.present
           ? data.selectedMode.value
           : this.selectedMode,
+      lastBackupAtUtc: data.lastBackupAtUtc.present
+          ? data.lastBackupAtUtc.value
+          : this.lastBackupAtUtc,
+      lastBackupFileName: data.lastBackupFileName.present
+          ? data.lastBackupFileName.value
+          : this.lastBackupFileName,
     );
   }
 
@@ -814,14 +1080,22 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('storeId: $storeId, ')
           ..write('locale: $locale, ')
           ..write('textSizePreference: $textSizePreference, ')
-          ..write('selectedMode: $selectedMode')
+          ..write('selectedMode: $selectedMode, ')
+          ..write('lastBackupAtUtc: $lastBackupAtUtc, ')
+          ..write('lastBackupFileName: $lastBackupFileName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(storeId, locale, textSizePreference, selectedMode);
+  int get hashCode => Object.hash(
+    storeId,
+    locale,
+    textSizePreference,
+    selectedMode,
+    lastBackupAtUtc,
+    lastBackupFileName,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -829,7 +1103,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.storeId == this.storeId &&
           other.locale == this.locale &&
           other.textSizePreference == this.textSizePreference &&
-          other.selectedMode == this.selectedMode);
+          other.selectedMode == this.selectedMode &&
+          other.lastBackupAtUtc == this.lastBackupAtUtc &&
+          other.lastBackupFileName == this.lastBackupFileName);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -837,12 +1113,16 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<String> locale;
   final Value<String> textSizePreference;
   final Value<String> selectedMode;
+  final Value<int?> lastBackupAtUtc;
+  final Value<String?> lastBackupFileName;
   final Value<int> rowid;
   const AppSettingsCompanion({
     this.storeId = const Value.absent(),
     this.locale = const Value.absent(),
     this.textSizePreference = const Value.absent(),
     this.selectedMode = const Value.absent(),
+    this.lastBackupAtUtc = const Value.absent(),
+    this.lastBackupFileName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -850,6 +1130,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.locale = const Value.absent(),
     this.textSizePreference = const Value.absent(),
     this.selectedMode = const Value.absent(),
+    this.lastBackupAtUtc = const Value.absent(),
+    this.lastBackupFileName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : storeId = Value(storeId);
   static Insertable<AppSettingsRow> custom({
@@ -857,6 +1139,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<String>? locale,
     Expression<String>? textSizePreference,
     Expression<String>? selectedMode,
+    Expression<int>? lastBackupAtUtc,
+    Expression<String>? lastBackupFileName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -865,6 +1149,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (textSizePreference != null)
         'text_size_preference': textSizePreference,
       if (selectedMode != null) 'selected_mode': selectedMode,
+      if (lastBackupAtUtc != null) 'last_backup_at_utc': lastBackupAtUtc,
+      if (lastBackupFileName != null)
+        'last_backup_file_name': lastBackupFileName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -874,6 +1161,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<String>? locale,
     Value<String>? textSizePreference,
     Value<String>? selectedMode,
+    Value<int?>? lastBackupAtUtc,
+    Value<String?>? lastBackupFileName,
     Value<int>? rowid,
   }) {
     return AppSettingsCompanion(
@@ -881,6 +1170,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       locale: locale ?? this.locale,
       textSizePreference: textSizePreference ?? this.textSizePreference,
       selectedMode: selectedMode ?? this.selectedMode,
+      lastBackupAtUtc: lastBackupAtUtc ?? this.lastBackupAtUtc,
+      lastBackupFileName: lastBackupFileName ?? this.lastBackupFileName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -900,6 +1191,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (selectedMode.present) {
       map['selected_mode'] = Variable<String>(selectedMode.value);
     }
+    if (lastBackupAtUtc.present) {
+      map['last_backup_at_utc'] = Variable<int>(lastBackupAtUtc.value);
+    }
+    if (lastBackupFileName.present) {
+      map['last_backup_file_name'] = Variable<String>(lastBackupFileName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -913,6 +1210,553 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('locale: $locale, ')
           ..write('textSizePreference: $textSizePreference, ')
           ..write('selectedMode: $selectedMode, ')
+          ..write('lastBackupAtUtc: $lastBackupAtUtc, ')
+          ..write('lastBackupFileName: $lastBackupFileName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalizedNameMeta = const VerificationMeta(
+    'normalizedName',
+  );
+  @override
+  late final GeneratedColumn<String> normalizedName = GeneratedColumn<String>(
+    'normalized_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    name,
+    normalizedName,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('normalized_name')) {
+      context.handle(
+        _normalizedNameMeta,
+        normalizedName.isAcceptableOrUnknown(
+          data['normalized_name']!,
+          _normalizedNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedNameMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, storeId},
+  ];
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      normalizedName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized_name'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  final String id;
+  final String storeId;
+  final String name;
+
+  /// Folded with `SearchText.normalize`; used for uniqueness.
+  final String normalizedName;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const Category({
+    required this.id,
+    required this.storeId,
+    required this.name,
+    required this.normalizedName,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['name'] = Variable<String>(name);
+    map['normalized_name'] = Variable<String>(normalizedName);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      name: Value(name),
+      normalizedName: Value(normalizedName),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      name: serializer.fromJson<String>(json['name']),
+      normalizedName: serializer.fromJson<String>(json['normalizedName']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'name': serializer.toJson<String>(name),
+      'normalizedName': serializer.toJson<String>(normalizedName),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  Category copyWith({
+    String? id,
+    String? storeId,
+    String? name,
+    String? normalizedName,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => Category(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    name: name ?? this.name,
+    normalizedName: normalizedName ?? this.normalizedName,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      name: data.name.present ? data.name.value : this.name,
+      normalizedName: data.normalizedName.present
+          ? data.normalizedName.value
+          : this.normalizedName,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('name: $name, ')
+          ..write('normalizedName: $normalizedName, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    name,
+    normalizedName,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.name == this.name &&
+          other.normalizedName == this.normalizedName &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> name;
+  final Value<String> normalizedName;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.normalizedName = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required String id,
+    required String storeId,
+    required String name,
+    required String normalizedName,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       name = Value(name),
+       normalizedName = Value(normalizedName),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<Category> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? name,
+    Expression<String>? normalizedName,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (name != null) 'name': name,
+      if (normalizedName != null) 'normalized_name': normalizedName,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? name,
+    Value<String>? normalizedName,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      name: name ?? this.name,
+      normalizedName: normalizedName ?? this.normalizedName,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (normalizedName.present) {
+      map['normalized_name'] = Variable<String>(normalizedName.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('name: $name, ')
+          ..write('normalizedName: $normalizedName, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1049,6 +1893,29 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _searchTextMeta = const VerificationMeta(
+    'searchText',
+  );
+  @override
+  late final GeneratedColumn<String> searchText = GeneratedColumn<String>(
+    'search_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1062,6 +1929,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     updatedAtUtc,
     version,
     deletedAtUtc,
+    categoryId,
+    searchText,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1163,6 +2032,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('search_text')) {
+      context.handle(
+        _searchTextMeta,
+        searchText.isAcceptableOrUnknown(data['search_text']!, _searchTextMeta),
+      );
+    }
     return context;
   }
 
@@ -1221,6 +2102,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.int,
         data['${effectivePrefix}deleted_at_utc'],
       ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      searchText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}search_text'],
+      )!,
     );
   }
 
@@ -1235,11 +2124,15 @@ class Product extends DataClass implements Insertable<Product> {
   final String storeId;
   final String name;
 
-  /// Local/alternate name, e.g. "Mantika" for Cooking Oil.
+  /// Other names, comma-separated, e.g. "Mantika" for Cooking Oil.
   final String? alias;
 
-  /// Normalized to trimmed upper case; unique within a store.
+  /// Normalized to trimmed upper case; unique within a store, including
+  /// soft-deleted products (identifiers are never silently reused).
   final String sku;
+
+  /// LEGACY (v1) free-text category. Kept untouched by the v2 migration to
+  /// avoid guessing; new code uses [categoryId].
   final String? category;
 
   /// `piece`, `gram` or `milliliter`.
@@ -1250,6 +2143,13 @@ class Product extends DataClass implements Insertable<Product> {
 
   /// Soft-delete tombstone (needed for future sync).
   final int? deletedAtUtc;
+
+  /// NULL = Uncategorized.
+  final String? categoryId;
+
+  /// Local search key: folded name, aliases, SKU and active barcodes.
+  /// Derived data; never synced.
+  final String searchText;
   const Product({
     required this.id,
     required this.storeId,
@@ -1262,6 +2162,8 @@ class Product extends DataClass implements Insertable<Product> {
     required this.updatedAtUtc,
     required this.version,
     this.deletedAtUtc,
+    this.categoryId,
+    required this.searchText,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1283,6 +2185,10 @@ class Product extends DataClass implements Insertable<Product> {
     if (!nullToAbsent || deletedAtUtc != null) {
       map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
     }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['search_text'] = Variable<String>(searchText);
     return map;
   }
 
@@ -1305,6 +2211,10 @@ class Product extends DataClass implements Insertable<Product> {
       deletedAtUtc: deletedAtUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAtUtc),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      searchText: Value(searchText),
     );
   }
 
@@ -1325,6 +2235,8 @@ class Product extends DataClass implements Insertable<Product> {
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
       version: serializer.fromJson<int>(json['version']),
       deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      searchText: serializer.fromJson<String>(json['searchText']),
     );
   }
   @override
@@ -1342,6 +2254,8 @@ class Product extends DataClass implements Insertable<Product> {
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
       'version': serializer.toJson<int>(version),
       'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'searchText': serializer.toJson<String>(searchText),
     };
   }
 
@@ -1357,6 +2271,8 @@ class Product extends DataClass implements Insertable<Product> {
     int? updatedAtUtc,
     int? version,
     Value<int?> deletedAtUtc = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? searchText,
   }) => Product(
     id: id ?? this.id,
     storeId: storeId ?? this.storeId,
@@ -1369,6 +2285,8 @@ class Product extends DataClass implements Insertable<Product> {
     updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
     version: version ?? this.version,
     deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    searchText: searchText ?? this.searchText,
   );
   Product copyWithCompanion(ProductsCompanion data) {
     return Product(
@@ -1389,6 +2307,12 @@ class Product extends DataClass implements Insertable<Product> {
       deletedAtUtc: data.deletedAtUtc.present
           ? data.deletedAtUtc.value
           : this.deletedAtUtc,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      searchText: data.searchText.present
+          ? data.searchText.value
+          : this.searchText,
     );
   }
 
@@ -1405,7 +2329,9 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('version: $version, ')
-          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('searchText: $searchText')
           ..write(')'))
         .toString();
   }
@@ -1423,6 +2349,8 @@ class Product extends DataClass implements Insertable<Product> {
     updatedAtUtc,
     version,
     deletedAtUtc,
+    categoryId,
+    searchText,
   );
   @override
   bool operator ==(Object other) =>
@@ -1438,7 +2366,9 @@ class Product extends DataClass implements Insertable<Product> {
           other.createdAtUtc == this.createdAtUtc &&
           other.updatedAtUtc == this.updatedAtUtc &&
           other.version == this.version &&
-          other.deletedAtUtc == this.deletedAtUtc);
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.categoryId == this.categoryId &&
+          other.searchText == this.searchText);
 }
 
 class ProductsCompanion extends UpdateCompanion<Product> {
@@ -1453,6 +2383,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> updatedAtUtc;
   final Value<int> version;
   final Value<int?> deletedAtUtc;
+  final Value<String?> categoryId;
+  final Value<String> searchText;
   final Value<int> rowid;
   const ProductsCompanion({
     this.id = const Value.absent(),
@@ -1466,6 +2398,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.updatedAtUtc = const Value.absent(),
     this.version = const Value.absent(),
     this.deletedAtUtc = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.searchText = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductsCompanion.insert({
@@ -1480,6 +2414,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required int updatedAtUtc,
     required int version,
     this.deletedAtUtc = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.searchText = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        storeId = Value(storeId),
@@ -1501,6 +2437,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<int>? updatedAtUtc,
     Expression<int>? version,
     Expression<int>? deletedAtUtc,
+    Expression<String>? categoryId,
+    Expression<String>? searchText,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1515,6 +2453,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
       if (version != null) 'version': version,
       if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (categoryId != null) 'category_id': categoryId,
+      if (searchText != null) 'search_text': searchText,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1531,6 +2471,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<int>? updatedAtUtc,
     Value<int>? version,
     Value<int?>? deletedAtUtc,
+    Value<String?>? categoryId,
+    Value<String>? searchText,
     Value<int>? rowid,
   }) {
     return ProductsCompanion(
@@ -1545,6 +2487,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
       version: version ?? this.version,
       deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      categoryId: categoryId ?? this.categoryId,
+      searchText: searchText ?? this.searchText,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1585,6 +2529,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (deletedAtUtc.present) {
       map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
     }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (searchText.present) {
+      map['search_text'] = Variable<String>(searchText.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1605,6 +2555,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('version: $version, ')
           ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('searchText: $searchText, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1746,6 +2698,64 @@ class $ProductVariantsTable extends ProductVariants
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _costModeMeta = const VerificationMeta(
+    'costMode',
+  );
+  @override
+  late final GeneratedColumn<String> costMode = GeneratedColumn<String>(
+    'cost_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitCostCentavosMeta = const VerificationMeta(
+    'unitCostCentavos',
+  );
+  @override
+  late final GeneratedColumn<int> unitCostCentavos = GeneratedColumn<int>(
+    'unit_cost_centavos',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(unitCostCentavos).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bulkCostCentavosMeta = const VerificationMeta(
+    'bulkCostCentavos',
+  );
+  @override
+  late final GeneratedColumn<int> bulkCostCentavos = GeneratedColumn<int>(
+    'bulk_cost_centavos',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(bulkCostCentavos).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bulkQuantityMeta = const VerificationMeta(
+    'bulkQuantity',
+  );
+  @override
+  late final GeneratedColumn<int> bulkQuantity = GeneratedColumn<int>(
+    'bulk_quantity',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(bulkQuantity).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _packagingCostCentavosMeta =
+      const VerificationMeta('packagingCostCentavos');
+  @override
+  late final GeneratedColumn<int> packagingCostCentavos = GeneratedColumn<int>(
+    'packaging_cost_centavos',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(packagingCostCentavos).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1759,6 +2769,11 @@ class $ProductVariantsTable extends ProductVariants
     updatedAtUtc,
     version,
     deletedAtUtc,
+    costMode,
+    unitCostCentavos,
+    bulkCostCentavos,
+    bulkQuantity,
+    packagingCostCentavos,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1868,6 +2883,48 @@ class $ProductVariantsTable extends ProductVariants
         ),
       );
     }
+    if (data.containsKey('cost_mode')) {
+      context.handle(
+        _costModeMeta,
+        costMode.isAcceptableOrUnknown(data['cost_mode']!, _costModeMeta),
+      );
+    }
+    if (data.containsKey('unit_cost_centavos')) {
+      context.handle(
+        _unitCostCentavosMeta,
+        unitCostCentavos.isAcceptableOrUnknown(
+          data['unit_cost_centavos']!,
+          _unitCostCentavosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bulk_cost_centavos')) {
+      context.handle(
+        _bulkCostCentavosMeta,
+        bulkCostCentavos.isAcceptableOrUnknown(
+          data['bulk_cost_centavos']!,
+          _bulkCostCentavosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bulk_quantity')) {
+      context.handle(
+        _bulkQuantityMeta,
+        bulkQuantity.isAcceptableOrUnknown(
+          data['bulk_quantity']!,
+          _bulkQuantityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('packaging_cost_centavos')) {
+      context.handle(
+        _packagingCostCentavosMeta,
+        packagingCostCentavos.isAcceptableOrUnknown(
+          data['packaging_cost_centavos']!,
+          _packagingCostCentavosMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1921,6 +2978,26 @@ class $ProductVariantsTable extends ProductVariants
         DriftSqlType.int,
         data['${effectivePrefix}deleted_at_utc'],
       ),
+      costMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cost_mode'],
+      ),
+      unitCostCentavos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost_centavos'],
+      ),
+      bulkCostCentavos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bulk_cost_centavos'],
+      ),
+      bulkQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bulk_quantity'],
+      ),
+      packagingCostCentavos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}packaging_cost_centavos'],
+      ),
     );
   }
 
@@ -1948,6 +3025,18 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
   final int updatedAtUtc;
   final int version;
   final int? deletedAtUtc;
+
+  /// `unit` (cost per piece/portion) or `bulk` (cost allocated from a bulk
+  /// purchase). NULL = cost unknown.
+  final String? costMode;
+  final int? unitCostCentavos;
+  final int? bulkCostCentavos;
+
+  /// Bulk purchase size in the product's base unit (e.g. 5000 mL).
+  final int? bulkQuantity;
+
+  /// Per-portion packaging (bottle, plastic). Added to the portion cost.
+  final int? packagingCostCentavos;
   const ProductVariant({
     required this.id,
     required this.storeId,
@@ -1960,6 +3049,11 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
     required this.updatedAtUtc,
     required this.version,
     this.deletedAtUtc,
+    this.costMode,
+    this.unitCostCentavos,
+    this.bulkCostCentavos,
+    this.bulkQuantity,
+    this.packagingCostCentavos,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1978,6 +3072,21 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
     map['version'] = Variable<int>(version);
     if (!nullToAbsent || deletedAtUtc != null) {
       map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    if (!nullToAbsent || costMode != null) {
+      map['cost_mode'] = Variable<String>(costMode);
+    }
+    if (!nullToAbsent || unitCostCentavos != null) {
+      map['unit_cost_centavos'] = Variable<int>(unitCostCentavos);
+    }
+    if (!nullToAbsent || bulkCostCentavos != null) {
+      map['bulk_cost_centavos'] = Variable<int>(bulkCostCentavos);
+    }
+    if (!nullToAbsent || bulkQuantity != null) {
+      map['bulk_quantity'] = Variable<int>(bulkQuantity);
+    }
+    if (!nullToAbsent || packagingCostCentavos != null) {
+      map['packaging_cost_centavos'] = Variable<int>(packagingCostCentavos);
     }
     return map;
   }
@@ -1999,6 +3108,21 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
       deletedAtUtc: deletedAtUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAtUtc),
+      costMode: costMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costMode),
+      unitCostCentavos: unitCostCentavos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitCostCentavos),
+      bulkCostCentavos: bulkCostCentavos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bulkCostCentavos),
+      bulkQuantity: bulkQuantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bulkQuantity),
+      packagingCostCentavos: packagingCostCentavos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packagingCostCentavos),
     );
   }
 
@@ -2021,6 +3145,13 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
       version: serializer.fromJson<int>(json['version']),
       deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+      costMode: serializer.fromJson<String?>(json['costMode']),
+      unitCostCentavos: serializer.fromJson<int?>(json['unitCostCentavos']),
+      bulkCostCentavos: serializer.fromJson<int?>(json['bulkCostCentavos']),
+      bulkQuantity: serializer.fromJson<int?>(json['bulkQuantity']),
+      packagingCostCentavos: serializer.fromJson<int?>(
+        json['packagingCostCentavos'],
+      ),
     );
   }
   @override
@@ -2038,6 +3169,11 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
       'version': serializer.toJson<int>(version),
       'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+      'costMode': serializer.toJson<String?>(costMode),
+      'unitCostCentavos': serializer.toJson<int?>(unitCostCentavos),
+      'bulkCostCentavos': serializer.toJson<int?>(bulkCostCentavos),
+      'bulkQuantity': serializer.toJson<int?>(bulkQuantity),
+      'packagingCostCentavos': serializer.toJson<int?>(packagingCostCentavos),
     };
   }
 
@@ -2053,6 +3189,11 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
     int? updatedAtUtc,
     int? version,
     Value<int?> deletedAtUtc = const Value.absent(),
+    Value<String?> costMode = const Value.absent(),
+    Value<int?> unitCostCentavos = const Value.absent(),
+    Value<int?> bulkCostCentavos = const Value.absent(),
+    Value<int?> bulkQuantity = const Value.absent(),
+    Value<int?> packagingCostCentavos = const Value.absent(),
   }) => ProductVariant(
     id: id ?? this.id,
     storeId: storeId ?? this.storeId,
@@ -2065,6 +3206,17 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
     updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
     version: version ?? this.version,
     deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    costMode: costMode.present ? costMode.value : this.costMode,
+    unitCostCentavos: unitCostCentavos.present
+        ? unitCostCentavos.value
+        : this.unitCostCentavos,
+    bulkCostCentavos: bulkCostCentavos.present
+        ? bulkCostCentavos.value
+        : this.bulkCostCentavos,
+    bulkQuantity: bulkQuantity.present ? bulkQuantity.value : this.bulkQuantity,
+    packagingCostCentavos: packagingCostCentavos.present
+        ? packagingCostCentavos.value
+        : this.packagingCostCentavos,
   );
   ProductVariant copyWithCompanion(ProductVariantsCompanion data) {
     return ProductVariant(
@@ -2089,6 +3241,19 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
       deletedAtUtc: data.deletedAtUtc.present
           ? data.deletedAtUtc.value
           : this.deletedAtUtc,
+      costMode: data.costMode.present ? data.costMode.value : this.costMode,
+      unitCostCentavos: data.unitCostCentavos.present
+          ? data.unitCostCentavos.value
+          : this.unitCostCentavos,
+      bulkCostCentavos: data.bulkCostCentavos.present
+          ? data.bulkCostCentavos.value
+          : this.bulkCostCentavos,
+      bulkQuantity: data.bulkQuantity.present
+          ? data.bulkQuantity.value
+          : this.bulkQuantity,
+      packagingCostCentavos: data.packagingCostCentavos.present
+          ? data.packagingCostCentavos.value
+          : this.packagingCostCentavos,
     );
   }
 
@@ -2105,7 +3270,12 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('version: $version, ')
-          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('costMode: $costMode, ')
+          ..write('unitCostCentavos: $unitCostCentavos, ')
+          ..write('bulkCostCentavos: $bulkCostCentavos, ')
+          ..write('bulkQuantity: $bulkQuantity, ')
+          ..write('packagingCostCentavos: $packagingCostCentavos')
           ..write(')'))
         .toString();
   }
@@ -2123,6 +3293,11 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
     updatedAtUtc,
     version,
     deletedAtUtc,
+    costMode,
+    unitCostCentavos,
+    bulkCostCentavos,
+    bulkQuantity,
+    packagingCostCentavos,
   );
   @override
   bool operator ==(Object other) =>
@@ -2138,7 +3313,12 @@ class ProductVariant extends DataClass implements Insertable<ProductVariant> {
           other.createdAtUtc == this.createdAtUtc &&
           other.updatedAtUtc == this.updatedAtUtc &&
           other.version == this.version &&
-          other.deletedAtUtc == this.deletedAtUtc);
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.costMode == this.costMode &&
+          other.unitCostCentavos == this.unitCostCentavos &&
+          other.bulkCostCentavos == this.bulkCostCentavos &&
+          other.bulkQuantity == this.bulkQuantity &&
+          other.packagingCostCentavos == this.packagingCostCentavos);
 }
 
 class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
@@ -2153,6 +3333,11 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
   final Value<int> updatedAtUtc;
   final Value<int> version;
   final Value<int?> deletedAtUtc;
+  final Value<String?> costMode;
+  final Value<int?> unitCostCentavos;
+  final Value<int?> bulkCostCentavos;
+  final Value<int?> bulkQuantity;
+  final Value<int?> packagingCostCentavos;
   final Value<int> rowid;
   const ProductVariantsCompanion({
     this.id = const Value.absent(),
@@ -2166,6 +3351,11 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
     this.updatedAtUtc = const Value.absent(),
     this.version = const Value.absent(),
     this.deletedAtUtc = const Value.absent(),
+    this.costMode = const Value.absent(),
+    this.unitCostCentavos = const Value.absent(),
+    this.bulkCostCentavos = const Value.absent(),
+    this.bulkQuantity = const Value.absent(),
+    this.packagingCostCentavos = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductVariantsCompanion.insert({
@@ -2180,6 +3370,11 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
     required int updatedAtUtc,
     required int version,
     this.deletedAtUtc = const Value.absent(),
+    this.costMode = const Value.absent(),
+    this.unitCostCentavos = const Value.absent(),
+    this.bulkCostCentavos = const Value.absent(),
+    this.bulkQuantity = const Value.absent(),
+    this.packagingCostCentavos = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        storeId = Value(storeId),
@@ -2202,6 +3397,11 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
     Expression<int>? updatedAtUtc,
     Expression<int>? version,
     Expression<int>? deletedAtUtc,
+    Expression<String>? costMode,
+    Expression<int>? unitCostCentavos,
+    Expression<int>? bulkCostCentavos,
+    Expression<int>? bulkQuantity,
+    Expression<int>? packagingCostCentavos,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2217,6 +3417,12 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
       if (version != null) 'version': version,
       if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (costMode != null) 'cost_mode': costMode,
+      if (unitCostCentavos != null) 'unit_cost_centavos': unitCostCentavos,
+      if (bulkCostCentavos != null) 'bulk_cost_centavos': bulkCostCentavos,
+      if (bulkQuantity != null) 'bulk_quantity': bulkQuantity,
+      if (packagingCostCentavos != null)
+        'packaging_cost_centavos': packagingCostCentavos,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2233,6 +3439,11 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
     Value<int>? updatedAtUtc,
     Value<int>? version,
     Value<int?>? deletedAtUtc,
+    Value<String?>? costMode,
+    Value<int?>? unitCostCentavos,
+    Value<int?>? bulkCostCentavos,
+    Value<int?>? bulkQuantity,
+    Value<int?>? packagingCostCentavos,
     Value<int>? rowid,
   }) {
     return ProductVariantsCompanion(
@@ -2247,6 +3458,12 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
       version: version ?? this.version,
       deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      costMode: costMode ?? this.costMode,
+      unitCostCentavos: unitCostCentavos ?? this.unitCostCentavos,
+      bulkCostCentavos: bulkCostCentavos ?? this.bulkCostCentavos,
+      bulkQuantity: bulkQuantity ?? this.bulkQuantity,
+      packagingCostCentavos:
+          packagingCostCentavos ?? this.packagingCostCentavos,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2287,6 +3504,23 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
     if (deletedAtUtc.present) {
       map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
     }
+    if (costMode.present) {
+      map['cost_mode'] = Variable<String>(costMode.value);
+    }
+    if (unitCostCentavos.present) {
+      map['unit_cost_centavos'] = Variable<int>(unitCostCentavos.value);
+    }
+    if (bulkCostCentavos.present) {
+      map['bulk_cost_centavos'] = Variable<int>(bulkCostCentavos.value);
+    }
+    if (bulkQuantity.present) {
+      map['bulk_quantity'] = Variable<int>(bulkQuantity.value);
+    }
+    if (packagingCostCentavos.present) {
+      map['packaging_cost_centavos'] = Variable<int>(
+        packagingCostCentavos.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2303,6 +3537,741 @@ class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
           ..write('baseQuantity: $baseQuantity, ')
           ..write('sellingPriceCentavos: $sellingPriceCentavos, ')
           ..write('barcode: $barcode, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('costMode: $costMode, ')
+          ..write('unitCostCentavos: $unitCostCentavos, ')
+          ..write('bulkCostCentavos: $bulkCostCentavos, ')
+          ..write('bulkQuantity: $bulkQuantity, ')
+          ..write('packagingCostCentavos: $packagingCostCentavos, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductPhotosTable extends ProductPhotos
+    with TableInfo<$ProductPhotosTable, ProductPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeIdMeta = const VerificationMeta(
+    'storeId',
+  );
+  @override
+  late final GeneratedColumn<String> storeId = GeneratedColumn<String>(
+    'store_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stores (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relativePathMeta = const VerificationMeta(
+    'relativePath',
+  );
+  @override
+  late final GeneratedColumn<String> relativePath = GeneratedColumn<String>(
+    'relative_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(sizeBytes).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtc = GeneratedColumn<int>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeId,
+    productId,
+    relativePath,
+    mimeType,
+    sizeBytes,
+    sha256,
+    status,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('store_id')) {
+      context.handle(
+        _storeIdMeta,
+        storeId.isAcceptableOrUnknown(data['store_id']!, _storeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('relative_path')) {
+      context.handle(
+        _relativePathMeta,
+        relativePath.isAcceptableOrUnknown(
+          data['relative_path']!,
+          _relativePathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_relativePathMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mimeTypeMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductPhoto(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      storeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      relativePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relative_path'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $ProductPhotosTable createAlias(String alias) {
+    return $ProductPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class ProductPhoto extends DataClass implements Insertable<ProductPhoto> {
+  final String id;
+  final String storeId;
+  final String productId;
+
+  /// e.g. `3f2c….jpg`, relative to the photo folder. Never absolute.
+  final String relativePath;
+  final String mimeType;
+  final int sizeBytes;
+  final String sha256;
+
+  /// `active`, `replaced` or `removed`.
+  final String status;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final int version;
+  final int? deletedAtUtc;
+  const ProductPhoto({
+    required this.id,
+    required this.storeId,
+    required this.productId,
+    required this.relativePath,
+    required this.mimeType,
+    required this.sizeBytes,
+    required this.sha256,
+    required this.status,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.version,
+    this.deletedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['store_id'] = Variable<String>(storeId);
+    map['product_id'] = Variable<String>(productId);
+    map['relative_path'] = Variable<String>(relativePath);
+    map['mime_type'] = Variable<String>(mimeType);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['sha256'] = Variable<String>(sha256);
+    map['status'] = Variable<String>(status);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc);
+    }
+    return map;
+  }
+
+  ProductPhotosCompanion toCompanion(bool nullToAbsent) {
+    return ProductPhotosCompanion(
+      id: Value(id),
+      storeId: Value(storeId),
+      productId: Value(productId),
+      relativePath: Value(relativePath),
+      mimeType: Value(mimeType),
+      sizeBytes: Value(sizeBytes),
+      sha256: Value(sha256),
+      status: Value(status),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      version: Value(version),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+    );
+  }
+
+  factory ProductPhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductPhoto(
+      id: serializer.fromJson<String>(json['id']),
+      storeId: serializer.fromJson<String>(json['storeId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      relativePath: serializer.fromJson<String>(json['relativePath']),
+      mimeType: serializer.fromJson<String>(json['mimeType']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      version: serializer.fromJson<int>(json['version']),
+      deletedAtUtc: serializer.fromJson<int?>(json['deletedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'storeId': serializer.toJson<String>(storeId),
+      'productId': serializer.toJson<String>(productId),
+      'relativePath': serializer.toJson<String>(relativePath),
+      'mimeType': serializer.toJson<String>(mimeType),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'sha256': serializer.toJson<String>(sha256),
+      'status': serializer.toJson<String>(status),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'version': serializer.toJson<int>(version),
+      'deletedAtUtc': serializer.toJson<int?>(deletedAtUtc),
+    };
+  }
+
+  ProductPhoto copyWith({
+    String? id,
+    String? storeId,
+    String? productId,
+    String? relativePath,
+    String? mimeType,
+    int? sizeBytes,
+    String? sha256,
+    String? status,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    int? version,
+    Value<int?> deletedAtUtc = const Value.absent(),
+  }) => ProductPhoto(
+    id: id ?? this.id,
+    storeId: storeId ?? this.storeId,
+    productId: productId ?? this.productId,
+    relativePath: relativePath ?? this.relativePath,
+    mimeType: mimeType ?? this.mimeType,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    sha256: sha256 ?? this.sha256,
+    status: status ?? this.status,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    version: version ?? this.version,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+  );
+  ProductPhoto copyWithCompanion(ProductPhotosCompanion data) {
+    return ProductPhoto(
+      id: data.id.present ? data.id.value : this.id,
+      storeId: data.storeId.present ? data.storeId.value : this.storeId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      relativePath: data.relativePath.present
+          ? data.relativePath.value
+          : this.relativePath,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      status: data.status.present ? data.status.value : this.status,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      version: data.version.present ? data.version.value : this.version,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductPhoto(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('productId: $productId, ')
+          ..write('relativePath: $relativePath, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('status: $status, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('version: $version, ')
+          ..write('deletedAtUtc: $deletedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeId,
+    productId,
+    relativePath,
+    mimeType,
+    sizeBytes,
+    sha256,
+    status,
+    createdAtUtc,
+    updatedAtUtc,
+    version,
+    deletedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductPhoto &&
+          other.id == this.id &&
+          other.storeId == this.storeId &&
+          other.productId == this.productId &&
+          other.relativePath == this.relativePath &&
+          other.mimeType == this.mimeType &&
+          other.sizeBytes == this.sizeBytes &&
+          other.sha256 == this.sha256 &&
+          other.status == this.status &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.version == this.version &&
+          other.deletedAtUtc == this.deletedAtUtc);
+}
+
+class ProductPhotosCompanion extends UpdateCompanion<ProductPhoto> {
+  final Value<String> id;
+  final Value<String> storeId;
+  final Value<String> productId;
+  final Value<String> relativePath;
+  final Value<String> mimeType;
+  final Value<int> sizeBytes;
+  final Value<String> sha256;
+  final Value<String> status;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<int> version;
+  final Value<int?> deletedAtUtc;
+  final Value<int> rowid;
+  const ProductPhotosCompanion({
+    this.id = const Value.absent(),
+    this.storeId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.relativePath = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductPhotosCompanion.insert({
+    required String id,
+    required String storeId,
+    required String productId,
+    required String relativePath,
+    required String mimeType,
+    required int sizeBytes,
+    required String sha256,
+    required String status,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required int version,
+    this.deletedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       storeId = Value(storeId),
+       productId = Value(productId),
+       relativePath = Value(relativePath),
+       mimeType = Value(mimeType),
+       sizeBytes = Value(sizeBytes),
+       sha256 = Value(sha256),
+       status = Value(status),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       version = Value(version);
+  static Insertable<ProductPhoto> custom({
+    Expression<String>? id,
+    Expression<String>? storeId,
+    Expression<String>? productId,
+    Expression<String>? relativePath,
+    Expression<String>? mimeType,
+    Expression<int>? sizeBytes,
+    Expression<String>? sha256,
+    Expression<String>? status,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? version,
+    Expression<int>? deletedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeId != null) 'store_id': storeId,
+      if (productId != null) 'product_id': productId,
+      if (relativePath != null) 'relative_path': relativePath,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (sha256 != null) 'sha256': sha256,
+      if (status != null) 'status': status,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (version != null) 'version': version,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductPhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? storeId,
+    Value<String>? productId,
+    Value<String>? relativePath,
+    Value<String>? mimeType,
+    Value<int>? sizeBytes,
+    Value<String>? sha256,
+    Value<String>? status,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<int>? version,
+    Value<int?>? deletedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return ProductPhotosCompanion(
+      id: id ?? this.id,
+      storeId: storeId ?? this.storeId,
+      productId: productId ?? this.productId,
+      relativePath: relativePath ?? this.relativePath,
+      mimeType: mimeType ?? this.mimeType,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      sha256: sha256 ?? this.sha256,
+      status: status ?? this.status,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      version: version ?? this.version,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (storeId.present) {
+      map['store_id'] = Variable<String>(storeId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (relativePath.present) {
+      map['relative_path'] = Variable<String>(relativePath.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<int>(deletedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('storeId: $storeId, ')
+          ..write('productId: $productId, ')
+          ..write('relativePath: $relativePath, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('status: $status, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('version: $version, ')
@@ -2457,6 +4426,18 @@ class $SyncOutboxTable extends SyncOutbox
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sequenceMeta = const VerificationMeta(
+    'sequence',
+  );
+  @override
+  late final GeneratedColumn<int> sequence = GeneratedColumn<int>(
+    'sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     operationId,
@@ -2471,6 +4452,7 @@ class $SyncOutboxTable extends SyncOutbox
     status,
     retryCount,
     lastError,
+    sequence,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2589,6 +4571,12 @@ class $SyncOutboxTable extends SyncOutbox
         lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
       );
     }
+    if (data.containsKey('sequence')) {
+      context.handle(
+        _sequenceMeta,
+        sequence.isAcceptableOrUnknown(data['sequence']!, _sequenceMeta),
+      );
+    }
     return context;
   }
 
@@ -2646,6 +4634,10 @@ class $SyncOutboxTable extends SyncOutbox
         DriftSqlType.string,
         data['${effectivePrefix}last_error'],
       ),
+      sequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequence'],
+      )!,
     );
   }
 
@@ -2672,6 +4664,11 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
   final String status;
   final int retryCount;
   final String? lastError;
+
+  /// Monotonic write order (1, 2, 3, …). Operations are pushed in this
+  /// order so dependencies (category → product → variant → photo) hold.
+  /// Explicit because SQLite rowids may be renumbered by VACUUM.
+  final int sequence;
   const OutboxEntry({
     required this.operationId,
     required this.storeId,
@@ -2685,6 +4682,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     required this.status,
     required this.retryCount,
     this.lastError,
+    required this.sequence,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2703,6 +4701,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
     }
+    map['sequence'] = Variable<int>(sequence);
     return map;
   }
 
@@ -2722,6 +4721,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastError),
+      sequence: Value(sequence),
     );
   }
 
@@ -2743,6 +4743,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       status: serializer.fromJson<String>(json['status']),
       retryCount: serializer.fromJson<int>(json['retryCount']),
       lastError: serializer.fromJson<String?>(json['lastError']),
+      sequence: serializer.fromJson<int>(json['sequence']),
     );
   }
   @override
@@ -2761,6 +4762,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       'status': serializer.toJson<String>(status),
       'retryCount': serializer.toJson<int>(retryCount),
       'lastError': serializer.toJson<String?>(lastError),
+      'sequence': serializer.toJson<int>(sequence),
     };
   }
 
@@ -2777,6 +4779,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     String? status,
     int? retryCount,
     Value<String?> lastError = const Value.absent(),
+    int? sequence,
   }) => OutboxEntry(
     operationId: operationId ?? this.operationId,
     storeId: storeId ?? this.storeId,
@@ -2790,6 +4793,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     status: status ?? this.status,
     retryCount: retryCount ?? this.retryCount,
     lastError: lastError.present ? lastError.value : this.lastError,
+    sequence: sequence ?? this.sequence,
   );
   OutboxEntry copyWithCompanion(SyncOutboxCompanion data) {
     return OutboxEntry(
@@ -2819,6 +4823,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           ? data.retryCount.value
           : this.retryCount,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      sequence: data.sequence.present ? data.sequence.value : this.sequence,
     );
   }
 
@@ -2836,7 +4841,8 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('status: $status, ')
           ..write('retryCount: $retryCount, ')
-          ..write('lastError: $lastError')
+          ..write('lastError: $lastError, ')
+          ..write('sequence: $sequence')
           ..write(')'))
         .toString();
   }
@@ -2855,6 +4861,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     status,
     retryCount,
     lastError,
+    sequence,
   );
   @override
   bool operator ==(Object other) =>
@@ -2871,7 +4878,8 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           other.createdAtUtc == this.createdAtUtc &&
           other.status == this.status &&
           other.retryCount == this.retryCount &&
-          other.lastError == this.lastError);
+          other.lastError == this.lastError &&
+          other.sequence == this.sequence);
 }
 
 class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
@@ -2887,6 +4895,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
   final Value<String> status;
   final Value<int> retryCount;
   final Value<String?> lastError;
+  final Value<int> sequence;
   final Value<int> rowid;
   const SyncOutboxCompanion({
     this.operationId = const Value.absent(),
@@ -2901,6 +4910,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     this.status = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.lastError = const Value.absent(),
+    this.sequence = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncOutboxCompanion.insert({
@@ -2916,6 +4926,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     this.status = const Value.absent(),
     this.retryCount = const Value.absent(),
     this.lastError = const Value.absent(),
+    this.sequence = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : operationId = Value(operationId),
        storeId = Value(storeId),
@@ -2939,6 +4950,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Expression<String>? status,
     Expression<int>? retryCount,
     Expression<String>? lastError,
+    Expression<int>? sequence,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2954,6 +4966,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
       if (status != null) 'status': status,
       if (retryCount != null) 'retry_count': retryCount,
       if (lastError != null) 'last_error': lastError,
+      if (sequence != null) 'sequence': sequence,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2971,6 +4984,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Value<String>? status,
     Value<int>? retryCount,
     Value<String?>? lastError,
+    Value<int>? sequence,
     Value<int>? rowid,
   }) {
     return SyncOutboxCompanion(
@@ -2986,6 +5000,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
       status: status ?? this.status,
       retryCount: retryCount ?? this.retryCount,
       lastError: lastError ?? this.lastError,
+      sequence: sequence ?? this.sequence,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3029,6 +5044,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     if (lastError.present) {
       map['last_error'] = Variable<String>(lastError.value);
     }
+    if (sequence.present) {
+      map['sequence'] = Variable<int>(sequence.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3050,6 +5068,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
           ..write('status: $status, ')
           ..write('retryCount: $retryCount, ')
           ..write('lastError: $lastError, ')
+          ..write('sequence: $sequence, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3062,14 +5081,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StoresTable stores = $StoresTable(this);
   late final $DevicesTable devices = $DevicesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ProductsTable products = $ProductsTable(this);
   late final $ProductVariantsTable productVariants = $ProductVariantsTable(
     this,
   );
+  late final $ProductPhotosTable productPhotos = $ProductPhotosTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final Index ixDevicesStore = Index(
     'ix_devices_store',
     'CREATE INDEX ix_devices_store ON devices (store_id)',
+  );
+  late final Index ixCategoriesStore = Index(
+    'ix_categories_store',
+    'CREATE INDEX ix_categories_store ON categories (store_id)',
+  );
+  late final Index uxCategoriesStoreName = Index(
+    'ux_categories_store_name',
+    'CREATE UNIQUE INDEX ux_categories_store_name ON categories (store_id, normalized_name) WHERE deleted_at_utc IS NULL',
   );
   late final Index ixProductsStore = Index(
     'ix_products_store',
@@ -3078,6 +5107,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index ixProductsStoreName = Index(
     'ix_products_store_name',
     'CREATE INDEX ix_products_store_name ON products (store_id, name)',
+  );
+  late final Index ixProductsStoreCategory = Index(
+    'ix_products_store_category',
+    'CREATE INDEX ix_products_store_category ON products (store_id, category_id)',
   );
   late final Index ixVariantsProduct = Index(
     'ix_variants_product',
@@ -3091,9 +5124,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'ux_variants_store_barcode',
     'CREATE UNIQUE INDEX ux_variants_store_barcode ON product_variants (store_id, barcode) WHERE barcode IS NOT NULL',
   );
+  late final Index ixPhotosProduct = Index(
+    'ix_photos_product',
+    'CREATE INDEX ix_photos_product ON product_photos (product_id)',
+  );
+  late final Index uxPhotosActiveProduct = Index(
+    'ux_photos_active_product',
+    'CREATE UNIQUE INDEX ux_photos_active_product ON product_photos (product_id) WHERE status = \'active\'',
+  );
   late final Index ixOutboxStatusCreated = Index(
     'ix_outbox_status_created',
     'CREATE INDEX ix_outbox_status_created ON sync_outbox (status, created_at_utc)',
+  );
+  late final Index uxOutboxSequence = Index(
+    'ux_outbox_sequence',
+    'CREATE UNIQUE INDEX ux_outbox_sequence ON sync_outbox (sequence)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3103,16 +5148,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stores,
     devices,
     appSettings,
+    categories,
     products,
     productVariants,
+    productPhotos,
     syncOutbox,
     ixDevicesStore,
+    ixCategoriesStore,
+    uxCategoriesStoreName,
     ixProductsStore,
     ixProductsStoreName,
+    ixProductsStoreCategory,
     ixVariantsProduct,
     ixVariantsStore,
     uxVariantsStoreBarcode,
+    ixPhotosProduct,
+    uxPhotosActiveProduct,
     ixOutboxStatusCreated,
+    uxOutboxSequence,
   ];
 }
 
@@ -3121,6 +5174,9 @@ typedef $$StoresTableCreateCompanionBuilder = StoresCompanion Function({
   required String name,
   Value<bool> isDemo,
   required int createdAtUtc,
+  Value<int> version,
+  Value<int?> updatedAtUtc,
+  Value<int?> setupCompletedAtUtc,
   Value<int> rowid,
 });
 typedef $$StoresTableUpdateCompanionBuilder = StoresCompanion Function({
@@ -3128,6 +5184,9 @@ typedef $$StoresTableUpdateCompanionBuilder = StoresCompanion Function({
   Value<String> name,
   Value<bool> isDemo,
   Value<int> createdAtUtc,
+  Value<int> version,
+  Value<int?> updatedAtUtc,
+  Value<int?> setupCompletedAtUtc,
   Value<int> rowid,
 });
 
@@ -3172,6 +5231,24 @@ final class $$StoresTableReferences
     );
   }
 
+  static MultiTypedResultKey<$CategoriesTable, List<Category>>
+  _categoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.categories,
+    aliasName: 'stores__id__categories__store_id',
+  );
+
+  $$CategoriesTableProcessedTableManager get categoriesRefs {
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_categoriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$ProductsTable, List<Product>> _productsRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -3206,6 +5283,24 @@ final class $$StoresTableReferences
     final cache = $_typedResult.readTableOrNull(
       _productVariantsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProductPhotosTable, List<ProductPhoto>>
+  _productPhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productPhotos,
+    aliasName: 'stores__id__product_photos__store_id',
+  );
+
+  $$ProductPhotosTableProcessedTableManager get productPhotosRefs {
+    final manager = $$ProductPhotosTableTableManager(
+      $_db,
+      $_db.productPhotos,
+    ).filter((f) => f.storeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productPhotosRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3259,6 +5354,21 @@ class $$StoresTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get setupCompletedAtUtc => $composableBuilder(
+    column: $table.setupCompletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> devicesRefs(
     Expression<bool> Function($$DevicesTableFilterComposer f) f,
   ) {
@@ -3309,6 +5419,31 @@ class $$StoresTableFilterComposer
     return f(composer);
   }
 
+  Expression<bool> categoriesRefs(
+    Expression<bool> Function($$CategoriesTableFilterComposer f) f,
+  ) {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> productsRefs(
     Expression<bool> Function($$ProductsTableFilterComposer f) f,
   ) {
@@ -3350,6 +5485,31 @@ class $$StoresTableFilterComposer
           }) => $$ProductVariantsTableFilterComposer(
             $db: $db,
             $table: $db.productVariants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> productPhotosRefs(
+    Expression<bool> Function($$ProductPhotosTableFilterComposer f) f,
+  ) {
+    final $$ProductPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productPhotos,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.productPhotos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3413,6 +5573,21 @@ class $$StoresTableOrderingComposer
     column: $table.createdAtUtc,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get setupCompletedAtUtc => $composableBuilder(
+    column: $table.setupCompletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StoresTableAnnotationComposer
@@ -3435,6 +5610,19 @@ class $$StoresTableAnnotationComposer
 
   GeneratedColumn<int> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get setupCompletedAtUtc => $composableBuilder(
+    column: $table.setupCompletedAtUtc,
     builder: (column) => column,
   );
 
@@ -3479,6 +5667,31 @@ class $$StoresTableAnnotationComposer
           }) => $$AppSettingsTableAnnotationComposer(
             $db: $db,
             $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> categoriesRefs<T extends Object>(
+    Expression<T> Function($$CategoriesTableAnnotationComposer a) f,
+  ) {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3538,6 +5751,31 @@ class $$StoresTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> productPhotosRefs<T extends Object>(
+    Expression<T> Function($$ProductPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$ProductPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productPhotos,
+      getReferencedColumn: (t) => t.storeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> syncOutboxRefs<T extends Object>(
     Expression<T> Function($$SyncOutboxTableAnnotationComposer a) f,
   ) {
@@ -3580,8 +5818,10 @@ class $$StoresTableTableManager
           PrefetchHooks Function({
             bool devicesRefs,
             bool appSettingsRefs,
+            bool categoriesRefs,
             bool productsRefs,
             bool productVariantsRefs,
+            bool productPhotosRefs,
             bool syncOutboxRefs,
           })
         > {
@@ -3602,12 +5842,18 @@ class $$StoresTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<bool> isDemo = const Value.absent(),
                 Value<int> createdAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> updatedAtUtc = const Value.absent(),
+                Value<int?> setupCompletedAtUtc = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoresCompanion(
                 id: id,
                 name: name,
                 isDemo: isDemo,
                 createdAtUtc: createdAtUtc,
+                version: version,
+                updatedAtUtc: updatedAtUtc,
+                setupCompletedAtUtc: setupCompletedAtUtc,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3616,12 +5862,18 @@ class $$StoresTableTableManager
                 required String name,
                 Value<bool> isDemo = const Value.absent(),
                 required int createdAtUtc,
+                Value<int> version = const Value.absent(),
+                Value<int?> updatedAtUtc = const Value.absent(),
+                Value<int?> setupCompletedAtUtc = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoresCompanion.insert(
                 id: id,
                 name: name,
                 isDemo: isDemo,
                 createdAtUtc: createdAtUtc,
+                version: version,
+                updatedAtUtc: updatedAtUtc,
+                setupCompletedAtUtc: setupCompletedAtUtc,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3636,8 +5888,10 @@ class $$StoresTableTableManager
               ({
                 devicesRefs = false,
                 appSettingsRefs = false,
+                categoriesRefs = false,
                 productsRefs = false,
                 productVariantsRefs = false,
+                productPhotosRefs = false,
                 syncOutboxRefs = false,
               }) {
                 return PrefetchHooks(
@@ -3645,8 +5899,10 @@ class $$StoresTableTableManager
                   explicitlyWatchedTables: [
                     if (devicesRefs) db.devices,
                     if (appSettingsRefs) db.appSettings,
+                    if (categoriesRefs) db.categories,
                     if (productsRefs) db.products,
                     if (productVariantsRefs) db.productVariants,
+                    if (productPhotosRefs) db.productPhotos,
                     if (syncOutboxRefs) db.syncOutbox,
                   ],
                   addJoins: null,
@@ -3692,6 +5948,26 @@ class $$StoresTableTableManager
                           referencedColumn: 'store_id',
                           typedResults: items,
                         ),
+                      if (categoriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          Category,
+                          $CategoriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._categoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).categoriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
                       if (productsRefs)
                         await $_getPrefetchedDataByColumns<
                           Store,
@@ -3728,6 +6004,26 @@ class $$StoresTableTableManager
                                 table,
                                 p0,
                               ).productVariantsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'store_id',
+                          typedResults: items,
+                        ),
+                      if (productPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Store,
+                          $StoresTable,
+                          ProductPhoto,
+                          $ProductPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StoresTableReferences
+                              ._productPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StoresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productPhotosRefs,
                           currentColumn: 'id',
                           referencedColumn: 'store_id',
                           typedResults: items,
@@ -3775,8 +6071,10 @@ typedef $$StoresTableProcessedTableManager =
       PrefetchHooks Function({
         bool devicesRefs,
         bool appSettingsRefs,
+        bool categoriesRefs,
         bool productsRefs,
         bool productVariantsRefs,
+        bool productPhotosRefs,
         bool syncOutboxRefs,
       })
     >;
@@ -4152,6 +6450,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String> locale,
       Value<String> textSizePreference,
       Value<String> selectedMode,
+      Value<int?> lastBackupAtUtc,
+      Value<String?> lastBackupFileName,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -4160,6 +6460,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String> locale,
       Value<String> textSizePreference,
       Value<String> selectedMode,
+      Value<int?> lastBackupAtUtc,
+      Value<String?> lastBackupFileName,
       Value<int> rowid,
     });
 
@@ -4206,6 +6508,16 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get selectedMode => $composableBuilder(
     column: $table.selectedMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastBackupAtUtc => $composableBuilder(
+    column: $table.lastBackupAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastBackupFileName => $composableBuilder(
+    column: $table.lastBackupFileName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4257,6 +6569,16 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get lastBackupAtUtc => $composableBuilder(
+    column: $table.lastBackupAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastBackupFileName => $composableBuilder(
+    column: $table.lastBackupFileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoresTableOrderingComposer get storeId {
     final $$StoresTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4300,6 +6622,16 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get selectedMode => $composableBuilder(
     column: $table.selectedMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastBackupAtUtc => $composableBuilder(
+    column: $table.lastBackupAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastBackupFileName => $composableBuilder(
+    column: $table.lastBackupFileName,
     builder: (column) => column,
   );
 
@@ -4359,12 +6691,16 @@ class $$AppSettingsTableTableManager
                 Value<String> locale = const Value.absent(),
                 Value<String> textSizePreference = const Value.absent(),
                 Value<String> selectedMode = const Value.absent(),
+                Value<int?> lastBackupAtUtc = const Value.absent(),
+                Value<String?> lastBackupFileName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion(
                 storeId: storeId,
                 locale: locale,
                 textSizePreference: textSizePreference,
                 selectedMode: selectedMode,
+                lastBackupAtUtc: lastBackupAtUtc,
+                lastBackupFileName: lastBackupFileName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4373,12 +6709,16 @@ class $$AppSettingsTableTableManager
                 Value<String> locale = const Value.absent(),
                 Value<String> textSizePreference = const Value.absent(),
                 Value<String> selectedMode = const Value.absent(),
+                Value<int?> lastBackupAtUtc = const Value.absent(),
+                Value<String?> lastBackupFileName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 storeId: storeId,
                 locale: locale,
                 textSizePreference: textSizePreference,
                 selectedMode: selectedMode,
+                lastBackupAtUtc: lastBackupAtUtc,
+                lastBackupFileName: lastBackupFileName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4446,6 +6786,384 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingsRow,
       PrefetchHooks Function({bool storeId})
     >;
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required String id,
+  required String storeId,
+  required String name,
+  required String normalizedName,
+  required int createdAtUtc,
+  required int updatedAtUtc,
+  required int version,
+  Value<int?> deletedAtUtc,
+  Value<int> rowid,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<String> id,
+  Value<String> storeId,
+  Value<String> name,
+  Value<String> normalizedName,
+  Value<int> createdAtUtc,
+  Value<int> updatedAtUtc,
+  Value<int> version,
+  Value<int?> deletedAtUtc,
+  Value<int> rowid,
+});
+
+final class $$CategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
+  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('categories__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          Category,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (Category, $$CategoriesTableReferences),
+          Category,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> normalizedName = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion(
+                id: id,
+                storeId: storeId,
+                name: name,
+                normalizedName: normalizedName,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String name,
+                required String normalizedName,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                id: id,
+                storeId: storeId,
+                name: name,
+                normalizedName: normalizedName,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoriesTable, Category>(table),
+                  $$CategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$CategoriesTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$CategoriesTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      Category,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (Category, $$CategoriesTableReferences),
+      Category,
+      PrefetchHooks Function({bool storeId})
+    >;
 typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required String id,
   required String storeId,
@@ -4458,6 +7176,8 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required int updatedAtUtc,
   required int version,
   Value<int?> deletedAtUtc,
+  Value<String?> categoryId,
+  Value<String> searchText,
   Value<int> rowid,
 });
 typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
@@ -4472,6 +7192,8 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<int> updatedAtUtc,
   Value<int> version,
   Value<int?> deletedAtUtc,
+  Value<String?> categoryId,
+  Value<String> searchText,
   Value<int> rowid,
 });
 
@@ -4573,6 +7295,16 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get deletedAtUtc => $composableBuilder(
     column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get searchText => $composableBuilder(
+    column: $table.searchText,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4684,6 +7416,16 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get searchText => $composableBuilder(
+    column: $table.searchText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoresTableOrderingComposer get storeId {
     final $$StoresTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4750,6 +7492,16 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
     column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get searchText => $composableBuilder(
+    column: $table.searchText,
     builder: (column) => column,
   );
 
@@ -4841,6 +7593,8 @@ class $$ProductsTableTableManager
                 Value<int> updatedAtUtc = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int?> deletedAtUtc = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> searchText = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
@@ -4854,6 +7608,8 @@ class $$ProductsTableTableManager
                 updatedAtUtc: updatedAtUtc,
                 version: version,
                 deletedAtUtc: deletedAtUtc,
+                categoryId: categoryId,
+                searchText: searchText,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4869,6 +7625,8 @@ class $$ProductsTableTableManager
                 required int updatedAtUtc,
                 required int version,
                 Value<int?> deletedAtUtc = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> searchText = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
@@ -4882,6 +7640,8 @@ class $$ProductsTableTableManager
                 updatedAtUtc: updatedAtUtc,
                 version: version,
                 deletedAtUtc: deletedAtUtc,
+                categoryId: categoryId,
+                searchText: searchText,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4986,6 +7746,11 @@ typedef $$ProductVariantsTableCreateCompanionBuilder =
       required int updatedAtUtc,
       required int version,
       Value<int?> deletedAtUtc,
+      Value<String?> costMode,
+      Value<int?> unitCostCentavos,
+      Value<int?> bulkCostCentavos,
+      Value<int?> bulkQuantity,
+      Value<int?> packagingCostCentavos,
       Value<int> rowid,
     });
 typedef $$ProductVariantsTableUpdateCompanionBuilder =
@@ -5001,6 +7766,11 @@ typedef $$ProductVariantsTableUpdateCompanionBuilder =
       Value<int> updatedAtUtc,
       Value<int> version,
       Value<int?> deletedAtUtc,
+      Value<String?> costMode,
+      Value<int?> unitCostCentavos,
+      Value<int?> bulkCostCentavos,
+      Value<int?> bulkQuantity,
+      Value<int?> packagingCostCentavos,
       Value<int> rowid,
     });
 
@@ -5099,6 +7869,31 @@ class $$ProductVariantsTableFilterComposer
 
   ColumnFilters<int> get deletedAtUtc => $composableBuilder(
     column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get costMode => $composableBuilder(
+    column: $table.costMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCostCentavos => $composableBuilder(
+    column: $table.unitCostCentavos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bulkCostCentavos => $composableBuilder(
+    column: $table.bulkCostCentavos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bulkQuantity => $composableBuilder(
+    column: $table.bulkQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get packagingCostCentavos => $composableBuilder(
+    column: $table.packagingCostCentavos,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5203,6 +7998,31 @@ class $$ProductVariantsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get costMode => $composableBuilder(
+    column: $table.costMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCostCentavos => $composableBuilder(
+    column: $table.unitCostCentavos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bulkCostCentavos => $composableBuilder(
+    column: $table.bulkCostCentavos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bulkQuantity => $composableBuilder(
+    column: $table.bulkQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get packagingCostCentavos => $composableBuilder(
+    column: $table.packagingCostCentavos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoresTableOrderingComposer get storeId {
     final $$StoresTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5296,6 +8116,29 @@ class $$ProductVariantsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get costMode =>
+      $composableBuilder(column: $table.costMode, builder: (column) => column);
+
+  GeneratedColumn<int> get unitCostCentavos => $composableBuilder(
+    column: $table.unitCostCentavos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bulkCostCentavos => $composableBuilder(
+    column: $table.bulkCostCentavos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bulkQuantity => $composableBuilder(
+    column: $table.bulkQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get packagingCostCentavos => $composableBuilder(
+    column: $table.packagingCostCentavos,
+    builder: (column) => column,
+  );
+
   $$StoresTableAnnotationComposer get storeId {
     final $$StoresTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -5384,6 +8227,11 @@ class $$ProductVariantsTableTableManager
                 Value<int> updatedAtUtc = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int?> deletedAtUtc = const Value.absent(),
+                Value<String?> costMode = const Value.absent(),
+                Value<int?> unitCostCentavos = const Value.absent(),
+                Value<int?> bulkCostCentavos = const Value.absent(),
+                Value<int?> bulkQuantity = const Value.absent(),
+                Value<int?> packagingCostCentavos = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductVariantsCompanion(
                 id: id,
@@ -5397,6 +8245,11 @@ class $$ProductVariantsTableTableManager
                 updatedAtUtc: updatedAtUtc,
                 version: version,
                 deletedAtUtc: deletedAtUtc,
+                costMode: costMode,
+                unitCostCentavos: unitCostCentavos,
+                bulkCostCentavos: bulkCostCentavos,
+                bulkQuantity: bulkQuantity,
+                packagingCostCentavos: packagingCostCentavos,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5412,6 +8265,11 @@ class $$ProductVariantsTableTableManager
                 required int updatedAtUtc,
                 required int version,
                 Value<int?> deletedAtUtc = const Value.absent(),
+                Value<String?> costMode = const Value.absent(),
+                Value<int?> unitCostCentavos = const Value.absent(),
+                Value<int?> bulkCostCentavos = const Value.absent(),
+                Value<int?> bulkQuantity = const Value.absent(),
+                Value<int?> packagingCostCentavos = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductVariantsCompanion.insert(
                 id: id,
@@ -5425,6 +8283,11 @@ class $$ProductVariantsTableTableManager
                 updatedAtUtc: updatedAtUtc,
                 version: version,
                 deletedAtUtc: deletedAtUtc,
+                costMode: costMode,
+                unitCostCentavos: unitCostCentavos,
+                bulkCostCentavos: bulkCostCentavos,
+                bulkQuantity: bulkQuantity,
+                packagingCostCentavos: packagingCostCentavos,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5503,6 +8366,466 @@ typedef $$ProductVariantsTableProcessedTableManager =
       ProductVariant,
       PrefetchHooks Function({bool storeId, bool productId})
     >;
+typedef $$ProductPhotosTableCreateCompanionBuilder =
+    ProductPhotosCompanion Function({
+      required String id,
+      required String storeId,
+      required String productId,
+      required String relativePath,
+      required String mimeType,
+      required int sizeBytes,
+      required String sha256,
+      required String status,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required int version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$ProductPhotosTableUpdateCompanionBuilder =
+    ProductPhotosCompanion Function({
+      Value<String> id,
+      Value<String> storeId,
+      Value<String> productId,
+      Value<String> relativePath,
+      Value<String> mimeType,
+      Value<int> sizeBytes,
+      Value<String> sha256,
+      Value<String> status,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<int> version,
+      Value<int?> deletedAtUtc,
+      Value<int> rowid,
+    });
+
+final class $$ProductPhotosTableReferences
+    extends BaseReferences<_$AppDatabase, $ProductPhotosTable, ProductPhoto> {
+  $$ProductPhotosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StoresTable _storeIdTable(_$AppDatabase db) =>
+      db.stores.createAlias('product_photos__store_id__stores__id');
+
+  $$StoresTableProcessedTableManager get storeId {
+    final $_column = $_itemColumn<String>('store_id')!;
+
+    final manager = $$StoresTableTableManager(
+      $_db,
+      $_db.stores,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProductPhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductPhotosTable> {
+  $$ProductPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StoresTableFilterComposer get storeId {
+    final $$StoresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableFilterComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductPhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductPhotosTable> {
+  $$ProductPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StoresTableOrderingComposer get storeId {
+    final $$StoresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableOrderingComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductPhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductPhotosTable> {
+  $$ProductPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  $$StoresTableAnnotationComposer get storeId {
+    final $$StoresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.storeId,
+      referencedTable: $db.stores,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stores,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductPhotosTable,
+          ProductPhoto,
+          $$ProductPhotosTableFilterComposer,
+          $$ProductPhotosTableOrderingComposer,
+          $$ProductPhotosTableAnnotationComposer,
+          $$ProductPhotosTableCreateCompanionBuilder,
+          $$ProductPhotosTableUpdateCompanionBuilder,
+          (ProductPhoto, $$ProductPhotosTableReferences),
+          ProductPhoto,
+          PrefetchHooks Function({bool storeId})
+        > {
+  $$ProductPhotosTableTableManager(_$AppDatabase db, $ProductPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> storeId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> relativePath = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductPhotosCompanion(
+                id: id,
+                storeId: storeId,
+                productId: productId,
+                relativePath: relativePath,
+                mimeType: mimeType,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                status: status,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String storeId,
+                required String productId,
+                required String relativePath,
+                required String mimeType,
+                required int sizeBytes,
+                required String sha256,
+                required String status,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required int version,
+                Value<int?> deletedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductPhotosCompanion.insert(
+                id: id,
+                storeId: storeId,
+                productId: productId,
+                relativePath: relativePath,
+                mimeType: mimeType,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                status: status,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                version: version,
+                deletedAtUtc: deletedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductPhotosTable, ProductPhoto>(table),
+                  $$ProductPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({storeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (storeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.storeId,
+                        referencedTable: $$ProductPhotosTableReferences
+                            ._storeIdTable(db),
+                        referencedColumn: $$ProductPhotosTableReferences
+                            ._storeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProductPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductPhotosTable,
+      ProductPhoto,
+      $$ProductPhotosTableFilterComposer,
+      $$ProductPhotosTableOrderingComposer,
+      $$ProductPhotosTableAnnotationComposer,
+      $$ProductPhotosTableCreateCompanionBuilder,
+      $$ProductPhotosTableUpdateCompanionBuilder,
+      (ProductPhoto, $$ProductPhotosTableReferences),
+      ProductPhoto,
+      PrefetchHooks Function({bool storeId})
+    >;
 typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   required String operationId,
   required String storeId,
@@ -5516,6 +8839,7 @@ typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> status,
   Value<int> retryCount,
   Value<String?> lastError,
+  Value<int> sequence,
   Value<int> rowid,
 });
 typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
@@ -5531,6 +8855,7 @@ typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> status,
   Value<int> retryCount,
   Value<String?> lastError,
+  Value<int> sequence,
   Value<int> rowid,
 });
 
@@ -5629,6 +8954,11 @@ class $$SyncOutboxTableFilterComposer
 
   ColumnFilters<String> get lastError => $composableBuilder(
     column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sequence => $composableBuilder(
+    column: $table.sequence,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5738,6 +9068,11 @@ class $$SyncOutboxTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sequence => $composableBuilder(
+    column: $table.sequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoresTableOrderingComposer get storeId {
     final $$StoresTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5838,6 +9173,9 @@ class $$SyncOutboxTableAnnotationComposer
   GeneratedColumn<String> get lastError =>
       $composableBuilder(column: $table.lastError, builder: (column) => column);
 
+  GeneratedColumn<int> get sequence =>
+      $composableBuilder(column: $table.sequence, builder: (column) => column);
+
   $$StoresTableAnnotationComposer get storeId {
     final $$StoresTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -5925,6 +9263,7 @@ class $$SyncOutboxTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int> retryCount = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
+                Value<int> sequence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion(
                 operationId: operationId,
@@ -5939,6 +9278,7 @@ class $$SyncOutboxTableTableManager
                 status: status,
                 retryCount: retryCount,
                 lastError: lastError,
+                sequence: sequence,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5955,6 +9295,7 @@ class $$SyncOutboxTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int> retryCount = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
+                Value<int> sequence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion.insert(
                 operationId: operationId,
@@ -5969,6 +9310,7 @@ class $$SyncOutboxTableTableManager
                 status: status,
                 retryCount: retryCount,
                 lastError: lastError,
+                sequence: sequence,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6057,10 +9399,14 @@ class $AppDatabaseManager {
       $$DevicesTableTableManager(_db, _db.devices);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
   $$ProductsTableTableManager get products =>
       $$ProductsTableTableManager(_db, _db.products);
   $$ProductVariantsTableTableManager get productVariants =>
       $$ProductVariantsTableTableManager(_db, _db.productVariants);
+  $$ProductPhotosTableTableManager get productPhotos =>
+      $$ProductPhotosTableTableManager(_db, _db.productPhotos);
   $$SyncOutboxTableTableManager get syncOutbox =>
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
 }
