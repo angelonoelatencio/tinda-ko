@@ -3,12 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money/centavos.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../scanner/presentation/barcode_scan_screen.dart';
 import '../../settings/domain/app_preferences.dart';
+import '../data/product_repository.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../domain/product_models.dart';
 import 'price_providers.dart';
 import 'product_detail_drawer.dart';
+import 'product_form_drawer.dart';
 
 /// Price lookup (list view). Read-only: search, prices, and a per-product
 /// actions menu. Details open in [ProductDetailDrawer].
@@ -22,20 +26,92 @@ class PriceListScreen extends ConsumerStatefulWidget {
 class _PriceListScreenState extends ConsumerState<PriceListScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _searchController = TextEditingController();
-  ProductPriceView? _selected;
+  final _searchFocus = FocusNode();
+  String? _selectedId;
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
-  void _openDetails(ProductPriceView product) {
-    setState(() => _selected = product);
+  void _openDetails(String productId) {
+    setState(() => _selectedId = productId);
     // The end drawer only exists after this rebuild, so open it next frame.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _scaffoldKey.currentState?.openEndDrawer(),
     );
+  }
+
+  /// Scan → known code shows its item; unknown offers search or a new
+  /// product with the code filled in; a deleted item's code cannot be sold.
+  Future<void> _scanLookup() async {
+    final code = await scanBarcode(context);
+    if (code == null || !mounted) return;
+    final match = await ref.read(productRepositoryProvider).findByBarcode(code);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    switch (match) {
+      case ActiveBarcodeMatch(:final productId):
+        _openDetails(productId);
+      case DeletedBarcodeMatch(:final productName):
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            key: const Key('lookup-deleted'),
+            title: Text(l10n.lookupDeletedTitle),
+            content: Text(l10n.lookupDeletedBody(productName)),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.close),
+              ),
+            ],
+          ),
+        );
+      case UnknownBarcode():
+        final choice = await showDialog<_UnknownChoice>(
+          context: context,
+          builder: (context) => AlertDialog(
+            key: const Key('lookup-unknown'),
+            title: Text(l10n.lookupUnknownTitle),
+            content: Text(l10n.lookupUnknownBody(code)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.cancel),
+              ),
+              OutlinedButton(
+                key: const Key('lookup-search'),
+                onPressed: () =>
+                    Navigator.of(context).pop(_UnknownChoice.search),
+                child: Text(l10n.lookupSearch),
+              ),
+              FilledButton(
+                key: const Key('lookup-new'),
+                onPressed: () =>
+                    Navigator.of(context).pop(_UnknownChoice.create),
+                child: Text(l10n.lookupNewProduct),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        switch (choice) {
+          case _UnknownChoice.search:
+            _clearSearch();
+            _searchFocus.requestFocus();
+          case _UnknownChoice.create:
+            await showSideDrawer<void>(
+              context,
+              dismissible: false,
+              builder: (_) => ProductFormDrawer(initialBarcode: code),
+            );
+          case null:
+            break;
+        }
+    }
   }
 
   void _clearSearch() {
@@ -53,10 +129,24 @@ class _PriceListScreenState extends ConsumerState<PriceListScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      appBar: AppBar(title: Text(l10n.modulePrices)),
-      endDrawer: _selected == null
+      appBar: AppBar(
+        title: Text(l10n.modulePrices),
+        actions: [
+          IconButton(
+            key: const Key('price-scan'),
+            tooltip: l10n.scanTitle,
+            iconSize: 32,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: _scanLookup,
+          ),
+        ],
+      ),
+      endDrawer: _selectedId == null
           ? null
-          : ProductDetailDrawer(productId: _selected!.productId),
+          : ProductDetailDrawer(
+              key: ValueKey(_selectedId),
+              productId: _selectedId!,
+            ),
       body: SafeArea(
         child: Column(
           children: [
@@ -64,6 +154,7 @@ class _PriceListScreenState extends ConsumerState<PriceListScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: TextField(
                 controller: _searchController,
+                focusNode: _searchFocus,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -98,7 +189,8 @@ class _PriceListScreenState extends ConsumerState<PriceListScreen> {
                         itemBuilder: (context, i) => _ProductPriceCard(
                           product: products[i],
                           showOwnerDetails: showOwnerDetails,
-                          onViewDetails: () => _openDetails(products[i]),
+                          onViewDetails: () =>
+                              _openDetails(products[i].productId),
                         ),
                       ),
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -111,6 +203,8 @@ class _PriceListScreenState extends ConsumerState<PriceListScreen> {
     );
   }
 }
+
+enum _UnknownChoice { search, create }
 
 class _ProductPriceCard extends StatelessWidget {
   const _ProductPriceCard({

@@ -6,6 +6,8 @@ import '../../../core/money/centavos.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../catalog/domain/catalog_kinds.dart';
+import '../../catalog/presentation/catalog_labels.dart';
 import '../data/product_repository.dart';
 import '../domain/product_models.dart';
 import 'product_delete_dialog.dart';
@@ -132,6 +134,35 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             SizedBox(
               height: 56,
               child: ListView(
+                key: const Key('kind-filter'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  for (final (label, kind) in [
+                    (l10n.allKinds, null),
+                    for (final k in SellableKind.values)
+                      (
+                        k == SellableKind.service
+                            ? l10n.servicesTitle
+                            : kindLabel(l10n, k),
+                        k,
+                      ),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        key: Key('kind-${kind?.code ?? 'all'}'),
+                        label: Text(label),
+                        selected: query.kind == kind,
+                        onSelected: (_) => notifier.setKind(kind),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 56,
+              child: ListView(
                 key: const Key('category-filter'),
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -160,7 +191,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                 data: (products) {
                   if (products.isEmpty) {
                     return _Message(
-                      query.text.trim().isEmpty && query.filter.isAll
+                      query.text.trim().isEmpty && query.isUnfiltered
                           ? l10n.productsEmpty
                           : l10n.noResults(query.text.trim()),
                     );

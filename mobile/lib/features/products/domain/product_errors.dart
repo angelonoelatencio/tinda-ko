@@ -33,6 +33,15 @@ enum ProductErrorCode {
 
   /// A variant id that does not belong to the product.
   invalidVariant,
+
+  /// Services/charges need a valid pricing rule; merchandise has none.
+  invalidPricing,
+
+  /// Pricing unit missing, deleted or of the wrong kind (count vs time).
+  invalidUnit,
+
+  /// A charge needs a classification (packaging or other); others none.
+  invalidChargeClass,
 }
 
 class ProductException implements Exception {

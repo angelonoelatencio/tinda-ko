@@ -3,11 +3,22 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 2 build.** It works offline on one phone. It includes the price lookup,
-> product and category management (sizes, prices, costs, photos), an exact
-> pricing calculator, first-run store setup, settings, a manual backup and
-> restore, a local database and a sync-ready outbox. It has **no backend, no
-> cloud sync and no login**. Inventory (Day 3) and selling (Day 4) are not built.
+> **Day 2 build (Revision 3).** It works offline on one phone. It includes:
+>
+> - the price lookup, with **offline camera barcode scanning**;
+> - product, service and category management: sizes, prices, costs, photos,
+>   units, add-ons, packaging charges and bottle deposits;
+> - a price preview;
+> - favorites;
+> - Cash In / Cash Out fee settings;
+> - an exact pricing calculator;
+> - first-run store setup and settings;
+> - a manual backup and restore;
+> - a local database and a sync-ready outbox.
+>
+> It has **no backend, no cloud sync and no login**, and it never connects to
+> GCash. Inventory (Day 3), selling (Day 4) and GCash transactions (Day 6) are
+> not built.
 
 ## Repository layout
 
@@ -36,6 +47,11 @@ flutter devices
 ```
 
 Chrome and Visual Studio are **not** needed for Android.
+
+Barcode scanning uses `mobile_scanner` with the **bundled** ML Kit model. It
+works without internet or Google Play services, and it needs the camera
+permission only. Automated tests use a fake camera, so test real scans on a
+phone with the [manual checklist](docs/day-02-manual-test-checklist.md).
 
 ## Setup
 
@@ -112,7 +128,7 @@ is no cloud sync.
   two are kept inside app storage). Only backups of the same store and the
   same profile (demo or real) can be restored.
 - App updates install over the existing data. The database is migrated in
-  place (schema v1 → v2) without dropping anything; see
+  place (schema v1 → v2 → v3) without dropping anything; see
   [docs/architecture.md](docs/architecture.md).
 - If `adb install` reports a signature mismatch, **do not uninstall** to work
   around it without first making and copying a backup.
@@ -124,5 +140,6 @@ is no cloud sync.
 | `flutter devices` shows no Android device | Start the emulator with `flutter emulators --launch <id>`, or enable USB debugging on the phone |
 | Code-generation errors after editing tables | `dart run build_runner build --delete-conflicting-outputs` |
 | Missing `AppLocalizations` | `flutter gen-l10n` |
+| Scanner shows "Hindi magamit ng TindaKo ang camera" | Allow the camera for TindaKo in the phone's Settings → Apps, or type the barcode |
 | "Flutter failed to delete file … sqlite3.dll" | A previous `flutter test` process is still running; end it, then rerun |
 | Windows "An Application Control policy has blocked this file" | Windows Smart App Control is blocking a locally built binary. Do not turn the protection off to work around it; see the Day 1 summary |

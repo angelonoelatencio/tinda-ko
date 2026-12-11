@@ -1,215 +1,409 @@
-# TindaKo — Day 2 Summary (revised v2 plan)
+# TindaKo — Day 2 Summary (Revision 3)
 
-Day 2 adds offline product management on top of the Day 1 app (commit
-`8f76944`): first-run store setup, categories, multi-size products with costs
-and photos, an exact pricing calculator, a transactional sync outbox for all of
-it, a manual backup/restore, and database schema v2 with a tested migration
-from Day 1.
+**Plan:** [TindaKo_v2_Day_02_AI_Implementation_Plan_Revision_3.md](TindaKo_v2_Day_02_AI_Implementation_Plan_Revision_3.md)
+(supersedes the earlier Day 2 plans).
+**Date:** 2026-12-11.
+**Status:** implemented. Automated checks pass. Items that need a phone are
+listed under "Pending owner validation". **Nothing was committed or pushed.**
 
-Everything stays **offline**: no backend, HTTP, cloud, Firebase or Docker, and
-the main Android manifest still declares **no permissions**. No APK or app
-bundle was built, no signing was configured, nothing was installed on a device,
-and **nothing was committed or pushed**.
+Revision 3 extends the Revision 2 work, which the owner committed as
+`137488c`. Revision 2 added products, categories, pricing, photos, backup and
+restore, and schema v2. Revision 3 adds:
 
-Environment: Windows 11, Flutter 3.50.1, Dart 3.14.0 (unchanged). Devices
-available: Windows and Edge only, **no Android emulator**.
+- a product and service catalog: kinds, stock policies, units, service
+  pricing, add-ons, packaging charges, bottle deposits and favorites;
+- offline camera barcode scanning;
+- GCash cash-in/cash-out fee configuration with previews;
+- schema **v3**, with a tested migration from v1 and from v2.
 
-## Acceptance matrix
+Everything stays **offline**. There is no backend, HTTP, cloud, Firebase,
+PostgreSQL or Docker. No APK or app bundle was built, no signing was
+configured, and nothing was installed on a device.
 
-| Requirement (revised plan) | Status | Evidence |
+**Environment:** Windows 11, Flutter 3.50.1, Dart 3.14.0 (unchanged). The
+available devices are Windows and Edge only; there is **no Android emulator**.
+
+## Acceptance matrix (Revision 3 additions)
+
+| Requirement | Status | Evidence |
 |---|---|---|
-| Schema v2 with explicit, non-destructive migration from v1 | ✅ | `migration_test.dart` (5 tests) |
-| v1 fixture preserved (IDs, settings, products, legacy category, tombstones, variants, outbox order) | ✅ | `migration_test.dart` "v1 fixture" |
-| Failed migration rolls back; newer schema refused, file untouched | ✅ | `migration_test.dart` |
-| Real-store first-run setup; rename writes an outbox entry | ✅ | `product_crud_test.dart` (store group), `product_management_test.dart` "real store asks…" |
-| Category CRUD; unique names; delete-in-use requires reassignment | ✅ | `product_crud_test.dart`, widget "categories: add…" |
-| Product CRUD, multi-size, last-size guard | ✅ | `product_crud_test.dart`, `product_management_test.dart` |
-| Stale-version edits rejected; no-op edits write nothing | ✅ | `product_crud_test.dart` |
-| Duplicate SKU/barcode errors (incl. deleted items, within one form) | ✅ | `product_crud_test.dart` |
-| Local photos (validate, store privately, replace/remove) | ✅ unit; ⚠ picker/camera not run on a device | `product_crud_test.dart` (photos group) |
-| Exact pricing: markup/margin, rounding, apply only on explicit action, below-cost warning + confirmation | ✅ | `pricing_test.dart` (18), widget calculator + below-cost tests |
-| Transactional outbox: dependency order, tombstones, demo excluded, `sequence` | ✅ | `product_crud_test.dart` (outbox group), `product_repository_test.dart` |
-| Basic offline backup/restore (required) with integrity checks | ✅ service; ⚠ system file picker not run on a device | `backup_restore_test.dart` (15), `backup_ui_test.dart` (4) |
-| Interrupted restore recovers on next start | ✅ | `backup_restore_test.dart` "swap failure and interruption" |
-| Filipino/English localization | ✅ | widget tests in both languages |
-| 320 dp + 200% text | ✅ product list/form/calculator/detail | `product_management_test.dart` group |
-| 1,000-product performance check with timings | ✅ | `test/performance/catalog_1000_test.dart` (below) |
-| CRUD UI pattern: list landing page, ⋮ menu, drawers, one file per action | ✅ | `products/presentation/`, `store/presentation/` |
-| Emulator integration test | ⏭ not run (no emulator available; conditional per plan) | `integration_test/app_test.dart` unchanged and still valid |
-| No APK/AAB, signing, device install | ✅ none done | — |
+| §18 Kinds: merchandise / service / charge; stock policy defaults; charge class required for charges | ✅ | `catalog_repository_test` "kinds", `catalog_ui_test` "a charge needs…" |
+| §18 Store units with exact conversion, standard units seeded per store, referenced units not changed incompatibly | ✅ | `catalog_domain_test` (units), `catalog_repository_test` "units", `catalog_ui_test` "units…" |
+| §18 Migration defaults (existing products become merchandise / tracked) | ✅ | `migration_test` v1→v3 and v2→v3 fixtures |
+| §18 Kind filter in the product list | ✅ | `catalog_ui_test` "creates a per-page service…" (Mga Serbisyo chip) |
+| §19 Camera adapter (mobile_scanner, bundled model) behind an interface; pure coordinator (lock, re-arm, stale lookup, lifecycle stop, torch) | ✅ code + fakes; ⚠ optical decoding not run on a device | `scan_coordinator_test` (3), `scanner_test` (7) |
+| §19 Register: scan fills the barcode field, explicit Save, confirmation before replacing a code | ✅ | `scanner_test` "form scan fills the barcode and confirms a replacement" |
+| §19 Lookup: known → details; unknown → search or new product with the code prefilled; deleted → cannot be sold | ✅ | `scanner_test` "unknown code offers…", "a deleted item's code cannot be sold" |
+| §19 EAN-13/8, UPC-A/E, Code 128; leading zeros kept; UPC-A ≡ EAN-13 with leading 0 | ✅ | `catalog_domain_test` (barcode forms), `catalog_repository_test` "barcodes" |
+| §19 Manual entry fallback; camera denied/unavailable message | ✅ | `scanner_test` "denied camera shows guidance and typing still works" |
+| §20 Service pricing modes (fixed, per unit, per duration, manual range) with a live example | ✅ | `catalog_domain_test`, `catalog_ui_test` "Halimbawa: 5 pahina = ₱15.00" |
+| §20 Add-on links: required/optional, per unit/per line, bounds, no cycles, no self, no cross-store, no duplicates, inactive target refused | ✅ | `catalog_repository_test` "add-ons" |
+| §20 Pancit Canton 15 + paluto 5 + plate 2 = **₱22.00** | ✅ | `catalog_domain_test`, `catalog_ui_test` "preview: Pancit Canton…" |
+| §20 Printing 3 × 5 = ₱15; charging ₱10/hr × 30 min = ₱5 | ✅ | `catalog_domain_test` (service pricing), `catalog_ui_test` "preview quotes per-duration and typed-amount services" |
+| §20 Packaging charge (sold to the customer) is separate from packaging cost (in the cost); no double counting | ✅ | `catalog_domain_test` (line preview) |
+| §20 Deleting a referenced item: confirmation names the dependents; dependents are retired atomically, with outbox entries; rollback on failure | ✅ | `catalog_repository_test` "deleting a linked service retires its links atomically", "an injected outbox failure rolls the whole delete back", `catalog_ui_test` "delete names the add-ons…" |
+| §21 Deposits: 2 × ₱15 + ₱5 deposit, 1 empty returned = **₱35.00** (sales ₱30, deposits ₱5) | ✅ | `catalog_domain_test`, `catalog_ui_test` "preview: 2 softdrinks…" |
+| §21 Favorites: shared (outbox), ordered, backed up, deleted items hidden and retired, large home shortcut | ✅ | `catalog_repository_test` "favorites", `catalog_ui_test` "favorites…", `app_navigation_test` |
+| §22 GCash fee tiers (fixed / percent with min/max), validation (gaps, overlaps), collection modes | ✅ | `fees_test` (9), `catalog_repository_test` "financial", `catalog_ui_test` "overlapping fee tiers…" |
+| §22 Cash-in 500 + fee 10 → cash +510, wallet −500, revenue 10 | ✅ | `fees_test`, `catalog_ui_test` "cash-in fee…" |
+| §22 Cash-out deducted → cash −490, wallet +500, revenue 10; cash-out separate → cash −490 net | ✅ | `fees_test`, `catalog_ui_test` |
+| §22 No postings, wallet balances, API, credentials or OTP | ✅ none built | `financial/domain/financial_contracts.dart` (types only) |
+| §23 Migration, outbox, backup and l10n for every new entity | ✅ | `migration_test`, `catalog_repository_test`, `backup_restore_test` "round trip keeps v3…" |
+| §23 Filipino terms: Mga Serbisyo, I-scan ang Barcode, Paborito, Dagdag Bayad, Deposito sa Bote, May Dalang Bote, Balot/Lalagyan, Bayad sa Serbisyo, Cash In, Cash Out | ✅ | `app_fil.arb`; widget tests run in Filipino |
+| §23 An already-run migration is never rewritten | ✅ v2 untouched; new v3 step | see "Deviation" below |
+| §24 Regression matrix | ✅ | below |
+| 320 dp + 200% text on new screens; tap-target, label and contrast guidelines | ✅ | `catalog_ui_test` group, `settings_and_accessibility_test` (favorites, scanner) |
+| Performance with mixed kinds and barcode lookup | ✅ | `catalog_1000_test` |
+| CRUD UI pattern (list landing page, ⋮ menu, drawers, one file per action) | ✅ | `catalog/presentation/units/`, `financial/presentation/` |
+| Emulator integration test | ⏭ not run (no emulator; conditional per plan) | — |
+| No APK/AAB, signing or device install | ✅ none done | — |
+
+The Revision 2 matrix (categories, product CRUD, pricing calculator, photos,
+backup/restore, store setup) still holds. Its tests are all part of the
+212 passing tests below.
+
+## Deviation: schema v3 instead of editing v2
+
+The plan describes the new columns and tables as part of "schema v2". Revision
+2 already shipped v2, and the owner committed it (`137488c`), so a phone may
+already have run that migration. §23 forbids rewriting an executed migration.
+The new structures are therefore a **new v2 → v3 step**. A v1 database
+upgrades v1 → v2 → v3 in one open.
+
+## Package changes
+
+| Package | Why | Notes |
+|---|---|---|
+| `mobile_scanner: ^7.5.0` (added with `flutter pub add`) | Offline camera barcode scanning | Android uses the **bundled** ML Kit model `com.google.mlkit:barcode-scanning:17.3.0`, which ships inside the APK. Nothing is downloaded at run time and Google Play services is not needed. The plugin's own manifest declares only `CAMERA`. |
+
+No SDK change and no other upgrades. See known issue 1 about permissions
+that ML Kit's dependencies may add to the **merged** manifest.
 
 ## What was built
 
-- **Store setup** (`features/store/`): a real store is asked for its name once
-  (Day 1 stores too, after the update); rename in Settings. Version-guarded,
-  recorded in the outbox.
-- **Categories** (`category_list_screen`, `category_form_drawer`,
-  `category_delete_dialog`, `CategoryRepository`): case/diacritic-insensitive
-  unique names; deleting a used category moves its products to another
-  category or "Walang kategorya".
-- **Products** (`product_list_screen`, `product_form_drawer`,
-  `product_detail_drawer`, `product_delete_dialog`): search + category chips;
-  form with name, aliases, SKU generator, category, base unit, photo, sizes
-  (amount with g/kg or mL/L pickers, price, barcode) and, in Owner view, cost
-  per size (unknown / per piece / bulk + packaging). Unsaved-changes guard,
-  double-submit guard, below-cost confirmation, readable errors.
-- **Pricing calculator** (`pricing_calculator_drawer`, `domain/pricing.dart`):
-  exact rational maths, markup or margin target, centavo / peso / ₱5 rounding
-  (always up), profit at the suggested and current price. Applies only on
-  "Gamitin ang presyong ito", saves only on I-save.
-- **Photos** (`photo_storage`, `photo_picker`): camera/gallery via
-  `image_picker`, validated and stored in app-private storage.
-- **Backup/restore** (`features/backup/`, `core/session/`): verified zip with
-  manifest and SHA-256 checks; save/open through the system document picker;
-  restore with confirmation, safety copy, journaled swap and startup recovery.
-- **Sync readiness**: every syncable write records outbox entries in the same
-  transaction with a monotonic `sequence`.
+- **Catalog domain** (`features/catalog/domain/`): pure, tested code.
+  - `catalog_kinds`: kinds, stock policies, charge classes.
+  - `units`: exact rational conversion; cross-dimension, zero and overflow
+    are refused.
+  - `service_pricing`: fixed, per unit, per duration in integer minutes,
+    manual range.
+  - `addons`: rules, cycle check, resolution with the variant overriding
+    the product.
+  - `deposits`: container rules, return checks.
+  - `line_preview`: parent + add-ons + deposits → sales, charges, deposits,
+    total. A preview records nothing.
+- **Financial domain** (`features/financial/domain/`):
+  - `fees`: tiers, validation, fee for a principal, previews for each
+    direction and collection mode.
+  - `financial_contracts`: typed future accounting categories only. No ledger
+    tables.
+- **Scanner** (`features/scanner/`):
+  - `BarcodeCodes`: normalization and equivalent forms.
+  - `ScanCoordinator`: pure state machine.
+  - `BarcodeCamera` interface and `MobileScannerCamera` adapter. The adapter
+    has `autoStart` off; lifecycle is handled by the screen, which stops the
+    camera when paused or hidden.
+  - Full-screen scan screen: torch, haptic on lock, "I-type ang barcode" (manual entry), and an
+    error state.
+- **Repositories** (`catalog/data/`, `financial/data/`): units, add-ons,
+  deposits, favorites, financial services.
+  - Every write runs under the `WriteLock`, in one transaction, with
+    version guards.
+  - Outbox entries go through `SyncRecorder`; demo stores are skipped.
+  - `CatalogDependents` retires add-ons, deposits, favorites and service
+    pricing together with a deleted product or size.
+- **Product repository**:
+  - kind, stock policy and charge class fields, and service pricing per size;
+  - `findByBarcode` → active / deleted / unknown;
+  - `countDependents`;
+  - kind filter;
+  - barcode uniqueness across equivalent forms.
+- **UI**:
+  - Product form: kind selector, charge class, pricing mode, unit and
+    manual range, live service example, and a scan button on each barcode
+    field.
+  - Product details: favorite star, add-on section, deposit section,
+    "Silipin ang presyo" (line preview drawer).
+  - Price list: scan button.
+  - Product list: kind chips.
+  - Home: **Paborito** tile, a favorites list with ⋮ (move up/down, remove).
+  - Settings: **Mga Unit** list (standard units view-only, custom units
+    CRUD) and **Bayad sa Cash In / Cash Out** fee configuration with a live preview.
+- **Localization**: about 190 new keys in English and Filipino.
 
-New dependencies (added with `flutter pub add`, no SDK change, no upgrades of
-existing packages): `image_picker`, `file_picker`, `archive`, `crypto`, `path`,
-`path_provider`, `sqlite3`. Their Android manifests add no storage or internet
-permission.
+## Configuration decisions
 
-## Schema diff (v1 → v2)
+- **Kinds**:
+  - Merchandise has no service pricing and keeps a base unit.
+  - Services and charges must have exactly one pricing configuration.
+  - A charge needs a class: packaging, service fee or other.
+  - A charge cannot be priced per duration.
+  - Stock policy defaults to *tracked* for merchandise and *not tracked*
+    for services and charges. Day 3 uses it; nothing deducts stock today.
+- **Units**:
+  - Standard units have deterministic UUID v5 IDs per store, so backup and
+    sync see the same IDs.
+  - Standard units are read-only.
+  - A unit in use can be renamed. Its dimension or factor cannot change, and
+    it cannot be deleted. Create a new unit instead.
+- **Add-ons**:
+  - Links point to an existing size of any kind.
+  - A variant-level link overrides a product-level link to the same target.
+  - Optional add-ons default off unless the owner sets a default quantity.
+  - Add-ons do not expand recursively.
+  - A plate can be a tracked merchandise size, so Day 4 deducts it once.
+- **Packaging**:
+  - Packaging **cost** (Revision 2, in the size cost) is the store's cost.
+  - A packaging **charge** is a separate charge item that the customer pays.
+  - The preview never adds one to the other.
+- **Deposits**:
+  - Configuration and preview only.
+  - No liability, refund or container stock is recorded (Days 3–4).
+- **Favorites**:
+  - Store-shared: recorded in the outbox, included in backup.
+  - Hidden, and retired, when the item or size is deleted.
+- **Fees**:
+  - Tiers must not overlap or leave gaps. Only the last tier may be open.
+  - Percent fees are in basis points, with optional min/max.
+  - Fees round up to the centavo.
+  - Changing a schedule tombstones the old tiers and inserts new ones, which
+    keeps the history clean for future sync.
 
-See [architecture.md](architecture.md#schema-v2-diff-from-v1) for the full table.
-In short: `stores` + version/updated/setup-completed; `app_settings` + last
-backup; **new** `categories` and `product_photos`; `products` + `category_id`
-(composite FK) and `search_text` (legacy `category` text kept);
-`product_variants` + cost columns with CHECKs; `sync_outbox` + unique
-`sequence`. Exported schemas: `mobile/drift_schemas/drift_schema_v1.json`,
-`drift_schema_v2.json`.
+## Schema diff (v2 → v3)
+
+| Table | Change |
+|---|---|
+| `products` | + `kind` (default `merchandise`), `stock_policy` (default `tracked`), `charge_class?`, each with CHECKs |
+| `unit_definitions` | **new**: store-scoped; standard units (`code`) or owner labels (`label`, unique per store, case-insensitive); `dimension`, `factor` > 0 |
+| `service_pricing` | **new**: one per variant; `mode`, `unit_id?`, manual min/max with CHECKs |
+| `addon_links` | **new**: parent product or variant → add-on variant, required, charge per, default/min/max quantity CHECKs, order, active |
+| `deposit_rules` | **new**: per variant; container label, deposit centavos, containers per unit |
+| `favorites` | **new**: per variant, `sort_order` |
+| `financial_services` | **new**: provider label, direction (cash in/out), fee collection, currency, active |
+| `fee_tiers` | **new**: lower/upper centavos, fee mode, fixed / percent bps / min / max with CHECKs |
+| `sync_outbox` | unchanged; new entries use `payload_version` 3 |
+
+All new tables have `store_id`, composite foreign keys to their parents within
+the same store, `version`, timestamps and `deleted_at_utc` tombstones. The
+exported schema is `mobile/drift_schemas/drift_schema_v3.json`.
 
 ## Migration evidence
 
-`test/core/database/migration_test.dart`, all passing:
+`test/core/database/migration_test.dart`; all tests passed in the full run.
 
-1. **Drift SchemaVerifier v1 → v2**: the migrated schema equals a fresh v2
-   schema (tables, columns, indexes, constraints).
-2. **Fresh install** creates v2 directly.
-3. **v1 fixture** (`test/fixtures/v1_fixture.sql`, synthetic data produced
-   from the Day 1 code: 1 real store, settings en/large/owner, 4 products
-   including a soft-deleted one and one with legacy category "Grocery",
-   5 variants, 9 outbox rows) migrates with: same store/device IDs, settings,
-   product and variant rows/versions/tombstones, legacy category kept, costs
-   NULL, outbox rows unchanged and ordered with `sequence` 1…9,
-   `setup_completed_at_utc` NULL, no categories invented, `search_text`
-   filled, `foreign_key_check` and `integrity_check` clean, `user_version` 2,
-   and it reopens cleanly.
-4. **Newer schema** (`user_version` 3) is refused; the file bytes are unchanged.
-5. **Failing upgrade** (a conflicting `categories` table) rolls back to an
-   intact v1 file.
+1. **SchemaVerifier** v1 → v3 and v2 → v3 each produce exactly the fresh v3
+   schema.
+2. **Fresh install** creates v3 directly.
+3. **v1 fixture** keeps identity, settings, prices, tombstones and outbox
+   order. Products become merchandise/tracked, and standard units exist.
+4. **v2 database** (Revision 2 build, synthetic data) upgrades to v3 and keeps
+   categories, costs, photos and the outbox.
+5. A **newer** schema is refused, and the file is unchanged.
+6. A **failing v1 upgrade** rolls back to intact v1.
+7. A **failing v2 → v3 upgrade** rolls back to intact v2.
 
-The database file path is unchanged from Day 1, so updating over Day 1 opens
-and migrates the existing data.
+## Outbox
+
+New entity types: `unit_definition`, `service_pricing`, `addon_link`,
+`deposit_rule`, `favorite`, `financial_service`, `fee_tier`.
+
+- Creates are written parent-first and deletes children-first. Each entry is
+  in the same transaction as its rows.
+- `payload_version` is 3. The product payload adds `kind`, `stock_policy`
+  and `charge_class`.
+- Demo stores write nothing.
+- A delete that fails halfway (injected writer failure) leaves no rows and no
+  outbox entries.
+
+## Backup and restore
+
+The format is unchanged: the v3 tables travel inside `database.sqlite`.
+
+- An older (v2) archive is migrated in staging.
+- Validation now also rejects any row whose `store_id` differs from the
+  archive's store. This covers every store-scoped table, including the new
+  ones.
+- The round-trip test restores units, service pricing, add-ons, deposits,
+  favorites, fee schedules and their outbox entries.
+
+## Expanded regression matrix (§24)
+
+| Area | Covered by |
+|---|---|
+| Day 1 price lookup, navigation, settings, text size | `price_lookup_test`, `app_navigation_test`, `settings_and_accessibility_test` |
+| Revision 2 product/category CRUD, pricing, photos, store setup | `product_crud_test`, `product_repository_test`, `pricing_test`, `product_management_test` |
+| Backup/restore, including interrupted restore | `backup_restore_test`, `backup_ui_test` |
+| Migration v1/v2 → v3, rollback, newer refusal | `migration_test` |
+| Catalog rules (kinds, units, pricing, add-ons, deposits, preview) | `catalog_domain_test`, `catalog_repository_test` |
+| Fees and previews | `fees_test`, `catalog_ui_test` |
+| Scanner coordinator and screens | `scan_coordinator_test`, `scanner_test` |
+| New UI, 320 dp / 200% text, accessibility guidelines | `catalog_ui_test`, `settings_and_accessibility_test` |
+| 1,000 products + 100 services | `catalog_1000_test` |
 
 ## Test results (actually executed)
 
-| Run | Result |
+| Command (in `mobile/`) | Result |
 |---|---|
-| Baseline before Day 2 (`flutter test`) | 50 passed |
-| `dart format lib test integration_test` | done (85 files) |
+| `dart format lib test integration_test` | 133 files, 0 changed |
 | `flutter analyze` | **No issues found** |
-| `flutter test --timeout 90s` (full suite) | **133 passed, 0 failed** (≈ 1 min 26 s) |
-| `integration_test/` on a device | **not run** (no emulator/phone available) |
+| `flutter test --timeout 90s` (full suite, final run) | **212 passed, 0 failed** (≈ 58 s) |
+| `flutter test test/performance/catalog_1000_test.dart` (alone) | passed |
+| `integration_test/` on a device | **not run**: no emulator or phone |
 
-Tests per file: migration 5, identity/settings 6, centavos 5, pricing 18,
-product repository (Day 1) 20, product CRUD 26, backup/restore 15,
-performance 1, widget: navigation 5, price lookup 6, settings/accessibility 7,
-product management 13, backup UI 4 (some tests are parameterized, hence 133).
+Test declarations per file (some are parameterized, so 212 tests run):
 
-Intentional changes to Day 1 tests:
+| Group | Files (declarations) |
+|---|---|
+| Core | migration 7, identity/settings 6, centavos 5 |
+| Catalog and fees | catalog domain 20, catalog repository 21, fees 9, scan coordinator 3 |
+| Products and backup | pricing 18, product repository 20, product CRUD 26, backup/restore 16 |
+| Performance | 1 |
+| Widgets | navigation 5, price lookup 6, settings/accessibility 7, product management 13, backup UI 4, scanner 7, catalog UI 13 |
 
-- `product_repository_test.dart`: invalid input now throws a typed
-  `ProductException` instead of `ArgumentError` (2 expectations), and new
-  outbox entries use `OutboxWriter.payloadVersion` (now 2).
-- `app_navigation_test.dart`: Paninda is available now, so 4 (not 5) tiles are
-  "Hindi pa available"; added "Products tile opens the product list".
-- `test/support/pump_app.dart` gained the Day 2 providers (data paths, store
-  info, session controller) and options for real store, mode and language.
+The Revision 2 baseline was 133 tests.
+
+Intentional test changes:
+
+- Payload-version and schema-version assertions now use the constants.
+- Navigation expects seven tiles, including Paborito.
+- The accessibility guideline test also covers Favorites and the scan screen,
+  with a fake camera.
+- The performance test adds 100 services, barcode lookups and a kind filter.
+
+A bug found and fixed while writing the checklist: the price preview first
+multiplied the rate by the quantity for **every** service. A ₱10/hour service
+for 30 minutes would have shown ₱300. The preview now quotes per-unit,
+per-duration and typed-amount services through `ServiceQuote`, and a new
+widget test covers ₱5.00 and the manual range.
 
 ## Performance observations
 
-`test/performance/catalog_1000_test.dart`, file database on the Windows
-development PC (not a phone), real store with outbox, 1,000 products × 2 sizes,
-5 categories:
+`catalog_1000_test`: file database on the Windows development PC (not a
+phone), real store with outbox. 1,000 products × 2 sizes and 100 services.
 
-| Operation | Time |
-|---|---|
-| Create 1,000 products (1,000 separate transactions, 3,005 outbox rows) | 7,716 ms (≈ 7.7 ms each) |
-| List all, first emission | 20 ms |
-| Search "produkto 99" | 2 ms |
-| Search by barcode | 1 ms |
-| Category filter | 3 ms |
-| Backup archive (snapshot + zip + verify) | 315 ms (archive 3.5 MB) |
-| Restore validation | 128 ms |
+| Operation | Alone | During full suite (first run) |
+|---|---|---|
+| Create 1,000 products (separate transactions) | 12,216 ms | 18,250 ms |
+| Create 100 services (with pricing rows) | 973 ms | 2,295 ms |
+| List all 1,100, first emission | 57 ms | 82 ms |
+| Barcode lookup (scan), known code | 3 ms | 5 ms |
+| Barcode lookup, unknown code | 0 ms | 1 ms |
+| Kind filter (services) | 7 ms | 11 ms |
+| Search "produkto 99" | 3 ms | 6 ms |
+| Category filter | 6 ms | 12 ms |
+| Backup archive (create + verify, 4.1 MB) | 833 ms | 1,010 ms |
+| Restore validation | 244 ms | 367 ms |
 
-Ceilings in the test (list < 2 s, search/filter < 1 s) catch regressions such
-as a missing index. Phone timings will be slower; re-measure on the target
-phone during manual testing. The test can be skipped with
-`flutter test --exclude-tags performance`.
+- Creating products is slower than in Revision 2 (7.7 s then). Each create now
+  also validates kind and pricing, checks equivalent barcode forms and writes
+  more rows. A future bulk import should use one transaction.
+- Reads stayed in the milliseconds.
+- New ceilings: barcode lookup < 200 ms, kind filter < 1 s.
+- Phone timings will be slower; re-measure them on the target phone.
 
 ## Known issues and limitations
 
-1. **Plan arithmetic discrepancy**: the plan's example says ₱350 ÷ 5,000 mL ×
-   250 mL + ₱2 packaging = ₱19.00, but that equals **₱19.50**. The plan's later
-   figures (₱22.80, ₱23.75, ₱4.00 profit, 17.39%) follow from ₱19.00 (i.e.
-   ₱1.50 packaging). Both cases are tested; the app computes ₱19.50 for the
-   literal inputs. Please confirm which example was intended.
-2. **Old photo files are kept** for a real store after a photo is replaced or
-   removed, because pending outbox entries still reference them. A cleanup
-   after sync acknowledgement is needed once sync exists.
-3. **Restore only accepts backups of the same store** (and the same demo/real
-   profile). Moving data to a new phone with a different store ID is not
-   supported yet.
-4. **Backups are not encrypted**; the UI warns about this.
-5. **SKUs and barcodes of deleted products stay reserved** (by design, for
-   future sync); the error message says "or was used by a deleted product".
-6. The **app-level reopen after restore** (`TindaKoRoot.replaceData`) is
-   covered by the journal tests and a widget test with a fake session
-   controller, not by an end-to-end on-device run.
-7. Camera, gallery and the system save/open screens were **not exercised on a
-   device**; `file_picker` behavior on the target Android version needs the
-   manual checklist.
-8. Search folds Latin diacritics in Dart; the precomputed `search_text` is
-   rebuilt on every product write. Products imported by other means (none
-   exist yet) would need `rebuildSearchText()`.
-9. Creating products one by one costs ≈ 8 ms each on the PC; a future bulk
-   import should batch them in one transaction.
+1. **Merged-manifest permissions are not verified.** The main manifest
+   declares no permission. mobile_scanner declares `CAMERA`, which is needed.
+   ML Kit's telemetry transport library (`transport-backend-cct`) is a likely
+   transitive dependency. Its manifest, seen in the local Gradle cache,
+   declares `INTERNET` and `ACCESS_NETWORK_STATE`, so the **merged release
+   manifest may include them**.
+   - The app makes no network calls, and scanning works offline.
+   - No Gradle/APK build was run, so this was not confirmed.
+   - To confirm, after building, run
+     `aapt dump permissions build\app\outputs\flutter-apk\app-release.apk`.
+   - Proposed fix (not applied): a release-only manifest overlay with
+     `tools:node="remove"` for those two permissions.
+2. **Optical decoding is not tested by automation.** The tests drive the
+   coordinator and screens through a fake camera. Real scans of EAN-13, UPC-A,
+   UPC-E, EAN-8 and Code 128 labels, low light, the torch, and camera
+   permission prompts need the phone checklist.
+3. The bundled ML Kit model **increases APK size**. It was not measured,
+   because no APK was built.
+4. **Deposits, add-ons, packaging charges and fees are configuration and
+   preview only.** Nothing is sold, refunded, deducted or posted.
+5. Units in use cannot change dimension or factor. The owner must create a
+   new unit and re-point the prices.
+6. The Revision 2 items still apply:
+   - the pricing example ₱19.00 vs ₱19.50 is unresolved;
+   - old photo files are kept until sync exists;
+   - restore works only for the same store;
+   - backups are not encrypted;
+   - deleted SKUs and barcodes stay reserved.
+
+## Unresolved decisions for the owner
+
+- Remove `INTERNET` / `ACCESS_NETWORK_STATE` from the release manifest if they
+  appear (known issue 1)?
+- Pricing example: ₱19.00 or ₱19.50 (from Revision 2)?
+- Store policy for an empty bottle returned without proof of deposit (Day 4).
+- Is the GCash fee rounding (always up to the centavo) what the store wants?
+
+## Pending owner validation (on a phone)
+
+See [day-02-manual-test-checklist.md](day-02-manual-test-checklist.md):
+
+- optical scans of real labels, including leading zeros and UPC/EAN pairs;
+- camera permission deny/allow;
+- the bottle deposit preview;
+- the service calculations;
+- the fee previews;
+- favorites;
+- update over a Revision 2 install (v2 → v3);
+- backup/restore with v3 data.
+
+## Deferred financial ledger boundaries
+
+| Day | Scope |
+|---|---|
+| Day 2 (this) | Fee configuration, pure fee maths and previews, typed contracts only. No ledger tables, balances, postings, references, API, credentials or OTP. |
+| Day 3 | Container (full/empty) stock and service supplies. |
+| Day 4 | Sales with deposit liabilities and refunds, using rate snapshots, refundable quantity, no double refunds and atomic reversal. Manual GCash *payment* recording. |
+| Day 6 | GCash cash-in/out transactions with manual confirmation. Snapshots of principal, fee, mode and provider fee. Cash and wallet ledgers with insufficient-funds checks, reversals and reconciliation. Provider fees are expenses. |
 
 ## Git status (not committed)
 
-Modified (31): app, database (tables, app_database, generated code, profile),
-identity, money, providers, routing, outbox writer, home, products (demo
-catalog, repository, models, price list/providers, detail drawer), settings
-screen, l10n (ARB + generated), `main.dart`, `pubspec.yaml/lock`, 4 test files,
-`README.md`, `docs/architecture.md`.
+- **Modified (39)**:
+  - database (tables, app_database + generated code, identity);
+  - routing and app modules;
+  - outbox writer;
+  - backup service;
+  - home screen;
+  - products (repository, payloads, models, errors, price list, form,
+    detail, delete dialog, list, providers, error text);
+  - settings screen;
+  - l10n (ARB + generated);
+  - `pubspec.yaml` / `pubspec.lock`;
+  - 7 test files;
+  - `README.md`, `docs/architecture.md`, `docs/day-02-manual-test-checklist.md`
+    and this summary.
+- **New**:
+  - `lib/features/catalog/`, `lib/features/financial/`,
+    `lib/features/scanner/`;
+  - `lib/core/database/standard_units.dart`;
+  - `drift_schemas/drift_schema_v3.json`;
+  - `test/generated_migrations/schema_v3.dart`;
+  - tests: `test/features/catalog/`, `test/features/financial/`,
+    `test/features/scanner/`, `test/widgets/scanner_test.dart`,
+    `test/widgets/catalog_ui_test.dart`, `test/support/fake_camera.dart`;
+  - the Revision 3 plan.
+- No databases, photos, backups, APKs or keystores are in the working tree.
 
-New: `mobile/dart_test.yaml`, `mobile/drift_schemas/`, `lib/root.dart`,
-`lib/core/session/`, `lib/core/text/`, `lib/core/sync/sync_recorder.dart`,
-`lib/core/widgets/{confirm_dialog,side_drawer}.dart`, `lib/features/backup/`,
-`lib/features/store/`, products domain/data/presentation files, tests
-(`migration_test`, `pricing_test`, `product_crud_test`, `backup_restore_test`,
-`catalog_1000_test`, `product_management_test`, `backup_ui_test`,
-`test/fixtures/`, `test/generated_migrations/`), this summary and the Day 2
-manual checklist. The two Day 2 plan documents are also untracked.
-
-No databases, photos, backups, APKs or keystores are in the working tree.
-
-Proposed commit (**not executed**, awaiting approval):
+Proposed commit (**not executed**; awaiting approval):
 
 ```text
-feat: add offline product management and pricing
+feat: add offline product and service catalog
 ```
 
-## Recommendations for Day 3 (inventory) — not started
+## Recommendations for Day 3 (inventory), not started
 
-- Add the stock **movement ledger** (receive, adjust, sale placeholder) as
-  immutable rows with outbox entries; derive on-hand quantity from it.
-- Reuse the per-size base quantities for "Dagdag Stock" (e.g. receive 5 L,
-  sell 250 mL portions).
-- Run the Day 2 manual checklist on the target phone first, especially the
-  update-over-Day-1 path, photos and backup/restore.
-- Decide on the pricing example (₱19.00 vs ₱19.50) and on cross-store restore
-  (new phone) before real-store use.
-- Plan a photo cleanup policy that runs after a future sync acknowledgement.
+- Run the phone checklist first, especially scanning, the v2 → v3 update and
+  backup/restore.
+- Build the stock ledger on `stock_policy`: only *tracked* items get
+  movements. Use barcode-assisted stock entry through the same
+  `BarcodeCamera` adapter.
+- Model full/empty containers for deposit items, and service supplies (for
+  example, a plate consumed by paluto) as explicit movements, never inferred
+  balances.
+- Decide the merged-manifest permission question before any real-store build.

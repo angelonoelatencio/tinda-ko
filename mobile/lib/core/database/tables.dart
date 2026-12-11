@@ -139,6 +139,31 @@ class Products extends Table {
   /// Derived data; never synced.
   TextColumn get searchText => text().withDefault(const Constant(''))();
 
+  // ---- Added in schema v3: sellable classification ----
+  /// `merchandise`, `service` or `charge`. v1/v2 rows become merchandise.
+  TextColumn get kind => text()
+      .withDefault(const Constant('merchandise'))
+      .check(kind.isIn(const ['merchandise', 'service', 'charge']))();
+
+  /// `tracked`, `bulk_shared`, `prepared`, `untracked` or `optional_supplies`.
+  /// Metadata only on Day 2: no stock is counted or deducted.
+  TextColumn get stockPolicy => text()
+      .withDefault(const Constant('tracked'))
+      .check(
+        stockPolicy.isIn(const [
+          'tracked',
+          'bulk_shared',
+          'prepared',
+          'untracked',
+          'optional_supplies',
+        ]),
+      )();
+
+  /// For `charge` items only: `packaging` (non-refundable container fee) or
+  /// `other`. Refundable bottle deposits are NOT charges; see [DepositRules].
+  TextColumn get chargeClass =>
+      text().nullable().check(chargeClass.isIn(const ['packaging', 'other']))();
+
   @override
   Set<Column> get primaryKey => {id};
 
@@ -161,6 +186,12 @@ class Products extends Table {
 /// movement ledger.
 @TableIndex(name: 'ix_variants_product', columns: {#productId})
 @TableIndex(name: 'ix_variants_store', columns: {#storeId})
+// v3: target of composite store-consistent FKs (add-ons, deposits, favorites).
+@TableIndex(
+  name: 'ux_variants_id_store',
+  columns: {#id, #storeId},
+  unique: true,
+)
 @TableIndex.sql(
   'CREATE UNIQUE INDEX ux_variants_store_barcode '
   'ON product_variants (store_id, barcode) WHERE barcode IS NOT NULL',
@@ -245,6 +276,281 @@ class ProductPhotos extends Table {
   @override
   List<String> get customConstraints => [
     'FOREIGN KEY (product_id, store_id) REFERENCES products (id, store_id)',
+  ];
+}
+
+// ======================= Schema v3 (Day 2, revision 3) =======================
+
+/// Store-scoped unit of measure (v3). Standard units have a [code] and
+/// deterministic IDs per store; owner units have a [label]. [factor] is the
+/// exact number of base units (piece, gram, mL, minute) in one unit.
+@TableIndex(name: 'ix_units_store', columns: {#storeId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_units_store_code '
+  'ON unit_definitions (store_id, code) WHERE code IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_units_store_label '
+  'ON unit_definitions (store_id, normalized_label) '
+  'WHERE normalized_label IS NOT NULL AND deleted_at_utc IS NULL',
+)
+class UnitDefinitions extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+
+  /// Standard unit key (`piece`, `pack`, `hour`, …); NULL for owner units.
+  TextColumn get code => text().nullable()();
+
+  /// Owner-defined label; NULL for standard units (localized in the app).
+  TextColumn get label => text().nullable().withLength(min: 1, max: 40)();
+  TextColumn get normalizedLabel => text().nullable()();
+
+  /// `count`, `mass`, `volume` or `time`.
+  TextColumn get dimension =>
+      text().check(dimension.isIn(const ['count', 'mass', 'volume', 'time']))();
+
+  /// Base units per one of this unit (kg = 1000 g, hour = 60 minutes).
+  IntColumn get factor => integer().check(factor.isBiggerThanValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((code IS NULL) <> (label IS NULL))',
+  ];
+}
+
+/// How a service or charge variant is priced (v3). The rate is the
+/// variant's `selling_price_centavos` per one [unitId] (or per session).
+@DataClassName('ServicePricingRow')
+@TableIndex(name: 'ix_service_pricing_unit', columns: {#unitId})
+class ServicePricing extends Table {
+  TextColumn get variantId => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+
+  /// `fixed`, `per_quantity`, `per_duration` or `manual`.
+  TextColumn get mode => text().check(
+    mode.isIn(const ['fixed', 'per_quantity', 'per_duration', 'manual']),
+  )();
+
+  /// Required for per_quantity (count unit) and per_duration (time unit).
+  TextColumn get unitId => text().nullable()();
+
+  /// Bounds for `manual` amounts (inclusive). Never negative.
+  IntColumn get manualMinCentavos =>
+      integer().nullable().check(manualMinCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get manualMaxCentavos =>
+      integer().nullable().check(manualMaxCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {variantId};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'FOREIGN KEY (unit_id, store_id) '
+        'REFERENCES unit_definitions (id, store_id)',
+    'CHECK (manual_min_centavos IS NULL OR manual_max_centavos IS NULL '
+        'OR manual_min_centavos <= manual_max_centavos)',
+  ];
+}
+
+/// Add-on link (v3): selling [parentProductId] (or only [parentVariantId])
+/// may include [addonVariantId], e.g. Pancit Canton + paluto + plate.
+/// A variant-level link overrides a product-level link to the same add-on.
+@TableIndex(name: 'ix_addons_parent', columns: {#parentProductId})
+@TableIndex(name: 'ix_addons_target', columns: {#addonVariantId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_addons_active '
+  "ON addon_links (parent_product_id, COALESCE(parent_variant_id, ''), "
+  'addon_variant_id) WHERE deleted_at_utc IS NULL',
+)
+class AddonLinks extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get parentProductId => text()();
+  TextColumn get parentVariantId => text().nullable()();
+  TextColumn get addonVariantId => text()();
+  BoolColumn get required => boolean().withDefault(const Constant(false))();
+
+  /// `unit` (per parent unit sold) or `line` (once per cart line).
+  TextColumn get chargePer =>
+      text().check(chargePer.isIn(const ['unit', 'line']))();
+  IntColumn get defaultQuantity =>
+      integer().check(defaultQuantity.isBiggerOrEqualValue(0))();
+  IntColumn get minQuantity =>
+      integer().check(minQuantity.isBiggerOrEqualValue(0))();
+  IntColumn get maxQuantity =>
+      integer().check(maxQuantity.isBiggerThanValue(0))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (parent_product_id, store_id) '
+        'REFERENCES products (id, store_id)',
+    'FOREIGN KEY (parent_variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'FOREIGN KEY (addon_variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'CHECK (min_quantity <= default_quantity '
+        'AND default_quantity <= max_quantity)',
+    'CHECK (required = 0 OR min_quantity >= 1)',
+  ];
+}
+
+/// Refundable container deposit (v3), e.g. ₱5 per softdrink bottle.
+/// Configuration only on Day 2: no liability or refund is recorded.
+@DataClassName('DepositRuleRow')
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_deposits_active_variant '
+  'ON deposit_rules (variant_id) WHERE deleted_at_utc IS NULL',
+)
+class DepositRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get variantId => text()();
+  TextColumn get containerLabel => text().withLength(min: 1, max: 60)();
+  IntColumn get depositCentavos =>
+      integer().check(depositCentavos.isBiggerThanValue(0))();
+  IntColumn get containersPerUnit =>
+      integer().check(containersPerUnit.isBiggerThanValue(0))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+  ];
+}
+
+/// Quick-access favorite (v3). Store-shared, so it is synced and backed up.
+@TableIndex(name: 'ix_favorites_store_order', columns: {#storeId, #sortOrder})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_favorites_active_variant '
+  'ON favorites (store_id, variant_id) WHERE deleted_at_utc IS NULL',
+)
+class Favorites extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get variantId => text()();
+  IntColumn get sortOrder => integer()();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+  ];
+}
+
+/// Financial service configuration (v3), e.g. GCash cash-in. Fee rules only:
+/// no transfers, balances or postings exist before Day 6.
+@TableIndex(name: 'ix_fin_services_store', columns: {#storeId})
+class FinancialServices extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get providerLabel => text().withLength(min: 1, max: 60)();
+
+  /// `cash_in` or `cash_out`.
+  TextColumn get direction =>
+      text().check(direction.isIn(const ['cash_in', 'cash_out']))();
+
+  /// `added` (cash-in: customer pays principal + fee), `deducted`
+  /// (cash-out: fee taken from payout) or `separate` (fee paid in cash).
+  TextColumn get feeCollection => text().check(
+    feeCollection.isIn(const ['added', 'deducted', 'separate']),
+  )();
+  TextColumn get currency =>
+      text().withDefault(const Constant('PHP')).check(currency.equals('PHP'))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+}
+
+/// One fee bracket of a financial service (v3). Bounds are inclusive
+/// centavos; [upperCentavos] NULL = open-ended final tier.
+@DataClassName('FeeTierRow')
+@TableIndex(name: 'ix_fee_tiers_service', columns: {#serviceId})
+class FeeTiers extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get serviceId => text()();
+  IntColumn get lowerCentavos =>
+      integer().check(lowerCentavos.isBiggerThanValue(0))();
+  IntColumn get upperCentavos => integer().nullable()();
+
+  /// `fixed` or `percent`.
+  TextColumn get feeMode =>
+      text().check(feeMode.isIn(const ['fixed', 'percent']))();
+  IntColumn get fixedCentavos =>
+      integer().nullable().check(fixedCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get percentBps =>
+      integer().nullable().check(percentBps.isBetweenValues(0, 10000))();
+  IntColumn get minFeeCentavos =>
+      integer().nullable().check(minFeeCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get maxFeeCentavos =>
+      integer().nullable().check(maxFeeCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get version => integer().check(version.isBiggerOrEqualValue(1))();
+  IntColumn get deletedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (service_id, store_id) '
+        'REFERENCES financial_services (id, store_id)',
+    'CHECK (upper_centavos IS NULL OR upper_centavos >= lower_centavos)',
+    "CHECK ((fee_mode = 'fixed' AND fixed_centavos IS NOT NULL) "
+        "OR (fee_mode = 'percent' AND percent_bps IS NOT NULL))",
   ];
 }
 

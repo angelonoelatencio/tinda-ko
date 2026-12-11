@@ -74,6 +74,8 @@ class IdentityService {
       await _db
           .into(_db.appSettings)
           .insert(AppSettingsCompanion.insert(storeId: storeId));
+      // v3 reference units (deterministic IDs; not outbox data).
+      await _db.ensureStandardUnits(storeId, now);
 
       return LocalIdentity(
         storeId: storeId,

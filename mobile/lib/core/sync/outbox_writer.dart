@@ -14,6 +14,15 @@ abstract final class SyncEntityType {
 
   /// Photo metadata only; the image bytes are never put in the outbox.
   static const productPhoto = 'product_photo';
+
+  // v3 catalog configuration.
+  static const unitDefinition = 'unit_definition';
+  static const servicePricing = 'service_pricing';
+  static const addonLink = 'addon_link';
+  static const depositRule = 'deposit_rule';
+  static const favorite = 'favorite';
+  static const financialService = 'financial_service';
+  static const feeTier = 'fee_tier';
 }
 
 /// Operation types recorded in the outbox.
@@ -46,8 +55,9 @@ class OutboxWriter {
 
   /// Payload schema version for the JSON written by this app version.
   /// v1: Day 1 product/variant payloads. v2 adds category, store, photo and
-  /// variant cost fields; v1 fields keep their meaning.
-  static const payloadVersion = 2;
+  /// variant cost fields; v3 adds product kind/stock policy/charge class and
+  /// the v3 catalog entities. Earlier fields keep their meaning.
+  static const payloadVersion = 3;
 
   Future<void> enqueue(
     AppDatabase db, {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../catalog/domain/catalog_kinds.dart';
 import '../data/category_repository.dart';
 import '../data/photo_picker.dart';
 import '../data/photo_storage.dart';
@@ -42,29 +43,53 @@ final productDetailProvider = StreamProvider.autoDispose
       (ref, id) => ref.watch(productRepositoryProvider).watchProduct(id),
     );
 
-/// Product list screen state: search text and category filter.
+/// Product list screen state: search text, category and type filters.
 class ProductListQuery {
-  const ProductListQuery({this.text = '', this.filter = CategoryFilter.all});
+  const ProductListQuery({
+    this.text = '',
+    this.filter = CategoryFilter.all,
+    this.kind,
+  });
   final String text;
   final CategoryFilter filter;
 
-  @override
-  bool operator ==(Object other) =>
-      other is ProductListQuery && other.text == text && other.filter == filter;
+  /// null = all types.
+  final SellableKind? kind;
+
+  bool get isUnfiltered => filter.isAll && kind == null;
 
   @override
-  int get hashCode => Object.hash(text, filter);
+  bool operator ==(Object other) =>
+      other is ProductListQuery &&
+      other.text == text &&
+      other.filter == filter &&
+      other.kind == kind;
+
+  @override
+  int get hashCode => Object.hash(text, filter, kind);
 }
 
 class ProductListQueryNotifier extends Notifier<ProductListQuery> {
   @override
   ProductListQuery build() => const ProductListQuery();
 
-  void setText(String text) =>
-      state = ProductListQuery(text: text, filter: state.filter);
+  void setText(String text) => state = ProductListQuery(
+    text: text,
+    filter: state.filter,
+    kind: state.kind,
+  );
 
-  void setFilter(CategoryFilter filter) =>
-      state = ProductListQuery(text: state.text, filter: filter);
+  void setFilter(CategoryFilter filter) => state = ProductListQuery(
+    text: state.text,
+    filter: filter,
+    kind: state.kind,
+  );
+
+  void setKind(SellableKind? kind) => state = ProductListQuery(
+    text: state.text,
+    filter: state.filter,
+    kind: kind,
+  );
 }
 
 final productListQueryProvider =
@@ -78,5 +103,9 @@ final productListProvider = StreamProvider.autoDispose<List<ProductPriceView>>((
   final q = ref.watch(productListQueryProvider);
   return ref
       .watch(productRepositoryProvider)
-      .watchPriceViews(q.text, filter: q.filter);
+      .watchPriceViews(
+        q.text,
+        filter: q.filter,
+        kinds: q.kind == null ? null : {q.kind!},
+      );
 });

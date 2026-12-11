@@ -450,6 +450,25 @@ class BackupService {
       if (stores.length != 1) {
         throw const BackupException(BackupError.corruptDatabase, 'stores');
       }
+      // Every store-scoped row must belong to the archive's one store
+      // (tables a v2 archive does not have yet are skipped).
+      final storeId = stores.first['id'] as String;
+      final existing = {
+        for (final r in db.select(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        ))
+          r['name'] as String,
+      };
+      for (final table in _storeScopedTables) {
+        if (!existing.contains(table)) continue;
+        final foreign = db.select(
+          'SELECT 1 FROM "$table" WHERE store_id <> ? LIMIT 1',
+          [storeId],
+        );
+        if (foreign.isNotEmpty) {
+          throw BackupException(BackupError.corruptDatabase, 'store $table');
+        }
+      }
       return (
         schemaVersion:
             db.select('PRAGMA user_version').first.values.first! as int,
@@ -667,3 +686,18 @@ Future<void> recordBackupExported(
     lastBackupFileName: Value(fileName),
   ),
 );
+
+/// Tables whose rows carry a `store_id` that must match the archive's store.
+const _storeScopedTables = [
+  'categories',
+  'products',
+  'product_variants',
+  'product_photos',
+  'unit_definitions',
+  'service_pricing',
+  'addon_links',
+  'deposit_rules',
+  'favorites',
+  'financial_services',
+  'fee_tiers',
+];

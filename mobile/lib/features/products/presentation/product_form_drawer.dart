@@ -7,6 +7,12 @@ import '../../../core/money/centavos.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../catalog/domain/catalog_kinds.dart';
+import '../../catalog/domain/service_pricing.dart';
+import '../../catalog/domain/units.dart';
+import '../../catalog/presentation/catalog_labels.dart';
+import '../../catalog/presentation/catalog_providers.dart';
+import '../../scanner/presentation/barcode_scan_screen.dart';
 import '../../settings/domain/app_preferences.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../data/photo_picker.dart';
@@ -25,9 +31,20 @@ import 'product_providers.dart';
 /// Create (no [existing]) or edit a product with its sizes, prices, costs
 /// and photo. Nothing is written until "I-save".
 class ProductFormDrawer extends ConsumerStatefulWidget {
-  const ProductFormDrawer({this.existing, super.key});
+  const ProductFormDrawer({
+    this.existing,
+    this.initialBarcode,
+    this.initialKind,
+    super.key,
+  });
 
   final ProductDetail? existing;
+
+  /// Prefills the first size's barcode (new product from a scan).
+  final String? initialBarcode;
+
+  /// Starts a new item as a service or charge.
+  final SellableKind? initialKind;
 
   @override
   ConsumerState<ProductFormDrawer> createState() => _ProductFormDrawerState();
@@ -46,8 +63,12 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
   late final List<_VariantDraft> _variants = [
     for (final v in widget.existing?.variants ?? const <VariantDetail>[])
       _VariantDraft.from(v, widget.existing!.baseUnit),
-    if (widget.existing == null) _VariantDraft.empty(BaseUnit.piece),
+    if (widget.existing == null)
+      _VariantDraft.empty(BaseUnit.piece, barcode: widget.initialBarcode ?? ''),
   ];
+  late SellableKind _kind =
+      widget.existing?.kind ?? widget.initialKind ?? SellableKind.merchandise;
+  late ChargeClass? _chargeClass = widget.existing?.chargeClass;
 
   _PhotoAction _photoAction = _PhotoAction.keep;
   Uint8List? _photoBytes;
@@ -64,6 +85,7 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
   @override
   void initState() {
     super.initState();
+    if (_kind != SellableKind.merchandise) _applyKindDefaults();
     _initial = _snapshot();
     _recoverLostPhoto();
   }
@@ -96,6 +118,8 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
     _sku.text,
     _categoryId,
     _baseUnit.code,
+    _kind.code,
+    _chargeClass?.code,
     for (final v in _variants) v.snapshot(),
   ].join('\u0001');
 
@@ -181,22 +205,65 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
     });
   }
 
+  bool get _merch => _kind == SellableKind.merchandise;
+
+  /// Services and charges are sold per use: one piece, priced by a rule.
+  void _applyKindDefaults() {
+    _baseUnit = BaseUnit.piece;
+    for (final v in _variants) {
+      v.resetUnits(BaseUnit.piece);
+      if (v.qty.text.trim().isEmpty) v.qty.text = '1';
+    }
+  }
+
+  void _setKind(SellableKind kind) => setState(() {
+    _kind = kind;
+    if (!_merch) _applyKindDefaults();
+    if (kind != SellableKind.charge) _chargeClass = null;
+  });
+
+  Future<void> _scanInto(_VariantDraft v) async {
+    final l10n = AppLocalizations.of(context);
+    final code = await scanBarcode(context);
+    if (code == null || !mounted) return;
+    final old = v.barcode.text.trim();
+    if (old.isNotEmpty && old != code) {
+      final ok = await showConfirmDialog(
+        context,
+        title: l10n.scanReplaceTitle,
+        body: l10n.scanReplaceBody(old, code),
+        confirmLabel: l10n.replaceAction,
+        cancelLabel: l10n.keepEditing,
+      );
+      if (!ok || !mounted) return;
+    }
+    // Filled in only; written on Save like any other edit.
+    setState(() => v.barcode.text = code);
+  }
+
   ProductInput _input() => ProductInput(
     name: _name.text,
     alias: _aliases.text,
     sku: _sku.text,
     categoryId: _categoryId,
-    baseUnit: _baseUnit,
+    baseUnit: _merch ? _baseUnit : BaseUnit.piece,
+    kind: _kind,
+    // Keep the owner's stock policy unless the type changed.
+    stockPolicy: widget.existing?.kind == _kind
+        ? widget.existing!.stockPolicy
+        : null,
+    chargeClass: _kind == SellableKind.charge ? _chargeClass : null,
     variants: [
       for (final v in _variants)
         VariantInput(
           id: v.id,
           expectedVersion: v.version,
           label: v.label.text,
-          baseQuantity: v.unit.parse(v.qty.text)!,
+          baseQuantity: _merch ? v.unit.parse(v.qty.text)! : 1,
           sellingPriceCentavos: Centavos.tryParsePeso(v.price.text)!,
-          barcode: v.barcode.text,
+          barcode: _kind == SellableKind.service ? null : v.barcode.text,
           cost: v.cost(),
+          pricing: _merch ? null : v.pricing(),
         ),
     ],
   );
@@ -287,6 +354,7 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
     final owner =
         ref.watch(currentPreferencesProvider).mode == DisplayMode.owner;
     final categories = ref.watch(categoriesProvider).value ?? const [];
+    final units = ref.watch(unitsProvider).value ?? const <UnitDef>[];
     final validCategory =
         _categoryId == null || categories.any((c) => c.id == _categoryId);
     final existingPhoto = widget.existing?.photo?.relativePath;
@@ -337,6 +405,51 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
                     controller: _aliases,
                     decoration: InputDecoration(labelText: l10n.fieldAliases),
                   ),
+                  const SizedBox(height: 12),
+                  Text(l10n.fieldKind, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  SegmentedButton<SellableKind>(
+                    key: const Key('field-kind'),
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final k in SellableKind.values)
+                        ButtonSegment(
+                          value: k,
+                          label: Text(kindLabel(l10n, k)),
+                        ),
+                    ],
+                    selected: {_kind},
+                    onSelectionChanged: (s) => _setKind(s.single),
+                  ),
+                  if (_kind == SellableKind.charge) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<ChargeClass>(
+                      key: const Key('field-charge-class'),
+                      initialValue: _chargeClass,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldChargeClass,
+                      ),
+                      items: [
+                        for (final c in ChargeClass.values)
+                          DropdownMenuItem(
+                            value: c,
+                            child: Text(chargeClassLabel(l10n, c)),
+                          ),
+                      ],
+                      validator: (c) =>
+                          c == null ? l10n.errInvalidChargeClass : null,
+                      onChanged: (c) => setState(() => _chargeClass = c),
+                    ),
+                    if (_chargeClass == ChargeClass.packaging)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.packagingChargeNote,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                  ],
                   const SizedBox(height: 12),
                   TextFormField(
                     key: const Key('field-sku'),
@@ -394,25 +507,28 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
                       label: Text(l10n.addCategory),
                     ),
                   ),
-                  DropdownButtonFormField<BaseUnit>(
-                    key: const Key('field-base-unit'),
-                    initialValue: _baseUnit,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.fieldBaseUnit),
-                    items: [
-                      for (final u in BaseUnit.values)
-                        DropdownMenuItem(
-                          value: u,
-                          child: Text(unitLabel(l10n, u)),
-                        ),
-                    ],
-                    onChanged: (u) => setState(() {
-                      _baseUnit = u!;
-                      for (final v in _variants) {
-                        v.resetUnits(u);
-                      }
-                    }),
-                  ),
+                  if (_merch)
+                    DropdownButtonFormField<BaseUnit>(
+                      key: const Key('field-base-unit'),
+                      initialValue: _baseUnit,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldBaseUnit,
+                      ),
+                      items: [
+                        for (final u in BaseUnit.values)
+                          DropdownMenuItem(
+                            value: u,
+                            child: Text(unitLabel(l10n, u)),
+                          ),
+                      ],
+                      onChanged: (u) => setState(() {
+                        _baseUnit = u!;
+                        for (final v in _variants) {
+                          v.resetUnits(u);
+                        }
+                      }),
+                    ),
                   const Divider(height: 32),
                   Semantics(
                     header: true,
@@ -489,6 +605,9 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
                       index: i,
                       draft: v,
                       baseUnit: _baseUnit,
+                      kind: _kind,
+                      units: units,
+                      onScan: () => _scanInto(v),
                       owner: owner,
                       canRemove: _variants.length > 1,
                       onChanged: () => setState(() {}),
@@ -500,9 +619,11 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     key: const Key('add-variant'),
-                    onPressed: () => setState(
-                      () => _variants.add(_VariantDraft.empty(_baseUnit)),
-                    ),
+                    onPressed: () => setState(() {
+                      final d = _VariantDraft.empty(_baseUnit);
+                      if (!_merch) d.qty.text = '1';
+                      _variants.add(d);
+                    }),
                     icon: const Icon(Icons.add),
                     label: Text(l10n.addVariant),
                   ),
@@ -559,10 +680,12 @@ class _VariantDraft {
        price = TextEditingController(text: price),
        barcode = TextEditingController(text: barcode);
 
-  factory _VariantDraft.empty(BaseUnit base) => _VariantDraft._(
-    unit: QuantityUnit.forBase(base).first,
-    bulkUnit: QuantityUnit.forBase(base).last,
-  );
+  factory _VariantDraft.empty(BaseUnit base, {String barcode = ''}) =>
+      _VariantDraft._(
+        unit: QuantityUnit.forBase(base).first,
+        bulkUnit: QuantityUnit.forBase(base).last,
+        barcode: barcode,
+      );
 
   factory _VariantDraft.from(VariantDetail v, BaseUnit base) {
     final unit = QuantityUnit.bestFor(base, v.baseQuantity);
@@ -577,6 +700,14 @@ class _VariantDraft {
       barcode: v.barcode ?? '',
     );
     if (v.cost != null) d.applyCost(v.cost!, base);
+    final pricing = v.pricing;
+    if (pricing != null) {
+      d.pricingMode = pricing.mode;
+      d.pricingUnitId = pricing.unitId;
+      String money(int? c) => c == null ? '' : Centavos.toInputText(c);
+      d.manualMin.text = money(pricing.manualMinCentavos);
+      d.manualMax.text = money(pricing.manualMaxCentavos);
+    }
     return d;
   }
 
@@ -596,6 +727,26 @@ class _VariantDraft {
   final bulkQty = TextEditingController();
   final packaging = TextEditingController();
   QuantityUnit bulkUnit;
+
+  // Service/charge pricing (unused for merchandise).
+  ServicePricingMode pricingMode = ServicePricingMode.fixed;
+  String? pricingUnitId;
+  final manualMin = TextEditingController();
+  final manualMax = TextEditingController();
+
+  static int? _optionalMoney(TextEditingController c) =>
+      c.text.trim().isEmpty ? null : Centavos.tryParsePeso(c.text);
+
+  ServicePricingConfig pricing() => ServicePricingConfig(
+    mode: pricingMode,
+    unitId: pricingMode.needsUnit ? pricingUnitId : null,
+    manualMinCentavos: pricingMode == ServicePricingMode.manual
+        ? _optionalMoney(manualMin)
+        : null,
+    manualMaxCentavos: pricingMode == ServicePricingMode.manual
+        ? _optionalMoney(manualMax)
+        : null,
+  );
 
   void applyCost(VariantCost c, BaseUnit base) {
     costMode = c.mode;
@@ -645,6 +796,10 @@ class _VariantDraft {
     bulkQty.text,
     bulkUnit.name,
     packaging.text,
+    pricingMode.code,
+    pricingUnitId,
+    manualMin.text,
+    manualMax.text,
   ].join('\u0002');
 
   void dispose() {
@@ -657,6 +812,8 @@ class _VariantDraft {
       bulkCost,
       bulkQty,
       packaging,
+      manualMin,
+      manualMax,
     ]) {
       c.dispose();
     }
@@ -668,6 +825,9 @@ class _VariantEditor extends StatelessWidget {
     required this.index,
     required this.draft,
     required this.baseUnit,
+    required this.kind,
+    required this.units,
+    required this.onScan,
     required this.owner,
     required this.canRemove,
     required this.onChanged,
@@ -679,6 +839,9 @@ class _VariantEditor extends StatelessWidget {
   final int index;
   final _VariantDraft draft;
   final BaseUnit baseUnit;
+  final SellableKind kind;
+  final List<UnitDef> units;
+  final VoidCallback onScan;
   final bool owner;
   final bool canRemove;
   final VoidCallback onChanged;
@@ -726,6 +889,138 @@ class _VariantEditor extends StatelessWidget {
       }
     }();
 
+    final merch = kind == SellableKind.merchandise;
+    final mode = d.pricingMode;
+    final unitChoices = [
+      for (final u in units)
+        if (u.dimension == mode.unitDimension) u,
+    ];
+    final unit = unitChoices.where((u) => u.id == d.pricingUnitId).firstOrNull;
+    final priceLabel = switch (mode) {
+      _ when merch => l10n.fieldSellingPrice,
+      ServicePricingMode.fixed => l10n.fieldSellingPrice,
+      ServicePricingMode.manual => l10n.fieldSuggestedAmount,
+      _ => l10n.fieldRatePer(
+        unit == null ? l10n.fieldPricingUnit : unitName(l10n, unit),
+      ),
+    };
+
+    // A worked example, e.g. "Example: 5 page = ₱15.00" or
+    // "Example: 30 minute = ₱5.00".
+    final preview = () {
+      if (merch || unit == null) return null;
+      final rate = Centavos.tryParsePeso(d.price.text);
+      if (rate == null) return null;
+      final (qty, qtyUnit) = mode == ServicePricingMode.perDuration
+          ? (30, l10n.unitMinute)
+          : (5 * unit.factor, unitName(l10n, unit));
+      try {
+        final q = ServiceQuote.compute(
+          config: d.pricing(),
+          rateCentavos: rate,
+          quantity: qty,
+          unit: unit,
+        );
+        return l10n.servicePreview(
+          mode == ServicePricingMode.perDuration ? '$qty' : '5',
+          qtyUnit,
+          Centavos.formatPeso(q.totalCentavos),
+        );
+      } on Object {
+        return null;
+      }
+    }();
+
+    List<Widget> pricingFields() => [
+      DropdownButtonFormField<ServicePricingMode>(
+        key: Key('variant-$index-pricing-mode'),
+        initialValue: mode,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l10n.fieldPricingMode),
+        items: [
+          for (final m in ServicePricingMode.values)
+            // A charge is never billed by time.
+            if (kind == SellableKind.service ||
+                m != ServicePricingMode.perDuration)
+              DropdownMenuItem(
+                value: m,
+                child: Text(pricingModeLabel(l10n, m)),
+              ),
+        ],
+        onChanged: (m) {
+          d.pricingMode = m!;
+          if (d.pricingUnitId != null &&
+              !units.any(
+                (u) =>
+                    u.id == d.pricingUnitId && u.dimension == m.unitDimension,
+              )) {
+            d.pricingUnitId = null;
+          }
+          onChanged();
+        },
+      ),
+      if (mode.needsUnit) ...[
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          key: Key('variant-$index-pricing-unit'),
+          initialValue: unit?.id,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l10n.fieldPricingUnit),
+          items: [
+            for (final u in unitChoices)
+              DropdownMenuItem(value: u.id, child: Text(unitName(l10n, u))),
+          ],
+          validator: (id) => id == null ? l10n.errInvalidUnit : null,
+          onChanged: (id) {
+            d.pricingUnitId = id;
+            onChanged();
+          },
+        ),
+      ],
+      if (mode == ServicePricingMode.manual) ...[
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextFormField(
+                key: Key('variant-$index-manual-min'),
+                controller: d.manualMin,
+                onChanged: (_) => onChanged(),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: money,
+                decoration: InputDecoration(
+                  labelText: l10n.fieldManualMin,
+                  prefixText: '₱ ',
+                ),
+                validator: moneyOptional,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                key: Key('variant-$index-manual-max'),
+                controller: d.manualMax,
+                onChanged: (_) => onChanged(),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: money,
+                decoration: InputDecoration(
+                  labelText: l10n.fieldManualMax,
+                  prefixText: '₱ ',
+                ),
+                validator: moneyOptional,
+              ),
+            ),
+          ],
+        ),
+      ],
+      const SizedBox(height: 12),
+    ];
+
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
@@ -765,27 +1060,31 @@ class _VariantEditor extends StatelessWidget {
                   (v ?? '').trim().isEmpty ? l10n.errBlankLabel : null,
             ),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    key: Key('variant-$index-qty'),
-                    controller: d.qty,
-                    onChanged: (_) => onChanged(),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+            if (!merch) ...pricingFields(),
+            if (merch)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: Key('variant-$index-qty'),
+                      controller: d.qty,
+                      onChanged: (_) => onChanged(),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldQuantity,
+                      ),
+                      validator: (v) => d.unit.parse(v ?? '') == null
+                          ? l10n.errInvalidQuantity
+                          : null,
                     ),
-                    decoration: InputDecoration(labelText: l10n.fieldQuantity),
-                    validator: (v) => d.unit.parse(v ?? '') == null
-                        ? l10n.errInvalidQuantity
-                        : null,
                   ),
-                ),
-                const SizedBox(width: 8),
-                unitPicker(d.unit, (u) => d.unit = u),
-              ],
-            ),
+                  const SizedBox(width: 8),
+                  unitPicker(d.unit, (u) => d.unit = u),
+                ],
+              ),
             const SizedBox(height: 12),
             TextFormField(
               key: Key('variant-$index-price'),
@@ -796,19 +1095,41 @@ class _VariantEditor extends StatelessWidget {
               ),
               inputFormatters: money,
               decoration: InputDecoration(
-                labelText: l10n.fieldSellingPrice,
+                labelText: priceLabel,
                 prefixText: '₱ ',
               ),
               validator: moneyRequired,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: Key('variant-$index-barcode'),
-              controller: d.barcode,
-              onChanged: (_) => onChanged(),
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(labelText: l10n.fieldBarcodeOptional),
-            ),
+            if (preview != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    preview,
+                    key: Key('variant-$index-service-preview'),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              ),
+            if (kind != SellableKind.service) ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                key: Key('variant-$index-barcode'),
+                controller: d.barcode,
+                onChanged: (_) => onChanged(),
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: l10n.fieldBarcodeOptional,
+                  suffixIcon: IconButton(
+                    key: Key('variant-$index-scan'),
+                    tooltip: l10n.scanTitle,
+                    icon: const Icon(Icons.qr_code_scanner),
+                    onPressed: onScan,
+                  ),
+                ),
+              ),
+            ],
             if (owner) ...[
               const SizedBox(height: 16),
               Text(l10n.costSection, style: theme.textTheme.titleSmall),

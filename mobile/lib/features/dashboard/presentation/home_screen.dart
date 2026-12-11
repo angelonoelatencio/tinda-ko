@@ -81,6 +81,7 @@ class HomeScreen extends ConsumerWidget {
                         : l10n.notYetAvailableShort,
                     onTap: () => context.push(switch (module) {
                       AppModule.prices => AppRoutes.prices,
+                      AppModule.favorites => AppRoutes.favorites,
                       AppModule.products => AppRoutes.products,
                       _ => AppRoutes.comingSoon(module),
                     }),

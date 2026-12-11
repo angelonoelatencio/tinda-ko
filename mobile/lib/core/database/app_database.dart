@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../text/search_text.dart';
+import 'standard_units.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -28,6 +29,13 @@ class UnsupportedSchemaException implements Exception {
     ProductVariants,
     ProductPhotos,
     SyncOutbox,
+    UnitDefinitions,
+    ServicePricing,
+    AddonLinks,
+    DepositRules,
+    Favorites,
+    FinancialServices,
+    FeeTiers,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Current schema. Bump only together with an explicit step in [migration]
   /// and a `drift_schemas/drift_schema_vN.json` export.
-  static const currentSchemaVersion = 2;
+  static const currentSchemaVersion = 3;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -54,6 +62,7 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('PRAGMA foreign_keys = OFF');
       await transaction(() async {
         if (from < 2) await _migrateV1ToV2(m);
+        if (from < 3) await _migrateV2ToV3(m);
       });
       final violations = await customSelect('PRAGMA foreign_key_check').get();
       if (violations.isNotEmpty) {
@@ -116,7 +125,16 @@ class AppDatabase extends _$AppDatabase {
     await m.alterTable(
       TableMigration(
         products,
-        newColumns: [products.categoryId, products.searchText],
+        // The rebuild uses the *current* table definition, so columns added
+        // by later versions are created here too (with their defaults);
+        // later steps then skip them (see [_addMissingColumn]).
+        newColumns: [
+          products.categoryId,
+          products.searchText,
+          products.kind,
+          products.stockPolicy,
+          products.chargeClass,
+        ],
       ),
     );
     await m.createIndex(
@@ -168,6 +186,142 @@ class AppDatabase extends _$AppDatabase {
     );
 
     await rebuildSearchText();
+  }
+
+  /// v2 → v3: sellable classification, units, service pricing, add-ons,
+  /// deposits, favorites and financial-service fee configuration.
+  ///
+  /// Purely additive. Existing products become `merchandise` with the
+  /// `tracked` stock policy (metadata only; no stock is created). Standard
+  /// units are inserted per store with deterministic IDs. No outbox rows:
+  /// no existing business record changes meaning, and reference units are
+  /// derivable by any future server.
+  Future<void> _migrateV2ToV3(Migrator m) async {
+    for (final c in [
+      products.kind,
+      products.stockPolicy,
+      products.chargeClass,
+    ]) {
+      await _addMissingColumn(m, products, c);
+    }
+    await m.createIndex(
+      Index(
+        'ux_variants_id_store',
+        'CREATE UNIQUE INDEX ux_variants_id_store '
+            'ON product_variants (id, store_id)',
+      ),
+    );
+    for (final table in <TableInfo>[
+      unitDefinitions,
+      servicePricing,
+      addonLinks,
+      depositRules,
+      favorites,
+      financialServices,
+      feeTiers,
+    ]) {
+      await m.createTable(table);
+    }
+    for (final index in _v3Indexes) {
+      await m.createIndex(index);
+    }
+    final stores = await customSelect('SELECT id, created_at_utc FROM stores')
+        .get();
+    for (final s in stores) {
+      await ensureStandardUnits(
+        s.read<String>('id'),
+        s.read<int>('created_at_utc'),
+      );
+    }
+  }
+
+  static final _v3Indexes = [
+    Index(
+      'ix_units_store',
+      'CREATE INDEX ix_units_store ON unit_definitions (store_id)',
+    ),
+    Index(
+      'ux_units_store_code',
+      'CREATE UNIQUE INDEX ux_units_store_code '
+          'ON unit_definitions (store_id, code) WHERE code IS NOT NULL',
+    ),
+    Index(
+      'ux_units_store_label',
+      'CREATE UNIQUE INDEX ux_units_store_label '
+          'ON unit_definitions (store_id, normalized_label) '
+          'WHERE normalized_label IS NOT NULL AND deleted_at_utc IS NULL',
+    ),
+    Index(
+      'ix_service_pricing_unit',
+      'CREATE INDEX ix_service_pricing_unit ON service_pricing (unit_id)',
+    ),
+    Index(
+      'ix_addons_parent',
+      'CREATE INDEX ix_addons_parent ON addon_links (parent_product_id)',
+    ),
+    Index(
+      'ix_addons_target',
+      'CREATE INDEX ix_addons_target ON addon_links (addon_variant_id)',
+    ),
+    Index(
+      'ux_addons_active',
+      'CREATE UNIQUE INDEX ux_addons_active '
+          "ON addon_links (parent_product_id, COALESCE(parent_variant_id, ''), "
+          'addon_variant_id) WHERE deleted_at_utc IS NULL',
+    ),
+    Index(
+      'ux_deposits_active_variant',
+      'CREATE UNIQUE INDEX ux_deposits_active_variant '
+          'ON deposit_rules (variant_id) WHERE deleted_at_utc IS NULL',
+    ),
+    Index(
+      'ix_favorites_store_order',
+      'CREATE INDEX ix_favorites_store_order '
+          'ON favorites (store_id, sort_order)',
+    ),
+    Index(
+      'ux_favorites_active_variant',
+      'CREATE UNIQUE INDEX ux_favorites_active_variant '
+          'ON favorites (store_id, variant_id) WHERE deleted_at_utc IS NULL',
+    ),
+    Index(
+      'ix_fin_services_store',
+      'CREATE INDEX ix_fin_services_store ON financial_services (store_id)',
+    ),
+    Index(
+      'ix_fee_tiers_service',
+      'CREATE INDEX ix_fee_tiers_service ON fee_tiers (service_id)',
+    ),
+  ];
+
+  /// Adds [column] unless an earlier step's table rebuild already did.
+  Future<void> _addMissingColumn(
+    Migrator m,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final existing = await customSelect(
+      'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+      variables: [
+        Variable.withString(table.actualTableName),
+        Variable.withString(column.name),
+      ],
+    ).get();
+    if (existing.isEmpty) await m.addColumn(table, column);
+  }
+
+  /// Inserts the standard units for [storeId] if missing (idempotent).
+  Future<void> ensureStandardUnits(String storeId, int nowUtc) async {
+    for (final (sql, args) in StandardUnits.insertStatements(storeId, nowUtc)) {
+      await customInsert(
+        sql,
+        variables: [
+          for (final a in args)
+            a is int ? Variable.withInt(a) : Variable.withString(a as String),
+        ],
+        updates: {unitDefinitions},
+      );
+    }
   }
 
   /// Recomputes `products.search_text` for every product. Derived data only.

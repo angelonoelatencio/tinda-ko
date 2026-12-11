@@ -8,6 +8,12 @@ import '../../../core/session/write_lock.dart';
 import '../../../core/sync/outbox_writer.dart';
 import '../../../core/sync/sync_recorder.dart';
 import '../../../core/text/search_text.dart';
+import '../../catalog/data/catalog_dependents.dart';
+import '../../catalog/data/catalog_payloads.dart';
+import '../../catalog/domain/catalog_kinds.dart';
+import '../../catalog/domain/service_pricing.dart';
+import '../../catalog/domain/units.dart';
+import '../../scanner/domain/barcode_codes.dart';
 import '../domain/pricing.dart';
 import '../domain/product_errors.dart';
 import '../domain/product_models.dart';
@@ -37,13 +43,52 @@ class CategoryFilter {
   int get hashCode => Object.hash(categoryId, uncategorizedOnly);
 }
 
+/// Result of looking up a scanned or typed barcode.
+sealed class BarcodeMatch {
+  const BarcodeMatch();
+}
+
+/// An active variant has this code (or its UPC-A/EAN-13 equivalent).
+class ActiveBarcodeMatch extends BarcodeMatch {
+  const ActiveBarcodeMatch({
+    required this.productId,
+    required this.variantId,
+    required this.storedCode,
+  });
+  final String productId;
+  final String variantId;
+
+  /// The code as registered (may be the equivalent form).
+  final String storedCode;
+}
+
+/// Only a deleted item had this code. It cannot be sold, and the code stays
+/// reserved.
+class DeletedBarcodeMatch extends BarcodeMatch {
+  const DeletedBarcodeMatch(this.productName);
+  final String productName;
+}
+
+class UnknownBarcode extends BarcodeMatch {
+  const UnknownBarcode();
+}
+
 abstract interface class ProductRepository {
   /// Reactive, store-scoped search across folded name, aliases, SKU and
   /// barcodes. An empty query returns the whole active catalog.
   Stream<List<ProductPriceView>> watchPriceViews(
     String query, {
     CategoryFilter filter = CategoryFilter.all,
+    Set<SellableKind>? kinds,
   });
+
+  /// Exact lookup by barcode (plus its UPC-A/EAN-13 equivalent), offline.
+  Future<BarcodeMatch> findByBarcode(String code);
+
+  /// What deleting [productId] would also deactivate.
+  Future<({int addonLinks, int deposits, int favorites})> countDependents(
+    String productId,
+  );
 
   Future<ProductDetail?> getProduct(String productId);
   Stream<ProductDetail?> watchProduct(String productId);
@@ -97,6 +142,8 @@ class DriftProductRepository implements ProductRepository {
   final Uuid _uuid;
   final DateTime Function() _clock;
 
+  late final _dependents = CatalogDependents(_db, _identity.storeId, _sync);
+
   int _now() => _clock().toUtc().millisecondsSinceEpoch;
 
   // ---------------------------------------------------------------- reads
@@ -104,13 +151,16 @@ class DriftProductRepository implements ProductRepository {
   static const _searchSql = r'''
 SELECT p.id AS p_id, p.name AS p_name, p.alias AS p_alias, p.sku AS p_sku,
        p.category AS p_legacy, p.category_id AS p_category_id,
-       c.name AS c_name, p.base_unit AS p_base_unit,
+       c.name AS c_name, p.base_unit AS p_base_unit, p.kind AS p_kind,
+       sp.mode AS sp_mode,
        ph.relative_path AS ph_path,
        v.id AS v_id, v.label AS v_label, v.base_quantity AS v_qty,
        v.selling_price_centavos AS v_price, v.barcode AS v_barcode
 FROM products p
 JOIN product_variants v
   ON v.product_id = p.id AND v.store_id = p.store_id AND v.deleted_at_utc IS NULL
+LEFT JOIN service_pricing sp
+  ON sp.variant_id = v.id AND sp.deleted_at_utc IS NULL
 LEFT JOIN categories c
   ON c.id = p.category_id AND c.store_id = p.store_id
 LEFT JOIN product_photos ph
@@ -121,6 +171,7 @@ WHERE p.store_id = ?1
   AND (?4 = 'all'
        OR (?4 = 'none' AND p.category_id IS NULL)
        OR (?4 = 'one' AND p.category_id = ?5))
+  AND (?6 = '' OR instr(?6, '|' || p.kind || '|') > 0)
 ORDER BY lower(p.name), p.id, v.base_quantity, v.id
 ''';
 
@@ -128,7 +179,11 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
   Stream<List<ProductPriceView>> watchPriceViews(
     String query, {
     CategoryFilter filter = CategoryFilter.all,
+    Set<SellableKind>? kinds,
   }) {
+    final kindList = kinds == null || kinds.isEmpty
+        ? ''
+        : '|${kinds.map((k) => k.code).join('|')}|';
     final term = SearchText.normalize(query);
     final pattern = '%${ProductNormalizer.escapeLike(term)}%';
     final mode = filter.uncategorizedOnly
@@ -144,12 +199,14 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             Variable.withString(pattern),
             Variable.withString(mode),
             Variable.withString(filter.categoryId ?? ''),
+            Variable.withString(kindList),
           ],
           readsFrom: {
             _db.products,
             _db.productVariants,
             _db.categories,
             _db.productPhotos,
+            _db.servicePricing,
           },
         )
         .watch()
@@ -181,6 +238,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             photoPath: row.readNullable<String>('ph_path'),
             baseUnit: BaseUnit.fromCode(row.read<String>('p_base_unit')),
             variants: variants,
+            kind: SellableKind.fromCode(row.read<String>('p_kind')),
           ),
         );
       }
@@ -191,6 +249,10 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
           baseQuantity: row.read<int>('v_qty'),
           sellingPriceCentavos: row.read<int>('v_price'),
           barcode: row.readNullable<String>('v_barcode'),
+          pricingMode: switch (row.readNullable<String>('sp_mode')) {
+            null => null,
+            final m => ServicePricingMode.fromCode(m),
+          },
         ),
       );
     }
@@ -234,6 +296,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
     final p = await _activeProduct(productId);
     if (p == null) return null;
     final variants = await _activeVariants(productId);
+    final pricing = await _activePricing(variants.map((v) => v.id));
     final photo = await _activePhoto(productId);
     final category = p.categoryId == null
         ? null
@@ -268,8 +331,12 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             sellingPriceCentavos: v.sellingPriceCentavos,
             barcode: v.barcode,
             cost: _costOf(v),
+            pricing: _pricingOf(pricing[v.id]),
           ),
       ],
+      kind: SellableKind.fromCode(p.kind),
+      stockPolicy: StockPolicy.fromCode(p.stockPolicy),
+      chargeClass: ChargeClass.fromCode(p.chargeClass),
     );
   }
 
@@ -283,10 +350,78 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             _db.productVariants,
             _db.productPhotos,
             _db.categories,
+            _db.servicePricing,
           ]),
         )
         .asyncMap((_) => getProduct(productId));
   }
+
+  Future<Map<String, ServicePricingRow>> _activePricing(
+    Iterable<String> variantIds,
+  ) async {
+    if (variantIds.isEmpty) return const {};
+    final rows =
+        await (_db.select(_db.servicePricing)..where(
+              (s) => s.variantId.isIn(variantIds) & s.deletedAtUtc.isNull(),
+            ))
+            .get();
+    return {for (final r in rows) r.variantId: r};
+  }
+
+  static ServicePricingConfig? _pricingOf(ServicePricingRow? r) => r == null
+      ? null
+      : ServicePricingConfig(
+          mode: ServicePricingMode.fromCode(r.mode),
+          unitId: r.unitId,
+          manualMinCentavos: r.manualMinCentavos,
+          manualMaxCentavos: r.manualMaxCentavos,
+        );
+
+  @override
+  Future<BarcodeMatch> findByBarcode(String code) async {
+    final normalized = BarcodeCodes.normalize(code);
+    if (normalized == null) return const UnknownBarcode();
+    final forms = BarcodeCodes.forms(normalized);
+    final rows = await _db
+        .customSelect(
+          'SELECT v.id AS v_id, v.barcode AS code, p.id AS p_id, '
+          'p.name AS p_name, (v.deleted_at_utc IS NULL AND '
+          'p.deleted_at_utc IS NULL) AS active '
+          'FROM product_variants v JOIN products p ON p.id = v.product_id '
+          'AND p.store_id = v.store_id '
+          'WHERE v.store_id = ? AND v.barcode IN '
+          '(${List.filled(forms.length, '?').join(', ')})',
+          variables: [
+            Variable.withString(_identity.storeId),
+            for (final f in forms) Variable.withString(f),
+          ],
+          readsFrom: {_db.productVariants, _db.products},
+        )
+        .get();
+    // Exact form first, then the equivalent one.
+    rows.sort(
+      (a, b) => forms
+          .indexOf(a.read<String>('code'))
+          .compareTo(forms.indexOf(b.read<String>('code'))),
+    );
+    for (final r in rows) {
+      if (r.read<bool>('active')) {
+        return ActiveBarcodeMatch(
+          productId: r.read<String>('p_id'),
+          variantId: r.read<String>('v_id'),
+          storedCode: r.read<String>('code'),
+        );
+      }
+    }
+    return rows.isEmpty
+        ? const UnknownBarcode()
+        : DeletedBarcodeMatch(rows.first.read<String>('p_name'));
+  }
+
+  @override
+  Future<({int addonLinks, int deposits, int favorites})> countDependents(
+    String productId,
+  ) => _dependents.countForProduct(productId);
 
   static VariantCost? _costOf(ProductVariant v) =>
       switch (CostMode.fromCode(v.costMode)) {
@@ -357,6 +492,9 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
       createdAtUtc: now,
       updatedAtUtc: now,
       version: 1,
+      kind: Value(input.kind.code),
+      stockPolicy: Value(input.stockPolicy!.code),
+      chargeClass: Value(input.chargeClass?.code),
     );
 
     try {
@@ -364,6 +502,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
         await _checkCategory(input.categoryId);
         await _checkSkuFree(input.sku, exceptProductId: null);
         await _checkBarcodesFree(input.variants);
+        await _checkPricingUnits(input.variants);
         await _db.into(_db.products).insert(productRow);
         await _sync.record(
           entityType: SyncEntityType.product,
@@ -377,6 +516,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
               .into(_db.productVariants)
               .insert(_newVariantRow(id, productId, v, now));
           await _recordVariant(id, SyncOperationType.create);
+          await _syncPricing(id, v.pricing, now);
         }
         if (photo != null) await _insertPhoto(productId, photo, now);
         await _db.rebuildSearchText(productId: productId);
@@ -430,6 +570,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
         await _checkCategory(clean.categoryId);
         await _checkSkuFree(clean.sku, exceptProductId: productId);
         await _checkBarcodesFree(clean.variants);
+        await _checkPricingUnits(clean.variants);
 
         // 1. Product row (parent first).
         final productChanged =
@@ -437,7 +578,10 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             existing.alias != clean.alias ||
             existing.sku != clean.sku ||
             existing.categoryId != clean.categoryId ||
-            existing.baseUnit != clean.baseUnit.code;
+            existing.baseUnit != clean.baseUnit.code ||
+            existing.kind != clean.kind.code ||
+            existing.stockPolicy != clean.stockPolicy!.code ||
+            existing.chargeClass != clean.chargeClass?.code;
         if (productChanged) {
           await _bumpProduct(
             productId,
@@ -448,6 +592,9 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
               sku: Value(clean.sku),
               categoryId: Value(clean.categoryId),
               baseUnit: Value(clean.baseUnit.code),
+              kind: Value(clean.kind.code),
+              stockPolicy: Value(clean.stockPolicy!.code),
+              chargeClass: Value(clean.chargeClass?.code),
             ),
             now,
           );
@@ -463,12 +610,18 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
                 .into(_db.productVariants)
                 .insert(_newVariantRow(id, productId, v, now));
             await _recordVariant(id, SyncOperationType.create);
+            await _syncPricing(id, v.pricing, now);
             changed = true;
             continue;
           }
           keptIds.add(v.id!);
           final row = byId[v.id]!;
-          if (_variantUnchanged(row, v)) continue;
+          // Pricing has its own row and version (parent variant first).
+          final rowChanged = !_variantUnchanged(row, v);
+          if (!rowChanged) {
+            if (await _syncPricing(row.id, v.pricing, now)) changed = true;
+            continue;
+          }
           final n =
               await (_db.update(_db.productVariants)..where(
                     (t) => t.id.equals(row.id) & t.version.equals(row.version),
@@ -483,6 +636,7 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             throw const ProductException(ProductErrorCode.staleVersion);
           }
           await _recordVariant(row.id, SyncOperationType.update);
+          await _syncPricing(row.id, v.pricing, now);
           changed = true;
         }
         for (final row in current.where((r) => !keptIds.contains(r.id))) {
@@ -544,7 +698,9 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
       if (existing.version != expectedVersion) {
         throw const ProductException(ProductErrorCode.staleVersion);
       }
-      // Children first, so a future server never sees orphans.
+      // Children first, so a future server never sees orphans: add-on links
+      // of this product, then each variant's dependents and the variant.
+      await _dependents.retireForProduct(productId, now);
       for (final row in await _activeVariants(productId)) {
         await _tombstoneVariant(row, now);
       }
@@ -629,9 +785,11 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
         if (barcode.length > ProductNormalizer.maxBarcodeLength) {
           throw err(ProductErrorCode.barcodeTooLong);
         }
-        if (!seenBarcodes.add(barcode)) {
+        final forms = BarcodeCodes.forms(barcode);
+        if (forms.any(seenBarcodes.contains)) {
           throw err(ProductErrorCode.duplicateBarcodeInForm);
         }
+        seenBarcodes.addAll(forms);
       }
       if ((v.id == null) != (v.expectedVersion == null)) {
         throw err(ProductErrorCode.invalidVariant);
@@ -648,6 +806,32 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
           );
         }
       }
+      // Services and charges are priced by a pricing rule; merchandise is
+      // not. (A charge is a fixed or per-quantity fee line.)
+      final pricing = v.pricing;
+      if ((p.kind == SellableKind.merchandise) != (pricing == null)) {
+        throw err(ProductErrorCode.invalidPricing);
+      }
+      if (pricing != null) {
+        // Unit existence is checked against the store in the transaction.
+        if (pricing.mode.needsUnit != (pricing.unitId != null)) {
+          throw err(ProductErrorCode.invalidUnit);
+        }
+        try {
+          // Bounds only here; the unit is checked in _checkPricingUnits.
+          ServicePricingConfig(
+            mode: ServicePricingMode.manual,
+            manualMinCentavos: pricing.manualMinCentavos,
+            manualMaxCentavos: pricing.manualMaxCentavos,
+          ).validate();
+        } on ServicePricingException {
+          throw err(ProductErrorCode.invalidPricing);
+        }
+        if (p.kind == SellableKind.charge &&
+            pricing.mode == ServicePricingMode.perDuration) {
+          throw err(ProductErrorCode.invalidPricing);
+        }
+      }
       variants.add(
         VariantInput(
           id: v.id,
@@ -657,8 +841,12 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
           sellingPriceCentavos: v.sellingPriceCentavos,
           barcode: barcode,
           cost: cost,
+          pricing: pricing,
         ),
       );
+    }
+    if ((p.kind == SellableKind.charge) != (p.chargeClass != null)) {
+      throw const ProductException(ProductErrorCode.invalidChargeClass);
     }
     return ProductInput(
       name: name,
@@ -667,7 +855,98 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
       categoryId: p.categoryId,
       baseUnit: p.baseUnit,
       variants: variants,
+      kind: p.kind,
+      stockPolicy: p.stockPolicy ?? StockPolicy.defaultFor(p.kind),
+      chargeClass: p.chargeClass,
     );
+  }
+
+  /// Pricing units must be active units of this store with the right
+  /// dimension (count for per-quantity, time for per-duration).
+  Future<void> _checkPricingUnits(List<VariantInput> variants) async {
+    for (final (i, v) in variants.indexed) {
+      final pricing = v.pricing;
+      final unitId = pricing?.unitId;
+      if (pricing == null || unitId == null) continue;
+      final unit =
+          await (_db.select(_db.unitDefinitions)..where(
+                (u) =>
+                    u.id.equals(unitId) &
+                    u.storeId.equals(_identity.storeId) &
+                    u.deletedAtUtc.isNull(),
+              ))
+              .getSingleOrNull();
+      if (unit == null ||
+          UnitDimension.fromCode(unit.dimension) !=
+              pricing.mode.unitDimension) {
+        throw ProductException(ProductErrorCode.invalidUnit, variantIndex: i);
+      }
+    }
+  }
+
+  /// Makes the variant's pricing row match [pricing] (insert, update,
+  /// tombstone or nothing). Returns true when something was written.
+  Future<bool> _syncPricing(
+    String variantId,
+    ServicePricingConfig? pricing,
+    int now,
+  ) async {
+    final row = await (_db.select(
+      _db.servicePricing,
+    )..where((s) => s.variantId.equals(variantId))).getSingleOrNull();
+    final active = row != null && row.deletedAtUtc == null ? row : null;
+    if (_pricingOf(active) == pricing) return false;
+    final String op;
+    if (pricing == null) {
+      await (_db.update(
+        _db.servicePricing,
+      )..where((s) => s.variantId.equals(variantId))).write(
+        ServicePricingCompanion(
+          deletedAtUtc: Value(now),
+          updatedAtUtc: Value(now),
+          version: Value(row!.version + 1),
+        ),
+      );
+      op = SyncOperationType.delete;
+    } else {
+      final values = ServicePricingCompanion(
+        mode: Value(pricing.mode.code),
+        unitId: Value(pricing.unitId),
+        manualMinCentavos: Value(pricing.manualMinCentavos),
+        manualMaxCentavos: Value(pricing.manualMaxCentavos),
+        updatedAtUtc: Value(now),
+        deletedAtUtc: const Value(null),
+      );
+      if (row == null) {
+        await _db
+            .into(_db.servicePricing)
+            .insert(
+              values.copyWith(
+                variantId: Value(variantId),
+                storeId: Value(_identity.storeId),
+                createdAtUtc: Value(now),
+                version: const Value(1),
+              ),
+            );
+        op = SyncOperationType.create;
+      } else {
+        await (_db.update(_db.servicePricing)
+              ..where((s) => s.variantId.equals(variantId)))
+            .write(values.copyWith(version: Value(row.version + 1)));
+        op = SyncOperationType.update;
+      }
+    }
+    await _sync.record(
+      entityType: SyncEntityType.servicePricing,
+      entityId: variantId,
+      operationType: op,
+      payload: servicePricingPayload(
+        await (_db.select(
+          _db.servicePricing,
+        )..where((s) => s.variantId.equals(variantId))).getSingle(),
+      ),
+    );
+    return true;
   }
 
   Future<void> _checkCategory(String? categoryId) async {
@@ -710,14 +989,15 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
     for (final (i, v) in variants.indexed) {
       final barcode = v.barcode;
       if (barcode == null) continue;
-      final holder =
+      // The UPC-A/EAN-13 equivalent counts as the same physical barcode.
+      final holders =
           await (_db.select(_db.productVariants)..where(
                 (t) =>
                     t.storeId.equals(_identity.storeId) &
-                    t.barcode.equals(barcode),
+                    t.barcode.isIn(BarcodeCodes.forms(barcode)),
               ))
-              .getSingleOrNull();
-      if (holder != null && holder.id != v.id) {
+              .get();
+      if (holders.any((h) => h.id != v.id)) {
         throw ProductException(
           ProductErrorCode.duplicateBarcode,
           variantIndex: i,
@@ -789,6 +1069,8 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
   }
 
   Future<void> _tombstoneVariant(ProductVariant row, int now) async {
+    // Links, deposits, favorites and pricing that point at it go first.
+    await _dependents.retireForVariant(row.id, now);
     final n =
         await (_db.update(_db.productVariants)..where(
               (t) => t.id.equals(row.id) & t.version.equals(row.version),

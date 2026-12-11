@@ -718,7 +718,10 @@ void main() {
         SyncEntityType.productVariant,
         SyncEntityType.productVariant,
       ]);
-      expect(ops.every((e) => e.payloadVersion == 2), isTrue);
+      expect(
+        ops.every((e) => e.payloadVersion == OutboxWriter.payloadVersion),
+        isTrue,
+      );
     });
 
     test('demo store writes never reach the outbox', () async {

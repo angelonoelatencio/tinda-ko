@@ -16,10 +16,20 @@ Future<void> confirmDeleteProduct(
   ProductDetail product,
 ) async {
   final l10n = AppLocalizations.of(context);
+  // Name what goes with it: add-on links, bottle deposits and favorites
+  // that use this item are deactivated in the same transaction.
+  final deps = await ref
+      .read(productRepositoryProvider)
+      .countDependents(product.id);
+  if (!context.mounted) return;
+  final hasDeps = deps.addonLinks + deps.deposits + deps.favorites > 0;
   final ok = await showConfirmDialog(
     context,
     title: l10n.deleteProductTitle(product.name),
-    body: l10n.deleteProductBody,
+    body: hasDeps
+        ? '${l10n.deleteProductBody}\n\n'
+              '${l10n.deleteDependentsNote(deps.addonLinks, deps.deposits, deps.favorites)}'
+        : l10n.deleteProductBody,
     confirmLabel: l10n.deleteAction,
     cancelLabel: l10n.cancel,
     destructive: true,

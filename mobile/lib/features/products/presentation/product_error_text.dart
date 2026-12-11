@@ -28,6 +28,9 @@ String productErrorText(AppLocalizations l10n, ProductException e) {
     ProductErrorCode.staleVersion => l10n.errStaleVersion,
     ProductErrorCode.notFound => l10n.errNotFound,
     ProductErrorCode.invalidVariant => l10n.errStaleVersion,
+    ProductErrorCode.invalidPricing => l10n.errInvalidPricing,
+    ProductErrorCode.invalidUnit => l10n.errInvalidUnit,
+    ProductErrorCode.invalidChargeClass => l10n.errInvalidChargeClass,
   };
   final row = e.variantIndex;
   return row == null ? message : l10n.errInVariant(row + 1, message);

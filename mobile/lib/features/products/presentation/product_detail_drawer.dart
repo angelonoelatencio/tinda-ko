@@ -3,7 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money/centavos.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../catalog/domain/catalog_kinds.dart';
+import '../../catalog/presentation/addons/addon_section.dart';
+import '../../catalog/presentation/catalog_labels.dart';
+import '../../catalog/presentation/catalog_providers.dart';
+import '../../catalog/presentation/deposits/deposit_section.dart';
+import '../../catalog/presentation/preview/line_preview_drawer.dart';
 import '../../settings/domain/app_preferences.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../domain/pricing.dart';
@@ -35,6 +42,9 @@ class ProductDetailDrawer extends ConsumerWidget {
     final owner =
         ref.watch(currentPreferencesProvider).mode == DisplayMode.owner;
     final detail = ref.watch(productDetailProvider(productId));
+    final favorites =
+        ref.watch(favoriteVariantIdsProvider).value ?? const <String>{};
+    final editable = onEdit != null;
 
     Widget body(ProductDetail p) => ListView(
       key: const Key('product-detail-list'),
@@ -52,6 +62,13 @@ class ProductDetailDrawer extends ConsumerWidget {
         ],
         Text(p.name, style: theme.textTheme.headlineSmall),
         const Divider(height: 32),
+        _Field(
+          label: l10n.fieldKind,
+          value: [
+            kindLabel(l10n, p.kind),
+            if (p.chargeClass != null) chargeClassLabel(l10n, p.chargeClass!),
+          ].join(' · '),
+        ),
         _Field(label: l10n.fieldAlias, value: p.alias ?? '—'),
         _Field(label: l10n.fieldSku, value: p.sku),
         _Field(
@@ -72,38 +89,80 @@ class ProductDetailDrawer extends ConsumerWidget {
           header: true,
           child: Text(l10n.fieldPrices, style: theme.textTheme.titleMedium),
         ),
-        for (final v in p.variants)
+        for (final (i, v) in p.variants.indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    children: [
-                      Text(v.label, style: theme.textTheme.titleMedium),
-                      Text(
-                        Centavos.formatPeso(v.sellingPriceCentavos),
-                        style: AppTheme.priceStyle(context),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    '${l10n.fieldBarcode}: ${v.barcode ?? l10n.noBarcode}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (owner)
-                    Text(
-                      profitLine(l10n, v),
-                      style: theme.textTheme.bodyMedium,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          children: [
+                            Text(v.label, style: theme.textTheme.titleMedium),
+                            Text(
+                              Centavos.formatPeso(v.sellingPriceCentavos),
+                              style: AppTheme.priceStyle(context),
+                            ),
+                          ],
+                        ),
+                        if (v.pricing != null)
+                          Text(
+                            pricingModeLabel(l10n, v.pricing!.mode),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        if (p.kind != SellableKind.service)
+                          Text(
+                            '${l10n.fieldBarcode}: '
+                            '${v.barcode ?? l10n.noBarcode}',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        if (owner)
+                          Text(
+                            profitLine(l10n, v),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                ),
+                IconButton(
+                  key: Key('favorite-$i'),
+                  iconSize: 32,
+                  tooltip: favorites.contains(v.id)
+                      ? l10n.removeFavorite
+                      : l10n.addFavorite,
+                  isSelected: favorites.contains(v.id),
+                  icon: const Icon(Icons.star_border),
+                  selectedIcon: const Icon(Icons.star),
+                  onPressed: () =>
+                      ref.read(favoritesRepositoryProvider).toggle(v.id),
+                ),
+              ],
             ),
           ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('detail-preview'),
+          onPressed: () => showSideDrawer<void>(
+            context,
+            builder: (_) => LinePreviewDrawer(product: p),
+          ),
+          icon: const Icon(Icons.calculate_outlined),
+          label: Text(l10n.previewAction),
+        ),
+        const Divider(height: 32),
+        AddonSection(product: p, editable: editable),
+        if (p.kind == SellableKind.merchandise) ...[
+          const Divider(height: 32),
+          DepositSection(product: p, editable: editable),
+        ],
         const Divider(height: 32),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

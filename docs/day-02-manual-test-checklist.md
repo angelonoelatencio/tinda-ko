@@ -1,4 +1,8 @@
-# TindaKo — Day 2 Manual Test Checklist
+# TindaKo — Day 2 Manual Test Checklist (Revision 3)
+
+Sections 0–8 cover the Revision 2 features. Sections 9–16 cover the Revision 3
+additions (scanner, services, add-ons, deposits, favorites, fees). Run
+section 9 first on a phone that has the Revision 2 build installed.
 
 Run on an Android emulator or phone with a **debug build** (demo database)
 unless a step says otherwise. Use synthetic data only. Do **not** uninstall
@@ -112,3 +116,127 @@ version.
 ## 8. Offline
 
 - [ ] Airplane mode on for all the steps above: everything works.
+
+## 9. Update over Revision 2 (schema v2 → v3)
+
+- [ ] On a phone with the Revision 2 build, note 3 products, a category and
+      the last backup time. **Make a backup first** and copy it off the phone.
+- [ ] Install the Revision 3 build **over** it (no uninstall).
+- [ ] The app opens. Products, prices, costs, photos and categories are unchanged.
+- [ ] Each existing product shows Uri: **Paninda** in its details.
+- [ ] Settings → **Mga Unit** lists the standard units (piraso, pahina, oras …).
+
+## 10. Barcode scanning (camera; optical decoding is only tested here)
+
+Use real product labels. Note any code that fails.
+
+- [ ] Presyo → **I-scan ang Barcode**. Android asks for the **camera**
+      permission only. **Deny** it → a readable message and
+      **I-type ang barcode** still works.
+- [ ] Allow the camera (phone Settings) and scan again.
+- [ ] Scan labels of each type and check the code shown:
+  - [ ] EAN-13: most local goods.
+  - [ ] UPC-A: imported goods.
+  - [ ] EAN-8: small packs.
+  - [ ] UPC-E: if available.
+  - [ ] Code 128: shelf or box labels, if available.
+  - [ ] Codes that **start with 0** keep their leading zeros.
+- [ ] Holding the camera on a label locks **once**: one vibration, and no
+      repeated pop-ups. **I-scan ulit** scans the next item.
+- [ ] Ilaw (torch) turns on/off in a dim corner. Scan at counter lighting
+      and at night.
+- [ ] Press Home while scanning, then return → the camera restarts. Lock the
+      screen while scanning → no camera light stays on.
+- [ ] Known code → the item's details open.
+- [ ] Unknown code → "Walang ganitong barcode":
+  - [ ] **Hanapin sa pangalan** clears the search.
+  - [ ] **Idagdag bilang bagong paninda** opens the form with the barcode
+        filled in.
+- [ ] Code of a **deleted** product → "Binurang paninda", which cannot be
+      sold.
+- [ ] A product saved with the 12-digit UPC-A code is found when the same
+      item is scanned as 13 digits with a leading 0, and the reverse.
+- [ ] Product form → scan icon in a size's barcode field:
+  - [ ] the code fills in; nothing saves until **I-save**;
+  - [ ] scanning into a field that has a code asks "Palitan ang barcode?".
+- [ ] Airplane mode on: scanning still works.
+
+## 11. Services and charges (Mga Serbisyo / Dagdag Bayad)
+
+- [ ] Paninda → add, Uri **Serbisyo**: "Printing", B&W, pricing per unit,
+      unit pahina, ₱3.00 → the example reads "Halimbawa: 5 pahina = ₱15.00".
+      Save. The **Mga Serbisyo** chip shows it; the Paninda chip does not.
+- [ ] Service "Charging" priced per duration ₱10.00 per oras → Silipin ang
+      presyo with 30 minutes → **₱5.00**.
+- [ ] Service with a manual range (e.g. ₱20–₱100): the preview accepts a
+      price inside the range only.
+- [ ] Uri **Dagdag Bayad** without choosing "Uri ng dagdag bayad" → error.
+      Choose **Balot/Lalagyan**: the note explains that it is not double
+      counted with packaging cost.
+- [ ] Services have no barcode field and no stock quantity.
+
+## 12. Add-ons (Dagdag Bayad section in product details)
+
+- [ ] Create service "Paluto" ₱5 and charge "Plato" ₱2 (Balot/Lalagyan).
+- [ ] Pancit Canton (₱15) details → Magdagdag ng dagdag:
+  - [ ] Paluto: Opsyonal, default 1;
+  - [ ] Plato: Laging kasama, minimum 1.
+- [ ] **Silipin ang presyo** → total **₱22.00**. Set Plato to 0 → "Kulang ang
+      laging kasamang dagdag."
+- [ ] Adding Pancit Canton as its own add-on is refused; adding Paluto twice
+      is refused.
+- [ ] Delete Paluto → the confirmation says that 1 add-on goes with it. After
+      deleting, Pancit Canton no longer lists it.
+
+## 13. Bottle deposits (Deposito sa Bote)
+
+- [ ] Softdrink 8oz ₱15 → details → Deposito sa Bote → **Itakda ang
+      deposito**: Bote, ₱5.00, 1 per item. Save.
+- [ ] Silipin ang presyo:
+  - [ ] Dami 2, **May Dalang Bote** 1 → Kabuuan **₱35.00**, Benta ₱30.00,
+        Hawak na deposito ₱5.00.
+  - [ ] Dami 2, May Dalang Bote 2 → ₱30.00.
+  - [ ] More bottles returned than bought → error.
+- [ ] Nothing is recorded as sold. The preview says "Silip lamang".
+
+## 14. Favorites (Paborito)
+
+- [ ] Home shows a large **Paborito** tile. With no favorites, it says how
+      to add one.
+- [ ] Star 3 items in their details. They appear in Paborito in that order.
+- [ ] ⋮ → Itaas / Ibaba reorders them. The order survives closing the app.
+- [ ] ⋮ → Alisin sa Paborito removes one.
+- [ ] Delete a favorited product → it disappears from Paborito.
+
+## 15. Cash In / Cash Out fees (Settings → Bayad sa Cash In / Cash Out)
+
+- [ ] The note says TindaKo does not connect to GCash and asks for no PIN or
+      OTP.
+- [ ] Add "GCash", Cash In, fee added, tier from ₱1 with fixed ₱10 → preview
+      for ₱500:
+  - [ ] fee ₱10.00;
+  - [ ] cash **+₱510.00**;
+  - [ ] wallet **−₱500.00**;
+  - [ ] income ₱10.00.
+- [ ] Cash Out, fee deducted → cash **−₱490.00**, wallet **+₱500.00**,
+      income ₱10.00.
+- [ ] Cash Out, fee paid separately → net cash −₱490.00.
+- [ ] Overlapping tiers (1–500 and 400+) → "Nagsasapawan ang mga antas."
+- [ ] Percent tier (e.g. 2%, min ₱10, max ₱50) gives the expected fee for
+      ₱100, ₱1,000 and ₱5,000.
+- [ ] Is the fee rounding (up to the centavo) what the store wants? Note it.
+
+## 16. Backup, restore and small screens with Revision 3 data
+
+- [ ] With units, services, add-ons, deposits, favorites and fees set up:
+      make a backup, change a few of them, restore → everything matches the
+      backup.
+- [ ] Restore a **Revision 2** backup into the Revision 3 app → it works.
+      Products are Paninda, and the new lists are empty.
+- [ ] Largest phone font + "Pinakamalaki":
+  - [ ] the scan screen, Paborito, Mga Unit, the fee form and the price
+        preview scroll, and nothing is cut off;
+  - [ ] TalkBack reads the scan, torch, star and ⋮ buttons.
+- [ ] After building the release APK, list its permissions:
+      `aapt dump permissions <apk>`. Expect **CAMERA**. Note whether
+      INTERNET or ACCESS_NETWORK_STATE appear (see summary, known issue 1).

@@ -691,4 +691,608 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrTooLarge => 'The backup file is too large.';
+
+  @override
+  String get errInvalidPricing =>
+      'Check the pricing rule for this service or charge.';
+
+  @override
+  String get errInvalidUnit => 'Choose a valid unit for this pricing rule.';
+
+  @override
+  String get errInvalidChargeClass => 'Choose what kind of charge this is.';
+
+  @override
+  String get scanTitle => 'Scan barcode';
+
+  @override
+  String get scanHint => 'Point the camera at the barcode.';
+
+  @override
+  String scanFound(String code) {
+    return 'Barcode: $code';
+  }
+
+  @override
+  String get scanUse => 'Use this code';
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
+  String get scanTypeManually => 'Type the barcode';
+
+  @override
+  String get scanTorch => 'Flashlight';
+
+  @override
+  String get scanPermissionDenied =>
+      'TindaKo cannot use the camera. Allow camera access in the phone\'s Settings, or type the barcode.';
+
+  @override
+  String get scanUnavailable =>
+      'The camera is not available. Type the barcode instead.';
+
+  @override
+  String get errInvalidBarcodeText => 'Type the barcode without spaces.';
+
+  @override
+  String get scanReplaceTitle => 'Replace barcode?';
+
+  @override
+  String scanReplaceBody(String oldCode, String newCode) {
+    return 'This size already has barcode $oldCode. Replace it with $newCode? Nothing is saved until you tap Save.';
+  }
+
+  @override
+  String get replaceAction => 'Replace';
+
+  @override
+  String get lookupUnknownTitle => 'Barcode not found';
+
+  @override
+  String lookupUnknownBody(String code) {
+    return 'No item uses $code yet.';
+  }
+
+  @override
+  String get lookupSearch => 'Search by name';
+
+  @override
+  String get lookupNewProduct => 'Add as new product';
+
+  @override
+  String get lookupDeletedTitle => 'Deleted item';
+
+  @override
+  String lookupDeletedBody(String name) {
+    return '$name was deleted and cannot be sold. Its barcode stays reserved.';
+  }
+
+  @override
+  String get kindMerchandise => 'Product';
+
+  @override
+  String get kindService => 'Service';
+
+  @override
+  String get kindCharge => 'Charge';
+
+  @override
+  String get allKinds => 'All types';
+
+  @override
+  String get fieldKind => 'Type';
+
+  @override
+  String get fieldChargeClass => 'Kind of charge';
+
+  @override
+  String get chargeClassPackaging => 'Packaging (Balot/Lalagyan)';
+
+  @override
+  String get chargeClassOther => 'Other charge';
+
+  @override
+  String get packagingChargeNote =>
+      'A packaging charge is money the customer pays. Your own cost of the bag or container goes in the product\'s packaging cost, so it is never counted twice.';
+
+  @override
+  String get servicesTitle => 'Mga Serbisyo';
+
+  @override
+  String get fieldPricingMode => 'How it is priced';
+
+  @override
+  String get pricingFixed => 'Fixed price';
+
+  @override
+  String get pricingPerQuantity => 'Per unit (e.g. per page)';
+
+  @override
+  String get pricingPerDuration => 'Per time (e.g. per hour)';
+
+  @override
+  String get pricingManual => 'Amount typed when selling';
+
+  @override
+  String get fieldPricingUnit => 'Unit';
+
+  @override
+  String fieldRatePer(String unit) {
+    return 'Price per $unit';
+  }
+
+  @override
+  String get fieldSuggestedAmount => 'Usual amount';
+
+  @override
+  String get fieldManualMin => 'Lowest allowed (optional)';
+
+  @override
+  String get fieldManualMax => 'Highest allowed (optional)';
+
+  @override
+  String servicePreview(String qty, String unit, String total) {
+    return 'Example: $qty $unit = $total';
+  }
+
+  @override
+  String get unitPack => 'pack';
+
+  @override
+  String get unitBottle => 'bottle';
+
+  @override
+  String get unitBag => 'bag';
+
+  @override
+  String get unitCup => 'cup';
+
+  @override
+  String get unitPlate => 'plate';
+
+  @override
+  String get unitPage => 'page';
+
+  @override
+  String get unitSession => 'session';
+
+  @override
+  String get unitKilogram => 'kilogram';
+
+  @override
+  String get unitLiter => 'liter';
+
+  @override
+  String get unitMinute => 'minute';
+
+  @override
+  String get unitHour => 'hour';
+
+  @override
+  String get dimCount => 'Count';
+
+  @override
+  String get dimMass => 'Weight';
+
+  @override
+  String get dimVolume => 'Volume';
+
+  @override
+  String get dimTime => 'Time';
+
+  @override
+  String get settingsUnits => 'Units';
+
+  @override
+  String get unitsTitle => 'Units';
+
+  @override
+  String get addUnit => 'Add unit';
+
+  @override
+  String get newUnitTitle => 'New unit';
+
+  @override
+  String get editUnitTitle => 'Edit unit';
+
+  @override
+  String get fieldUnitName => 'Unit name';
+
+  @override
+  String get fieldDimension => 'Measures';
+
+  @override
+  String get fieldFactor => 'Size in base units';
+
+  @override
+  String get factorHelp =>
+      'Base units: 1 piece, 1 gram, 1 milliliter or 1 minute. Example: a 30-minute session is 30.';
+
+  @override
+  String get unitStandard => 'Standard unit';
+
+  @override
+  String get unitCustom => 'Your unit';
+
+  @override
+  String unitSize(String dimension, int factor) {
+    return '$dimension · $factor';
+  }
+
+  @override
+  String unitUsage(int count) {
+    return 'Used by $count price rules';
+  }
+
+  @override
+  String get deleteUnitTitle => 'Delete unit?';
+
+  @override
+  String deleteUnitBody(String name) {
+    return 'Delete $name? This cannot be undone.';
+  }
+
+  @override
+  String get errUnitLabelTaken => 'Another unit already has this name.';
+
+  @override
+  String get errUnitInUse =>
+      'Prices use this unit. You can rename it, but to change its size create a new unit.';
+
+  @override
+  String get errUnitStandard => 'Standard units cannot be changed.';
+
+  @override
+  String get errUnitFactor => 'Enter a whole number from 1 to 100,000,000.';
+
+  @override
+  String get errUnitBlank => 'Enter a unit name.';
+
+  @override
+  String get addonsHeader => 'Dagdag Bayad (add-ons)';
+
+  @override
+  String get addonsEmpty => 'No add-ons.';
+
+  @override
+  String get addAddon => 'Add add-on';
+
+  @override
+  String get newAddonTitle => 'New add-on';
+
+  @override
+  String get editAddonTitle => 'Edit add-on';
+
+  @override
+  String get fieldAddonItem => 'Add-on item';
+
+  @override
+  String get fieldAppliesTo => 'Applies to';
+
+  @override
+  String get allSizes => 'All sizes';
+
+  @override
+  String get addonRequired => 'Always included';
+
+  @override
+  String get addonOptional => 'Optional';
+
+  @override
+  String get fieldChargePer => 'Charged';
+
+  @override
+  String get chargePerUnit => 'For each item ordered';
+
+  @override
+  String get chargePerLine => 'Once per order';
+
+  @override
+  String get fieldDefaultQty => 'Usual quantity';
+
+  @override
+  String get fieldMinQty => 'Minimum';
+
+  @override
+  String get fieldMaxQty => 'Maximum';
+
+  @override
+  String get addonActive => 'Offered';
+
+  @override
+  String addonSummary(String rule, String per, int min, int max) {
+    return '$rule · $per · $min–$max';
+  }
+
+  @override
+  String get deleteAddonTitle => 'Remove add-on?';
+
+  @override
+  String deleteAddonBody(String name) {
+    return 'Remove $name from this product\'s add-ons?';
+  }
+
+  @override
+  String get errAddonSelf => 'An item cannot be its own add-on.';
+
+  @override
+  String get errAddonCycle =>
+      'This would make the items add each other in a loop.';
+
+  @override
+  String get errAddonDuplicate => 'This add-on is already linked.';
+
+  @override
+  String get errAddonBounds =>
+      'Check the quantities: minimum ≤ usual ≤ maximum, and an always-included add-on needs a minimum of at least 1.';
+
+  @override
+  String get errAddonInactive => 'That item is no longer available.';
+
+  @override
+  String get depositHeader => 'Deposito sa Bote';
+
+  @override
+  String get depositNone => 'No bottle deposit.';
+
+  @override
+  String depositSummary(String label, String amount, int count) {
+    return '$label: $amount each, $count per item';
+  }
+
+  @override
+  String get depositFormTitle => 'Bottle deposit';
+
+  @override
+  String get setDeposit => 'Set deposit';
+
+  @override
+  String get removeDeposit => 'Remove deposit';
+
+  @override
+  String get fieldContainerLabel => 'Container (e.g. Bote)';
+
+  @override
+  String get fieldDepositAmount => 'Deposit per container';
+
+  @override
+  String get fieldContainersPerUnit => 'Containers per item';
+
+  @override
+  String get depositNote =>
+      'The deposit is returned when the empty comes back. It is not sales income.';
+
+  @override
+  String get errDeposit =>
+      'Check the container name, deposit amount and number of containers.';
+
+  @override
+  String get previewAction => 'Price preview';
+
+  @override
+  String get previewTitle => 'Price preview';
+
+  @override
+  String get previewNote => 'Preview only. Nothing is sold or saved.';
+
+  @override
+  String get previewSize => 'Size';
+
+  @override
+  String get previewQty => 'Quantity';
+
+  @override
+  String get previewReturned => 'May Dalang Bote (empties returned)';
+
+  @override
+  String previewDepositLine(int count, String amount) {
+    return 'Deposit: $count × $amount';
+  }
+
+  @override
+  String get previewTotal => 'Total';
+
+  @override
+  String get previewSales => 'Sales';
+
+  @override
+  String get previewDepositsHeld => 'Deposits held';
+
+  @override
+  String get previewRequiredMissing => 'An always-included add-on is missing.';
+
+  @override
+  String get previewInvalid => 'Check the quantities.';
+
+  @override
+  String get moduleFavorites => 'Paborito';
+
+  @override
+  String get favoritesTitle => 'Paborito (favorites)';
+
+  @override
+  String get favoritesEmpty =>
+      'No favorites yet. Open an item\'s details and tap the star.';
+
+  @override
+  String get addFavorite => 'Add to favorites';
+
+  @override
+  String get removeFavorite => 'Remove from favorites';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get settingsFinancial => 'Cash In / Cash Out fees';
+
+  @override
+  String get financialTitle => 'Cash In / Cash Out fees';
+
+  @override
+  String get financialNote =>
+      'Fee settings only. TindaKo does not connect to GCash or any e-wallet and never asks for PINs or OTPs.';
+
+  @override
+  String get financialEmpty => 'No fee settings yet.';
+
+  @override
+  String get addFinancialService => 'Add fee setting';
+
+  @override
+  String get newFinancialTitle => 'New fee setting';
+
+  @override
+  String get editFinancialTitle => 'Edit fee setting';
+
+  @override
+  String get cashIn => 'Cash In';
+
+  @override
+  String get cashOut => 'Cash Out';
+
+  @override
+  String get fieldProvider => 'Wallet or provider name';
+
+  @override
+  String get fieldDirection => 'Service';
+
+  @override
+  String get fieldCollection => 'How the fee is paid';
+
+  @override
+  String get collectionAdded => 'Customer pays fee on top';
+
+  @override
+  String get collectionDeducted => 'Fee taken from the cash given out';
+
+  @override
+  String get collectionSeparate => 'Fee paid separately';
+
+  @override
+  String get fieldActive => 'In use';
+
+  @override
+  String get feeTiersHeader => 'Bayad sa Serbisyo (fee tiers)';
+
+  @override
+  String get addTier => 'Add tier';
+
+  @override
+  String removeTier(int n) {
+    return 'Remove tier $n';
+  }
+
+  @override
+  String tierHeading(int n) {
+    return 'Tier $n';
+  }
+
+  @override
+  String get fieldTierFrom => 'From amount';
+
+  @override
+  String get fieldTierTo => 'Up to amount (blank = no limit)';
+
+  @override
+  String get feeFixed => 'Fixed fee';
+
+  @override
+  String get feePercent => 'Percent';
+
+  @override
+  String get fieldFee => 'Fee';
+
+  @override
+  String get fieldPercent => 'Percent (%)';
+
+  @override
+  String get fieldMinFee => 'Minimum fee (optional)';
+
+  @override
+  String get fieldMaxFee => 'Maximum fee (optional)';
+
+  @override
+  String tierSummary(String from, String to, String fee) {
+    return '$from – $to: $fee';
+  }
+
+  @override
+  String get noLimit => 'no limit';
+
+  @override
+  String get feePreviewHeader => 'Example';
+
+  @override
+  String get fieldPrincipal => 'Amount';
+
+  @override
+  String get previewFee => 'Fee';
+
+  @override
+  String get previewCashDrawer => 'Cash drawer';
+
+  @override
+  String get previewWallet => 'Wallet balance';
+
+  @override
+  String get previewFeeIncome => 'Fee income';
+
+  @override
+  String get deleteFinancialTitle => 'Delete fee setting?';
+
+  @override
+  String deleteFinancialBody(String name) {
+    return 'Delete $name? This cannot be undone.';
+  }
+
+  @override
+  String get errFeeProvider => 'Enter the wallet or provider name.';
+
+  @override
+  String get errFeeCollection =>
+      'This way of paying the fee does not fit this service.';
+
+  @override
+  String get errFeeNoTiers => 'Add at least one tier.';
+
+  @override
+  String get errFeeBounds => 'Check the from/up to amounts of each tier.';
+
+  @override
+  String get errFeeOverlap =>
+      'Tiers overlap. Each amount must fall in one tier only.';
+
+  @override
+  String get errFeeGap =>
+      'There is a gap between tiers. The next tier must start one centavo after the previous one ends.';
+
+  @override
+  String get errFeeOpenTier => 'Only the last tier may have no upper limit.';
+
+  @override
+  String get errFeeValue => 'Check the fee amounts.';
+
+  @override
+  String get errFeeUnavailable => 'No tier covers this amount.';
+
+  @override
+  String feeMinShort(String amount) {
+    return 'min $amount';
+  }
+
+  @override
+  String feeMaxShort(String amount) {
+    return 'max $amount';
+  }
+
+  @override
+  String deleteDependentsNote(int addons, int deposits, int favorites) {
+    return 'This also removes $addons add-on links, $deposits bottle deposits and $favorites favorites that use it.';
+  }
 }

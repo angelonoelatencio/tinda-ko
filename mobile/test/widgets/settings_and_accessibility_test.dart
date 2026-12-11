@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tindako/features/scanner/presentation/scanner_providers.dart';
 import 'package:tindako/features/settings/data/settings_repository.dart';
 import 'package:tindako/features/settings/domain/app_preferences.dart';
 
+import '../support/fake_camera.dart';
 import '../support/pump_app.dart';
 
 void main() {
@@ -138,17 +140,36 @@ void main() {
   });
 
   group('accessibility guidelines', () {
-    for (final screen in ['home', 'prices', 'settings']) {
+    for (final screen in [
+      'home',
+      'prices',
+      'settings',
+      'favorites',
+      'scanner',
+    ]) {
       testWidgets('$screen meets tap-target and label guidelines', (
         tester,
       ) async {
         final handle = tester.ensureSemantics();
-        await pumpTindaKo(tester);
+        await pumpTindaKo(
+          tester,
+          overrides: [
+            barcodeCameraFactoryProvider.overrideWithValue(FakeCamera.new),
+          ],
+        );
         if (screen == 'prices') {
           await tester.tap(find.text('Presyo'));
           await settle(tester);
         } else if (screen == 'settings') {
           await tester.tap(find.byKey(const Key('home-settings')));
+          await settle(tester);
+        } else if (screen == 'favorites') {
+          await tester.tap(find.text('Paborito'));
+          await settle(tester);
+        } else if (screen == 'scanner') {
+          await tester.tap(find.text('Presyo'));
+          await settle(tester);
+          await tester.tap(find.byKey(const Key('price-scan')));
           await settle(tester);
         }
 

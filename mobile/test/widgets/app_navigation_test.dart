@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/pump_app.dart';
 
 void main() {
-  testWidgets('home shows six labeled tiles in Filipino by default', (
+  testWidgets('home shows seven labeled tiles in Filipino by default', (
     tester,
   ) async {
     await pumpTindaKo(tester);
@@ -12,6 +12,7 @@ void main() {
     for (final label in [
       'Magbenta',
       'Presyo',
+      'Paborito',
       'Palista',
       'Paninda',
       'Dagdag Stock',

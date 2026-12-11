@@ -1273,6 +1273,1104 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup file is too large.'**
   String get backupErrTooLarge;
+
+  /// No description provided for @errInvalidPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the pricing rule for this service or charge.'**
+  String get errInvalidPricing;
+
+  /// No description provided for @errInvalidUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid unit for this pricing rule.'**
+  String get errInvalidUnit;
+
+  /// No description provided for @errInvalidChargeClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what kind of charge this is.'**
+  String get errInvalidChargeClass;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the barcode.'**
+  String get scanHint;
+
+  /// No description provided for @scanFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode: {code}'**
+  String scanFound(String code);
+
+  /// No description provided for @scanUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this code'**
+  String get scanUse;
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get scanAgain;
+
+  /// No description provided for @scanTypeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the barcode'**
+  String get scanTypeManually;
+
+  /// No description provided for @scanTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get scanTorch;
+
+  /// No description provided for @scanPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'TindaKo cannot use the camera. Allow camera access in the phone\'s Settings, or type the barcode.'**
+  String get scanPermissionDenied;
+
+  /// No description provided for @scanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not available. Type the barcode instead.'**
+  String get scanUnavailable;
+
+  /// No description provided for @errInvalidBarcodeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the barcode without spaces.'**
+  String get errInvalidBarcodeText;
+
+  /// No description provided for @scanReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace barcode?'**
+  String get scanReplaceTitle;
+
+  /// No description provided for @scanReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This size already has barcode {oldCode}. Replace it with {newCode}? Nothing is saved until you tap Save.'**
+  String scanReplaceBody(String oldCode, String newCode);
+
+  /// No description provided for @replaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceAction;
+
+  /// No description provided for @lookupUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode not found'**
+  String get lookupUnknownTitle;
+
+  /// No description provided for @lookupUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No item uses {code} yet.'**
+  String lookupUnknownBody(String code);
+
+  /// No description provided for @lookupSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get lookupSearch;
+
+  /// No description provided for @lookupNewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as new product'**
+  String get lookupNewProduct;
+
+  /// No description provided for @lookupDeletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted item'**
+  String get lookupDeletedTitle;
+
+  /// No description provided for @lookupDeletedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was deleted and cannot be sold. Its barcode stays reserved.'**
+  String lookupDeletedBody(String name);
+
+  /// No description provided for @kindMerchandise.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get kindMerchandise;
+
+  /// No description provided for @kindService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get kindService;
+
+  /// No description provided for @kindCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get kindCharge;
+
+  /// No description provided for @allKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get allKinds;
+
+  /// No description provided for @fieldKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldKind;
+
+  /// No description provided for @fieldChargeClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of charge'**
+  String get fieldChargeClass;
+
+  /// No description provided for @chargeClassPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging (Balot/Lalagyan)'**
+  String get chargeClassPackaging;
+
+  /// No description provided for @chargeClassOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other charge'**
+  String get chargeClassOther;
+
+  /// No description provided for @packagingChargeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A packaging charge is money the customer pays. Your own cost of the bag or container goes in the product\'s packaging cost, so it is never counted twice.'**
+  String get packagingChargeNote;
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mga Serbisyo'**
+  String get servicesTitle;
+
+  /// No description provided for @fieldPricingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'How it is priced'**
+  String get fieldPricingMode;
+
+  /// No description provided for @pricingFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed price'**
+  String get pricingFixed;
+
+  /// No description provided for @pricingPerQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Per unit (e.g. per page)'**
+  String get pricingPerQuantity;
+
+  /// No description provided for @pricingPerDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Per time (e.g. per hour)'**
+  String get pricingPerDuration;
+
+  /// No description provided for @pricingManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount typed when selling'**
+  String get pricingManual;
+
+  /// No description provided for @fieldPricingUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get fieldPricingUnit;
+
+  /// No description provided for @fieldRatePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per {unit}'**
+  String fieldRatePer(String unit);
+
+  /// No description provided for @fieldSuggestedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual amount'**
+  String get fieldSuggestedAmount;
+
+  /// No description provided for @fieldManualMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest allowed (optional)'**
+  String get fieldManualMin;
+
+  /// No description provided for @fieldManualMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest allowed (optional)'**
+  String get fieldManualMax;
+
+  /// No description provided for @servicePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: {qty} {unit} = {total}'**
+  String servicePreview(String qty, String unit, String total);
+
+  /// No description provided for @unitPack.
+  ///
+  /// In en, this message translates to:
+  /// **'pack'**
+  String get unitPack;
+
+  /// No description provided for @unitBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'bottle'**
+  String get unitBottle;
+
+  /// No description provided for @unitBag.
+  ///
+  /// In en, this message translates to:
+  /// **'bag'**
+  String get unitBag;
+
+  /// No description provided for @unitCup.
+  ///
+  /// In en, this message translates to:
+  /// **'cup'**
+  String get unitCup;
+
+  /// No description provided for @unitPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'plate'**
+  String get unitPlate;
+
+  /// No description provided for @unitPage.
+  ///
+  /// In en, this message translates to:
+  /// **'page'**
+  String get unitPage;
+
+  /// No description provided for @unitSession.
+  ///
+  /// In en, this message translates to:
+  /// **'session'**
+  String get unitSession;
+
+  /// No description provided for @unitKilogram.
+  ///
+  /// In en, this message translates to:
+  /// **'kilogram'**
+  String get unitKilogram;
+
+  /// No description provided for @unitLiter.
+  ///
+  /// In en, this message translates to:
+  /// **'liter'**
+  String get unitLiter;
+
+  /// No description provided for @unitMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'minute'**
+  String get unitMinute;
+
+  /// No description provided for @unitHour.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get unitHour;
+
+  /// No description provided for @dimCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get dimCount;
+
+  /// No description provided for @dimMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get dimMass;
+
+  /// No description provided for @dimVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get dimVolume;
+
+  /// No description provided for @dimTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get dimTime;
+
+  /// No description provided for @settingsUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get settingsUnits;
+
+  /// No description provided for @unitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get unitsTitle;
+
+  /// No description provided for @addUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unit'**
+  String get addUnit;
+
+  /// No description provided for @newUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New unit'**
+  String get newUnitTitle;
+
+  /// No description provided for @editUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit unit'**
+  String get editUnitTitle;
+
+  /// No description provided for @fieldUnitName.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name'**
+  String get fieldUnitName;
+
+  /// No description provided for @fieldDimension.
+  ///
+  /// In en, this message translates to:
+  /// **'Measures'**
+  String get fieldDimension;
+
+  /// No description provided for @fieldFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Size in base units'**
+  String get fieldFactor;
+
+  /// No description provided for @factorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Base units: 1 piece, 1 gram, 1 milliliter or 1 minute. Example: a 30-minute session is 30.'**
+  String get factorHelp;
+
+  /// No description provided for @unitStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard unit'**
+  String get unitStandard;
+
+  /// No description provided for @unitCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unit'**
+  String get unitCustom;
+
+  /// No description provided for @unitSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{dimension} · {factor}'**
+  String unitSize(String dimension, int factor);
+
+  /// No description provided for @unitUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by {count} price rules'**
+  String unitUsage(int count);
+
+  /// No description provided for @deleteUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete unit?'**
+  String get deleteUnitTitle;
+
+  /// No description provided for @deleteUnitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This cannot be undone.'**
+  String deleteUnitBody(String name);
+
+  /// No description provided for @errUnitLabelTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another unit already has this name.'**
+  String get errUnitLabelTaken;
+
+  /// No description provided for @errUnitInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices use this unit. You can rename it, but to change its size create a new unit.'**
+  String get errUnitInUse;
+
+  /// No description provided for @errUnitStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard units cannot be changed.'**
+  String get errUnitStandard;
+
+  /// No description provided for @errUnitFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 100,000,000.'**
+  String get errUnitFactor;
+
+  /// No description provided for @errUnitBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a unit name.'**
+  String get errUnitBlank;
+
+  /// No description provided for @addonsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Dagdag Bayad (add-ons)'**
+  String get addonsHeader;
+
+  /// No description provided for @addonsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No add-ons.'**
+  String get addonsEmpty;
+
+  /// No description provided for @addAddon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add add-on'**
+  String get addAddon;
+
+  /// No description provided for @newAddonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New add-on'**
+  String get newAddonTitle;
+
+  /// No description provided for @editAddonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit add-on'**
+  String get editAddonTitle;
+
+  /// No description provided for @fieldAddonItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on item'**
+  String get fieldAddonItem;
+
+  /// No description provided for @fieldAppliesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to'**
+  String get fieldAppliesTo;
+
+  /// No description provided for @allSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'All sizes'**
+  String get allSizes;
+
+  /// No description provided for @addonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Always included'**
+  String get addonRequired;
+
+  /// No description provided for @addonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get addonOptional;
+
+  /// No description provided for @fieldChargePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged'**
+  String get fieldChargePer;
+
+  /// No description provided for @chargePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'For each item ordered'**
+  String get chargePerUnit;
+
+  /// No description provided for @chargePerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per order'**
+  String get chargePerLine;
+
+  /// No description provided for @fieldDefaultQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual quantity'**
+  String get fieldDefaultQty;
+
+  /// No description provided for @fieldMinQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get fieldMinQty;
+
+  /// No description provided for @fieldMaxQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get fieldMaxQty;
+
+  /// No description provided for @addonActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered'**
+  String get addonActive;
+
+  /// No description provided for @addonSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule} · {per} · {min}–{max}'**
+  String addonSummary(String rule, String per, int min, int max);
+
+  /// No description provided for @deleteAddonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove add-on?'**
+  String get deleteAddonTitle;
+
+  /// No description provided for @deleteAddonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this product\'s add-ons?'**
+  String deleteAddonBody(String name);
+
+  /// No description provided for @errAddonSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'An item cannot be its own add-on.'**
+  String get errAddonSelf;
+
+  /// No description provided for @errAddonCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'This would make the items add each other in a loop.'**
+  String get errAddonCycle;
+
+  /// No description provided for @errAddonDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This add-on is already linked.'**
+  String get errAddonDuplicate;
+
+  /// No description provided for @errAddonBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the quantities: minimum ≤ usual ≤ maximum, and an always-included add-on needs a minimum of at least 1.'**
+  String get errAddonBounds;
+
+  /// No description provided for @errAddonInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'That item is no longer available.'**
+  String get errAddonInactive;
+
+  /// No description provided for @depositHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposito sa Bote'**
+  String get depositHeader;
+
+  /// No description provided for @depositNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No bottle deposit.'**
+  String get depositNone;
+
+  /// No description provided for @depositSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {amount} each, {count} per item'**
+  String depositSummary(String label, String amount, int count);
+
+  /// No description provided for @depositFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle deposit'**
+  String get depositFormTitle;
+
+  /// No description provided for @setDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set deposit'**
+  String get setDeposit;
+
+  /// No description provided for @removeDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove deposit'**
+  String get removeDeposit;
+
+  /// No description provided for @fieldContainerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Container (e.g. Bote)'**
+  String get fieldContainerLabel;
+
+  /// No description provided for @fieldDepositAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit per container'**
+  String get fieldDepositAmount;
+
+  /// No description provided for @fieldContainersPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers per item'**
+  String get fieldContainersPerUnit;
+
+  /// No description provided for @depositNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit is returned when the empty comes back. It is not sales income.'**
+  String get depositNote;
+
+  /// No description provided for @errDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the container name, deposit amount and number of containers.'**
+  String get errDeposit;
+
+  /// No description provided for @previewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Price preview'**
+  String get previewAction;
+
+  /// No description provided for @previewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price preview'**
+  String get previewTitle;
+
+  /// No description provided for @previewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. Nothing is sold or saved.'**
+  String get previewNote;
+
+  /// No description provided for @previewSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get previewSize;
+
+  /// No description provided for @previewQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get previewQty;
+
+  /// No description provided for @previewReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'May Dalang Bote (empties returned)'**
+  String get previewReturned;
+
+  /// No description provided for @previewDepositLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit: {count} × {amount}'**
+  String previewDepositLine(int count, String amount);
+
+  /// No description provided for @previewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get previewTotal;
+
+  /// No description provided for @previewSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get previewSales;
+
+  /// No description provided for @previewDepositsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits held'**
+  String get previewDepositsHeld;
+
+  /// No description provided for @previewRequiredMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'An always-included add-on is missing.'**
+  String get previewRequiredMissing;
+
+  /// No description provided for @previewInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the quantities.'**
+  String get previewInvalid;
+
+  /// No description provided for @moduleFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Paborito'**
+  String get moduleFavorites;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paborito (favorites)'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet. Open an item\'s details and tap the star.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFavorite;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @settingsFinancial.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash In / Cash Out fees'**
+  String get settingsFinancial;
+
+  /// No description provided for @financialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash In / Cash Out fees'**
+  String get financialTitle;
+
+  /// No description provided for @financialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee settings only. TindaKo does not connect to GCash or any e-wallet and never asks for PINs or OTPs.'**
+  String get financialNote;
+
+  /// No description provided for @financialEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee settings yet.'**
+  String get financialEmpty;
+
+  /// No description provided for @addFinancialService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fee setting'**
+  String get addFinancialService;
+
+  /// No description provided for @newFinancialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New fee setting'**
+  String get newFinancialTitle;
+
+  /// No description provided for @editFinancialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fee setting'**
+  String get editFinancialTitle;
+
+  /// No description provided for @cashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash In'**
+  String get cashIn;
+
+  /// No description provided for @cashOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Out'**
+  String get cashOut;
+
+  /// No description provided for @fieldProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet or provider name'**
+  String get fieldProvider;
+
+  /// No description provided for @fieldDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get fieldDirection;
+
+  /// No description provided for @fieldCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'How the fee is paid'**
+  String get fieldCollection;
+
+  /// No description provided for @collectionAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pays fee on top'**
+  String get collectionAdded;
+
+  /// No description provided for @collectionDeducted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee taken from the cash given out'**
+  String get collectionDeducted;
+
+  /// No description provided for @collectionSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee paid separately'**
+  String get collectionSeparate;
+
+  /// No description provided for @fieldActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get fieldActive;
+
+  /// No description provided for @feeTiersHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Bayad sa Serbisyo (fee tiers)'**
+  String get feeTiersHeader;
+
+  /// No description provided for @addTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tier'**
+  String get addTier;
+
+  /// No description provided for @removeTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tier {n}'**
+  String removeTier(int n);
+
+  /// No description provided for @tierHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {n}'**
+  String tierHeading(int n);
+
+  /// No description provided for @fieldTierFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From amount'**
+  String get fieldTierFrom;
+
+  /// No description provided for @fieldTierTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to amount (blank = no limit)'**
+  String get fieldTierTo;
+
+  /// No description provided for @feeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed fee'**
+  String get feeFixed;
+
+  /// No description provided for @feePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get feePercent;
+
+  /// No description provided for @fieldFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get fieldFee;
+
+  /// No description provided for @fieldPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent (%)'**
+  String get fieldPercent;
+
+  /// No description provided for @fieldMinFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum fee (optional)'**
+  String get fieldMinFee;
+
+  /// No description provided for @fieldMaxFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum fee (optional)'**
+  String get fieldMaxFee;
+
+  /// No description provided for @tierSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}: {fee}'**
+  String tierSummary(String from, String to, String fee);
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'no limit'**
+  String get noLimit;
+
+  /// No description provided for @feePreviewHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get feePreviewHeader;
+
+  /// No description provided for @fieldPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get fieldPrincipal;
+
+  /// No description provided for @previewFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get previewFee;
+
+  /// No description provided for @previewCashDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash drawer'**
+  String get previewCashDrawer;
+
+  /// No description provided for @previewWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet balance'**
+  String get previewWallet;
+
+  /// No description provided for @previewFeeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee income'**
+  String get previewFeeIncome;
+
+  /// No description provided for @deleteFinancialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fee setting?'**
+  String get deleteFinancialTitle;
+
+  /// No description provided for @deleteFinancialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This cannot be undone.'**
+  String deleteFinancialBody(String name);
+
+  /// No description provided for @errFeeProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the wallet or provider name.'**
+  String get errFeeProvider;
+
+  /// No description provided for @errFeeCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'This way of paying the fee does not fit this service.'**
+  String get errFeeCollection;
+
+  /// No description provided for @errFeeNoTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one tier.'**
+  String get errFeeNoTiers;
+
+  /// No description provided for @errFeeBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the from/up to amounts of each tier.'**
+  String get errFeeBounds;
+
+  /// No description provided for @errFeeOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiers overlap. Each amount must fall in one tier only.'**
+  String get errFeeOverlap;
+
+  /// No description provided for @errFeeGap.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a gap between tiers. The next tier must start one centavo after the previous one ends.'**
+  String get errFeeGap;
+
+  /// No description provided for @errFeeOpenTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the last tier may have no upper limit.'**
+  String get errFeeOpenTier;
+
+  /// No description provided for @errFeeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the fee amounts.'**
+  String get errFeeValue;
+
+  /// No description provided for @errFeeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No tier covers this amount.'**
+  String get errFeeUnavailable;
+
+  /// No description provided for @feeMinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'min {amount}'**
+  String feeMinShort(String amount);
+
+  /// No description provided for @feeMaxShort.
+  ///
+  /// In en, this message translates to:
+  /// **'max {amount}'**
+  String feeMaxShort(String amount);
+
+  /// No description provided for @deleteDependentsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This also removes {addons} add-on links, {deposits} bottle deposits and {favorites} favorites that use it.'**
+  String deleteDependentsNote(int addons, int deposits, int favorites);
 }
 
 class _AppLocalizationsDelegate

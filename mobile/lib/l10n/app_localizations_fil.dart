@@ -694,4 +694,609 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get backupErrTooLarge => 'Masyadong malaki ang backup file.';
+
+  @override
+  String get errInvalidPricing =>
+      'Suriin ang paraan ng pagpepresyo ng serbisyo o bayad na ito.';
+
+  @override
+  String get errInvalidUnit => 'Pumili ng tamang unit para sa presyong ito.';
+
+  @override
+  String get errInvalidChargeClass =>
+      'Piliin kung anong uri ng dagdag bayad ito.';
+
+  @override
+  String get scanTitle => 'I-scan ang Barcode';
+
+  @override
+  String get scanHint => 'Itapat ang camera sa barcode.';
+
+  @override
+  String scanFound(String code) {
+    return 'Barcode: $code';
+  }
+
+  @override
+  String get scanUse => 'Gamitin ito';
+
+  @override
+  String get scanAgain => 'I-scan ulit';
+
+  @override
+  String get scanTypeManually => 'I-type ang barcode';
+
+  @override
+  String get scanTorch => 'Ilaw';
+
+  @override
+  String get scanPermissionDenied =>
+      'Hindi magamit ng TindaKo ang camera. Payagan ang camera sa Settings ng telepono, o i-type ang barcode.';
+
+  @override
+  String get scanUnavailable =>
+      'Hindi magamit ang camera. I-type na lang ang barcode.';
+
+  @override
+  String get errInvalidBarcodeText => 'I-type ang barcode nang walang espasyo.';
+
+  @override
+  String get scanReplaceTitle => 'Palitan ang barcode?';
+
+  @override
+  String scanReplaceBody(String oldCode, String newCode) {
+    return 'May barcode na ito: $oldCode. Palitan ng $newCode? Hindi pa ito mase-save hangga\'t hindi mo pinipindot ang I-save.';
+  }
+
+  @override
+  String get replaceAction => 'Palitan';
+
+  @override
+  String get lookupUnknownTitle => 'Walang ganitong barcode';
+
+  @override
+  String lookupUnknownBody(String code) {
+    return 'Wala pang paninda na may barcode na $code.';
+  }
+
+  @override
+  String get lookupSearch => 'Hanapin sa pangalan';
+
+  @override
+  String get lookupNewProduct => 'Idagdag bilang bagong paninda';
+
+  @override
+  String get lookupDeletedTitle => 'Binurang paninda';
+
+  @override
+  String lookupDeletedBody(String name) {
+    return 'Binura na ang $name at hindi na maaaring ibenta. Nakareserba pa rin ang barcode nito.';
+  }
+
+  @override
+  String get kindMerchandise => 'Paninda';
+
+  @override
+  String get kindService => 'Serbisyo';
+
+  @override
+  String get kindCharge => 'Dagdag Bayad';
+
+  @override
+  String get allKinds => 'Lahat ng uri';
+
+  @override
+  String get fieldKind => 'Uri';
+
+  @override
+  String get fieldChargeClass => 'Uri ng dagdag bayad';
+
+  @override
+  String get chargeClassPackaging => 'Balot/Lalagyan';
+
+  @override
+  String get chargeClassOther => 'Ibang bayad';
+
+  @override
+  String get packagingChargeNote =>
+      'Ang bayad sa balot ay binabayaran ng customer. Ang sarili mong gastos sa supot o lalagyan ay nasa gastos sa balot ng paninda, kaya hindi ito nadodoble.';
+
+  @override
+  String get servicesTitle => 'Mga Serbisyo';
+
+  @override
+  String get fieldPricingMode => 'Paano sinisingil';
+
+  @override
+  String get pricingFixed => 'Takdang presyo';
+
+  @override
+  String get pricingPerQuantity => 'Bawat unit (hal. bawat pahina)';
+
+  @override
+  String get pricingPerDuration => 'Bawat oras o minuto';
+
+  @override
+  String get pricingManual => 'Itina-type ang halaga sa pagbenta';
+
+  @override
+  String get fieldPricingUnit => 'Unit';
+
+  @override
+  String fieldRatePer(String unit) {
+    return 'Presyo bawat $unit';
+  }
+
+  @override
+  String get fieldSuggestedAmount => 'Karaniwang halaga';
+
+  @override
+  String get fieldManualMin => 'Pinakamababa (opsyonal)';
+
+  @override
+  String get fieldManualMax => 'Pinakamataas (opsyonal)';
+
+  @override
+  String servicePreview(String qty, String unit, String total) {
+    return 'Halimbawa: $qty $unit = $total';
+  }
+
+  @override
+  String get unitPack => 'pakete';
+
+  @override
+  String get unitBottle => 'bote';
+
+  @override
+  String get unitBag => 'supot';
+
+  @override
+  String get unitCup => 'tasa';
+
+  @override
+  String get unitPlate => 'plato';
+
+  @override
+  String get unitPage => 'pahina';
+
+  @override
+  String get unitSession => 'beses';
+
+  @override
+  String get unitKilogram => 'kilo';
+
+  @override
+  String get unitLiter => 'litro';
+
+  @override
+  String get unitMinute => 'minuto';
+
+  @override
+  String get unitHour => 'oras';
+
+  @override
+  String get dimCount => 'Bilang';
+
+  @override
+  String get dimMass => 'Timbang';
+
+  @override
+  String get dimVolume => 'Dami ng likido';
+
+  @override
+  String get dimTime => 'Oras';
+
+  @override
+  String get settingsUnits => 'Mga Unit';
+
+  @override
+  String get unitsTitle => 'Mga Unit';
+
+  @override
+  String get addUnit => 'Magdagdag ng unit';
+
+  @override
+  String get newUnitTitle => 'Bagong unit';
+
+  @override
+  String get editUnitTitle => 'Baguhin ang unit';
+
+  @override
+  String get fieldUnitName => 'Pangalan ng unit';
+
+  @override
+  String get fieldDimension => 'Sinusukat';
+
+  @override
+  String get fieldFactor => 'Laki sa batayang unit';
+
+  @override
+  String get factorHelp =>
+      'Batayang unit: 1 piraso, 1 gramo, 1 mililitro o 1 minuto. Halimbawa: 30 minutong session ay 30.';
+
+  @override
+  String get unitStandard => 'Karaniwang unit';
+
+  @override
+  String get unitCustom => 'Sariling unit';
+
+  @override
+  String unitSize(String dimension, int factor) {
+    return '$dimension · $factor';
+  }
+
+  @override
+  String unitUsage(int count) {
+    return 'Ginagamit ng $count presyo';
+  }
+
+  @override
+  String get deleteUnitTitle => 'Burahin ang unit?';
+
+  @override
+  String deleteUnitBody(String name) {
+    return 'Burahin ang $name? Hindi na ito maibabalik.';
+  }
+
+  @override
+  String get errUnitLabelTaken => 'May ibang unit na may ganitong pangalan.';
+
+  @override
+  String get errUnitInUse =>
+      'May presyong gumagamit ng unit na ito. Maaari itong palitan ng pangalan, pero gumawa ng bagong unit para baguhin ang laki.';
+
+  @override
+  String get errUnitStandard => 'Hindi mababago ang karaniwang unit.';
+
+  @override
+  String get errUnitFactor =>
+      'Maglagay ng buong numero mula 1 hanggang 100,000,000.';
+
+  @override
+  String get errUnitBlank => 'Ilagay ang pangalan ng unit.';
+
+  @override
+  String get addonsHeader => 'Dagdag Bayad';
+
+  @override
+  String get addonsEmpty => 'Walang dagdag.';
+
+  @override
+  String get addAddon => 'Magdagdag ng dagdag';
+
+  @override
+  String get newAddonTitle => 'Bagong dagdag';
+
+  @override
+  String get editAddonTitle => 'Baguhin ang dagdag';
+
+  @override
+  String get fieldAddonItem => 'Idadagdag';
+
+  @override
+  String get fieldAppliesTo => 'Para sa';
+
+  @override
+  String get allSizes => 'Lahat ng laki';
+
+  @override
+  String get addonRequired => 'Laging kasama';
+
+  @override
+  String get addonOptional => 'Opsyonal';
+
+  @override
+  String get fieldChargePer => 'Paano sinisingil';
+
+  @override
+  String get chargePerUnit => 'Bawat pirasong order';
+
+  @override
+  String get chargePerLine => 'Isang beses bawat order';
+
+  @override
+  String get fieldDefaultQty => 'Karaniwang dami';
+
+  @override
+  String get fieldMinQty => 'Pinakamababa';
+
+  @override
+  String get fieldMaxQty => 'Pinakamarami';
+
+  @override
+  String get addonActive => 'Inaalok';
+
+  @override
+  String addonSummary(String rule, String per, int min, int max) {
+    return '$rule · $per · $min–$max';
+  }
+
+  @override
+  String get deleteAddonTitle => 'Alisin ang dagdag?';
+
+  @override
+  String deleteAddonBody(String name) {
+    return 'Alisin ang $name sa mga dagdag ng paninda na ito?';
+  }
+
+  @override
+  String get errAddonSelf =>
+      'Hindi puwedeng idagdag ang paninda sa sarili nito.';
+
+  @override
+  String get errAddonCycle => 'Magiging paikot-ikot ang mga dagdag.';
+
+  @override
+  String get errAddonDuplicate => 'Nakadagdag na ito.';
+
+  @override
+  String get errAddonBounds =>
+      'Suriin ang dami: pinakamababa ≤ karaniwan ≤ pinakamarami, at ang laging kasama ay dapat hindi bababa sa 1.';
+
+  @override
+  String get errAddonInactive => 'Wala na ang paninda na iyon.';
+
+  @override
+  String get depositHeader => 'Deposito sa Bote';
+
+  @override
+  String get depositNone => 'Walang deposito sa bote.';
+
+  @override
+  String depositSummary(String label, String amount, int count) {
+    return '$label: $amount bawat isa, $count bawat paninda';
+  }
+
+  @override
+  String get depositFormTitle => 'Deposito sa Bote';
+
+  @override
+  String get setDeposit => 'Itakda ang deposito';
+
+  @override
+  String get removeDeposit => 'Alisin ang deposito';
+
+  @override
+  String get fieldContainerLabel => 'Lalagyan (hal. Bote)';
+
+  @override
+  String get fieldDepositAmount => 'Deposito bawat lalagyan';
+
+  @override
+  String get fieldContainersPerUnit => 'Lalagyan bawat paninda';
+
+  @override
+  String get depositNote =>
+      'Ibinabalik ang deposito kapag ibinalik ang bote. Hindi ito kita sa benta.';
+
+  @override
+  String get errDeposit =>
+      'Suriin ang pangalan ng lalagyan, halaga ng deposito at bilang ng lalagyan.';
+
+  @override
+  String get previewAction => 'Silipin ang presyo';
+
+  @override
+  String get previewTitle => 'Silip sa presyo';
+
+  @override
+  String get previewNote => 'Silip lamang. Walang naibebenta o nase-save.';
+
+  @override
+  String get previewSize => 'Laki';
+
+  @override
+  String get previewQty => 'Dami';
+
+  @override
+  String get previewReturned => 'May Dalang Bote';
+
+  @override
+  String previewDepositLine(int count, String amount) {
+    return 'Deposito: $count × $amount';
+  }
+
+  @override
+  String get previewTotal => 'Kabuuan';
+
+  @override
+  String get previewSales => 'Benta';
+
+  @override
+  String get previewDepositsHeld => 'Hawak na deposito';
+
+  @override
+  String get previewRequiredMissing => 'Kulang ang laging kasamang dagdag.';
+
+  @override
+  String get previewInvalid => 'Suriin ang dami.';
+
+  @override
+  String get moduleFavorites => 'Paborito';
+
+  @override
+  String get favoritesTitle => 'Paborito';
+
+  @override
+  String get favoritesEmpty =>
+      'Wala pang paborito. Buksan ang detalye ng paninda at pindutin ang bituin.';
+
+  @override
+  String get addFavorite => 'Idagdag sa Paborito';
+
+  @override
+  String get removeFavorite => 'Alisin sa Paborito';
+
+  @override
+  String get moveUp => 'Itaas';
+
+  @override
+  String get moveDown => 'Ibaba';
+
+  @override
+  String get settingsFinancial => 'Bayad sa Cash In / Cash Out';
+
+  @override
+  String get financialTitle => 'Bayad sa Cash In / Cash Out';
+
+  @override
+  String get financialNote =>
+      'Mga singil lamang. Hindi kumokonekta ang TindaKo sa GCash o anumang e-wallet at hindi humihingi ng PIN o OTP.';
+
+  @override
+  String get financialEmpty => 'Wala pang nakatakdang singil.';
+
+  @override
+  String get addFinancialService => 'Magdagdag ng singil';
+
+  @override
+  String get newFinancialTitle => 'Bagong singil';
+
+  @override
+  String get editFinancialTitle => 'Baguhin ang singil';
+
+  @override
+  String get cashIn => 'Cash In';
+
+  @override
+  String get cashOut => 'Cash Out';
+
+  @override
+  String get fieldProvider => 'Pangalan ng wallet';
+
+  @override
+  String get fieldDirection => 'Serbisyo';
+
+  @override
+  String get fieldCollection => 'Paano binabayaran ang singil';
+
+  @override
+  String get collectionAdded => 'Dagdag ang singil sa bayad';
+
+  @override
+  String get collectionDeducted => 'Ibinabawas ang singil sa ibibigay na pera';
+
+  @override
+  String get collectionSeparate => 'Hiwalay na binabayaran ang singil';
+
+  @override
+  String get fieldActive => 'Ginagamit';
+
+  @override
+  String get feeTiersHeader => 'Bayad sa Serbisyo';
+
+  @override
+  String get addTier => 'Magdagdag ng antas';
+
+  @override
+  String removeTier(int n) {
+    return 'Alisin ang antas $n';
+  }
+
+  @override
+  String tierHeading(int n) {
+    return 'Antas $n';
+  }
+
+  @override
+  String get fieldTierFrom => 'Mula sa halaga';
+
+  @override
+  String get fieldTierTo => 'Hanggang (blangko = walang hangganan)';
+
+  @override
+  String get feeFixed => 'Takdang singil';
+
+  @override
+  String get feePercent => 'Porsiyento';
+
+  @override
+  String get fieldFee => 'Singil';
+
+  @override
+  String get fieldPercent => 'Porsiyento (%)';
+
+  @override
+  String get fieldMinFee => 'Pinakamababang singil (opsyonal)';
+
+  @override
+  String get fieldMaxFee => 'Pinakamataas na singil (opsyonal)';
+
+  @override
+  String tierSummary(String from, String to, String fee) {
+    return '$from – $to: $fee';
+  }
+
+  @override
+  String get noLimit => 'walang hangganan';
+
+  @override
+  String get feePreviewHeader => 'Halimbawa';
+
+  @override
+  String get fieldPrincipal => 'Halaga';
+
+  @override
+  String get previewFee => 'Singil';
+
+  @override
+  String get previewCashDrawer => 'Kaha';
+
+  @override
+  String get previewWallet => 'Balanse sa wallet';
+
+  @override
+  String get previewFeeIncome => 'Kita sa singil';
+
+  @override
+  String get deleteFinancialTitle => 'Burahin ang singil?';
+
+  @override
+  String deleteFinancialBody(String name) {
+    return 'Burahin ang $name? Hindi na ito maibabalik.';
+  }
+
+  @override
+  String get errFeeProvider => 'Ilagay ang pangalan ng wallet.';
+
+  @override
+  String get errFeeCollection =>
+      'Hindi angkop ang paraang ito ng pagbayad sa serbisyong ito.';
+
+  @override
+  String get errFeeNoTiers => 'Magdagdag ng kahit isang antas.';
+
+  @override
+  String get errFeeBounds => 'Suriin ang mula/hanggang ng bawat antas.';
+
+  @override
+  String get errFeeOverlap => 'Nagsasapawan ang mga antas.';
+
+  @override
+  String get errFeeGap => 'May puwang sa pagitan ng mga antas.';
+
+  @override
+  String get errFeeOpenTier =>
+      'Ang huling antas lang ang puwedeng walang hangganan.';
+
+  @override
+  String get errFeeValue => 'Suriin ang mga singil.';
+
+  @override
+  String get errFeeUnavailable => 'Walang antas para sa halagang ito.';
+
+  @override
+  String feeMinShort(String amount) {
+    return 'min $amount';
+  }
+
+  @override
+  String feeMaxShort(String amount) {
+    return 'max $amount';
+  }
+
+  @override
+  String deleteDependentsNote(int addons, int deposits, int favorites) {
+    return 'Aalisin din ang $addons dagdag, $deposits deposito sa bote at $favorites paborito na gumagamit nito.';
+  }
 }

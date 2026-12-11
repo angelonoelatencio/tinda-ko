@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// Home screen modules. [prices] and [products] are available; the rest open a
+/// Home screen modules. [prices], [favorites] and [products] are available; the rest open a
 /// clearly labeled coming-soon page.
 enum AppModule {
   sell('sell', Icons.point_of_sale, available: false),
   prices('prices', Icons.sell, available: true),
+  favorites('favorites', Icons.star, available: true),
   credit('credit', Icons.menu_book, available: false),
   products('products', Icons.inventory_2, available: true),
   addStock('add-stock', Icons.add_box, available: false),
@@ -26,6 +27,7 @@ enum AppModule {
   String label(AppLocalizations l10n) => switch (this) {
     AppModule.sell => l10n.moduleSell,
     AppModule.prices => l10n.modulePrices,
+    AppModule.favorites => l10n.moduleFavorites,
     AppModule.credit => l10n.moduleCredit,
     AppModule.products => l10n.moduleProducts,
     AppModule.addStock => l10n.moduleAddStock,

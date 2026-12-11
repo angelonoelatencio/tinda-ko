@@ -1,4 +1,6 @@
 import '../../../core/text/search_text.dart';
+import '../../catalog/domain/catalog_kinds.dart';
+import '../../catalog/domain/service_pricing.dart';
 import 'pricing.dart';
 
 /// The smallest unit a product is counted in. Quantities are integers of it.
@@ -99,6 +101,7 @@ class VariantPriceView {
     required this.baseQuantity,
     required this.sellingPriceCentavos,
     this.barcode,
+    this.pricingMode,
   });
 
   final String id;
@@ -106,9 +109,11 @@ class VariantPriceView {
   final int baseQuantity;
   final int sellingPriceCentavos;
   final String? barcode;
+
+  /// Service/charge pricing (null for merchandise).
+  final ServicePricingMode? pricingMode;
 }
 
-/// A product with all its active variants, sorted by base quantity.
 class ProductPriceView {
   const ProductPriceView({
     required this.productId,
@@ -121,6 +126,7 @@ class ProductPriceView {
     this.categoryName,
     this.legacyCategory,
     this.photoPath,
+    this.kind = SellableKind.merchandise,
   });
 
   final String productId;
@@ -140,6 +146,7 @@ class ProductPriceView {
   final String? photoPath;
   final BaseUnit baseUnit;
   final List<VariantPriceView> variants;
+  final SellableKind kind;
 }
 
 /// Full variant record, for editing and details.
@@ -152,6 +159,7 @@ class VariantDetail {
     required this.sellingPriceCentavos,
     this.barcode,
     this.cost,
+    this.pricing,
   });
 
   final String id;
@@ -161,6 +169,9 @@ class VariantDetail {
   final int sellingPriceCentavos;
   final String? barcode;
   final VariantCost? cost;
+
+  /// Service/charge pricing (null for merchandise).
+  final ServicePricingConfig? pricing;
 }
 
 class ProductPhotoInfo {
@@ -191,6 +202,9 @@ class ProductDetail {
     this.categoryName,
     this.legacyCategory,
     this.photo,
+    this.kind = SellableKind.merchandise,
+    this.stockPolicy = StockPolicy.tracked,
+    this.chargeClass,
   });
 
   final String id;
@@ -204,6 +218,9 @@ class ProductDetail {
   final BaseUnit baseUnit;
   final List<VariantDetail> variants;
   final ProductPhotoInfo? photo;
+  final SellableKind kind;
+  final StockPolicy stockPolicy;
+  final ChargeClass? chargeClass;
 }
 
 /// Input for one variant. [id]/[expectedVersion] are null for a new row
@@ -217,6 +234,7 @@ class VariantInput {
     this.cost,
     this.id,
     this.expectedVersion,
+    this.pricing,
   });
 
   final String? id;
@@ -226,6 +244,9 @@ class VariantInput {
   final int sellingPriceCentavos;
   final String? barcode;
   final VariantCost? cost;
+
+  /// Required for services and charges; null for merchandise.
+  final ServicePricingConfig? pricing;
 }
 
 /// Day 1 name, kept for existing callers.
@@ -240,6 +261,9 @@ class ProductInput {
     required this.variants,
     this.alias,
     this.categoryId,
+    this.kind = SellableKind.merchandise,
+    this.stockPolicy,
+    this.chargeClass,
   });
 
   final String name;
@@ -250,6 +274,13 @@ class ProductInput {
   final String? categoryId;
   final BaseUnit baseUnit;
   final List<VariantInput> variants;
+  final SellableKind kind;
+
+  /// null = [StockPolicy.defaultFor] the kind.
+  final StockPolicy? stockPolicy;
+
+  /// Required for [SellableKind.charge]; must be null otherwise.
+  final ChargeClass? chargeClass;
 }
 
 /// Day 1 name, kept for existing callers.

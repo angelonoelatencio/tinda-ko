@@ -7,6 +7,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:tindako/core/database/app_database.dart';
+import 'package:tindako/core/database/standard_units.dart';
 
 import '../../generated_migrations/schema.dart';
 
@@ -33,14 +34,16 @@ void main() {
   group('schema verifier', () {
     final verifier = SchemaVerifier(GeneratedHelper());
 
-    test('v1 → v2 produces exactly the fresh v2 schema', () async {
-      final schema = await verifier.schemaAt(1);
-      final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 2);
-      await db.close();
-    });
+    for (final from in [1, 2]) {
+      test('v$from → v3 produces exactly the fresh v3 schema', () async {
+        final schema = await verifier.schemaAt(from);
+        final db = AppDatabase(schema.newConnection());
+        await verifier.migrateAndValidate(db, 3);
+        await db.close();
+      });
+    }
 
-    test('fresh install creates v2 directly', () async {
+    test('fresh install creates v3 directly', () async {
       final db = AppDatabase(NativeDatabase.memory());
       final v = await db.customSelect('PRAGMA user_version').getSingle();
       expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
@@ -155,11 +158,48 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        2,
+        3,
       );
+      // v3 defaults: deterministic, nothing fabricated.
+      expect(
+        await _rows(
+          db,
+          'SELECT DISTINCT kind, stock_policy, charge_class FROM products',
+        ),
+        [
+          {
+            'kind': 'merchandise',
+            'stock_policy': 'tracked',
+            'charge_class': null,
+          },
+        ],
+      );
+      final units = await _rows(
+        db,
+        'SELECT id, code, dimension, factor FROM unit_definitions ORDER BY code',
+      );
+      expect(units, hasLength(StandardUnits.all.length));
+      final storeId = storesV1.single['id']! as String;
+      for (final u in units) {
+        expect(u['id'], StandardUnits.idFor(storeId, u['code']! as String));
+      }
+      expect(
+        units.firstWhere((u) => u['code'] == 'hour'),
+        containsPair('factor', 60),
+      );
+      for (final table in [
+        'service_pricing',
+        'addon_links',
+        'deposit_rules',
+        'favorites',
+        'financial_services',
+        'fee_tiers',
+      ]) {
+        expect(await _rows(db, 'SELECT * FROM $table'), isEmpty, reason: table);
+      }
       await db.close();
 
-      // Reopening v2 runs no migration and changes nothing.
+      // Reopening v3 runs no migration and changes nothing.
       final again = AppDatabase(NativeDatabase(file));
       expect(await _rows(again, 'SELECT COUNT(*) AS n FROM sync_outbox'), [
         {'n': 9},
@@ -220,6 +260,95 @@ void main() {
             .single,
         0,
         reason: 'partial v2 changes must not remain',
+      );
+      check.close();
+    });
+
+    test(
+      'a v2 database (Day 2 build) upgrades to v3 keeping its data',
+      () async {
+        final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(2);
+        const s = '11111111-1111-4111-8111-111111111111';
+        schema.rawDatabase.execute('''
+INSERT INTO stores (id, name, is_demo, created_at_utc, version, updated_at_utc, setup_completed_at_utc)
+  VALUES ('$s', 'Tindahan ni Nena', 0, 1000, 2, 2000, 2000);
+INSERT INTO devices (id, store_id, created_at_utc) VALUES ('d1', '$s', 1000);
+INSERT INTO app_settings (store_id, locale, text_size_preference, selected_mode, last_backup_at_utc, last_backup_file_name)
+  VALUES ('$s', 'fil', 'normal', 'owner', 3000, 'b.zip');
+INSERT INTO categories (id, store_id, name, normalized_name, created_at_utc, updated_at_utc, version)
+  VALUES ('c1', '$s', 'Inumin', 'inumin', 1000, 1000, 1);
+INSERT INTO products (id, store_id, name, alias, sku, category, base_unit, created_at_utc, updated_at_utc, version, deleted_at_utc, category_id, search_text)
+  VALUES ('p1', '$s', 'Softdrink', NULL, 'SD-001', NULL, 'piece', 1000, 1000, 1, NULL, 'c1', 'softdrink | sd-001');
+INSERT INTO product_variants (id, store_id, product_id, label, base_quantity, selling_price_centavos, barcode, created_at_utc, updated_at_utc, version, cost_mode, unit_cost_centavos, packaging_cost_centavos)
+  VALUES ('v1', '$s', 'p1', '1 bote', 1, 1500, '04800016644290', 1000, 1000, 1, 'unit', 1200, 0);
+INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, sequence)
+  VALUES ('o1', '$s', 'd1', 'product', 'p1', 'create', '{}', 2, 1000, 1);
+''');
+        final db = AppDatabase(schema.newConnection());
+        expect(
+          (await _rows(
+            db,
+            'SELECT id, kind, stock_policy, category_id FROM products',
+          )).single,
+          {
+            'id': 'p1',
+            'kind': 'merchandise',
+            'stock_policy': 'tracked',
+            'category_id': 'c1',
+          },
+        );
+        expect(
+          (await _rows(
+            db,
+            'SELECT barcode, unit_cost_centavos FROM product_variants',
+          )).single,
+          {'barcode': '04800016644290', 'unit_cost_centavos': 1200},
+        );
+        expect(await _rows(db, 'SELECT operation_id FROM sync_outbox'), [
+          {'operation_id': 'o1'},
+        ], reason: 'the migration writes no outbox rows');
+        expect(
+          (await _rows(
+            db,
+            'SELECT COUNT(*) AS n FROM unit_definitions',
+          )).single,
+          {'n': StandardUnits.all.length},
+        );
+        expect(
+          (await _rows(
+            db,
+            'SELECT last_backup_file_name FROM app_settings',
+          )).single,
+          {'last_backup_file_name': 'b.zip'},
+        );
+        expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+        await db.close();
+      },
+    );
+
+    test('a failing v2 → v3 upgrade rolls back and keeps v2', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(2);
+      final file = File('${dir.path}/v2.sqlite');
+      schema.rawDatabase
+        ..execute('CREATE TABLE favorites (x INTEGER)')
+        ..execute("VACUUM INTO '${file.path.replaceAll(r'\', '/')}'");
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 2);
+      expect(
+        check
+            .select(
+              "SELECT COUNT(*) FROM pragma_table_info('products') "
+              "WHERE name = 'kind'",
+            )
+            .single
+            .values
+            .single,
+        0,
+        reason: 'partial v3 changes must not remain',
       );
       check.close();
     });

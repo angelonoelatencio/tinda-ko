@@ -14,6 +14,17 @@ import 'package:tindako/core/identity/local_identity.dart';
 import 'package:tindako/core/session/data_paths.dart';
 import 'package:tindako/core/session/restore_journal.dart';
 import 'package:tindako/features/backup/data/backup_service.dart';
+import 'package:tindako/features/catalog/data/addon_repository.dart';
+import 'package:tindako/features/catalog/data/deposit_repository.dart';
+import 'package:tindako/features/catalog/data/favorites_repository.dart';
+import 'package:tindako/features/catalog/data/unit_repository.dart';
+import 'package:tindako/features/catalog/domain/addons.dart';
+import 'package:tindako/features/catalog/domain/catalog_kinds.dart';
+import 'package:tindako/features/catalog/domain/deposits.dart';
+import 'package:tindako/features/catalog/domain/service_pricing.dart';
+import 'package:tindako/features/catalog/domain/units.dart';
+import 'package:tindako/features/financial/data/financial_repository.dart';
+import 'package:tindako/features/financial/domain/fees.dart';
 import 'package:tindako/features/products/data/category_repository.dart';
 import 'package:tindako/features/products/data/photo_storage.dart';
 import 'package:tindako/features/products/data/product_repository.dart';
@@ -199,6 +210,108 @@ void main() {
     expect(env.photos.fileFor(photo.relativePath).readAsBytesSync(), _jpeg);
     expect(env.paths.previousGeneration.existsSync(), isFalse);
     expect(env.paths.restoreJournal.existsSync(), isFalse);
+  });
+
+  test('round trip keeps v3 catalog configuration and its outbox', () async {
+    final storeId = env.identity.storeId;
+    final paluto = await env.repo.createProduct(
+      ProductInput(
+        name: 'Paluto',
+        sku: 'PALUTO',
+        baseUnit: BaseUnit.piece,
+        kind: SellableKind.service,
+        variants: const [
+          VariantInput(
+            label: 'Luto',
+            baseQuantity: 1,
+            sellingPriceCentavos: 500,
+            pricing: ServicePricingConfig(mode: ServicePricingMode.fixed),
+          ),
+        ],
+      ),
+    );
+    final canton = await env.addProduct('Canton');
+    final palutoVariant = (await env.repo.getProduct(paluto))!.variants.single;
+    final cantonVariant = (await env.repo.getProduct(canton))!.variants.single;
+    await AddonRepository(env.db, env.identity).createLink(
+      AddonRule(parentProductId: canton, addonVariantId: palutoVariant.id),
+    );
+    await DepositRepository(env.db, env.identity).save(
+      DepositRule(
+        variantId: cantonVariant.id,
+        containerLabel: 'Bote',
+        depositCentavos: 500,
+      ),
+    );
+    await FavoritesRepository(env.db, env.identity).toggle(cantonVariant.id);
+    await UnitRepository(
+      env.db,
+      env.identity,
+    ).createUnit(label: 'Tasa', dimension: UnitDimension.count, factor: 1);
+    await FinancialRepository(env.db, env.identity).createService(
+      providerLabel: 'Sample wallet',
+      direction: FinancialDirection.cashIn,
+      collection: FeeCollection.added,
+      tiers: const [
+        FeeTier(lowerCentavos: 100, mode: FeeMode.fixed, fixedCentavos: 1000),
+      ],
+    );
+    const tables = [
+      'unit_definitions',
+      'service_pricing',
+      'addon_links',
+      'deposit_rules',
+      'favorites',
+      'financial_services',
+      'fee_tiers',
+      'sync_outbox',
+    ];
+    final before = {
+      for (final t in tables)
+        t: await env.rows('SELECT * FROM $t ORDER BY rowid'),
+    };
+    expect(before['addon_links'], hasLength(1));
+    expect(
+      before['sync_outbox']!.map((r) => r['entity_type']).toSet(),
+      containsAll([
+        'service_pricing',
+        'addon_link',
+        'deposit_rule',
+        'favorite',
+        'unit_definition',
+        'financial_service',
+        'fee_tier',
+      ]),
+    );
+
+    final service = env.service();
+    final archive = await service.createArchive(env.db);
+    // Change live data after the backup.
+    await FavoritesRepository(env.db, env.identity).toggle(cantonVariant.id);
+
+    final candidate = await service.prepareRestore(archive.openRead());
+    await service.discardStaging(archive);
+    await env.db.close();
+    final journal = RestoreJournal(env.paths);
+    await journal.swapIn(
+      stagedDb: candidate.databaseFile,
+      stagedPhotos: candidate.photosDir,
+    );
+    env.db = AppDatabase(NativeDatabase(env.paths.databaseFile));
+    for (final t in tables) {
+      expect(
+        await env.rows('SELECT * FROM $t ORDER BY rowid'),
+        before[t],
+        reason: '$t restored as-is',
+      );
+    }
+    expect(
+      (await env.rows('SELECT DISTINCT store_id FROM favorites'))
+          .single['store_id'],
+      storeId,
+    );
+    await journal.commit();
+    await service.discard(candidate);
   });
 
   test('snapshot is consistent in WAL mode (latest commit included)', () async {
@@ -411,7 +524,10 @@ void main() {
       ]).openRead(),
     );
     final staged = sqlite.sqlite3.open(candidate.databaseFile.path);
-    expect(staged.select('PRAGMA user_version').single.values.single, 2);
+    expect(
+      staged.select('PRAGMA user_version').single.values.single,
+      AppDatabase.currentSchemaVersion,
+    );
     expect(
       staged.select('SELECT COUNT(*) FROM sync_outbox').single.values.single,
       9,
