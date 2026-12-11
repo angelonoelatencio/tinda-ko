@@ -8,6 +8,8 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/module_tile.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../products/presentation/product_providers.dart';
+import '../../scanner/presentation/scan_lookup.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -52,6 +54,11 @@ class HomeScreen extends ConsumerWidget {
           key: const Key('home-list'),
           padding: const EdgeInsets.all(16),
           children: [
+            _ScanButton(
+              onPressed: () =>
+                  openScanLookup(context, ref.read(productRepositoryProvider)),
+            ),
+            const SizedBox(height: 16),
             Semantics(
               header: true,
               child: Text(
@@ -87,6 +94,63 @@ class HomeScreen extends ConsumerWidget {
                     }),
                   ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The biggest control on the dashboard: opens the scanner directly.
+class _ScanButton extends StatelessWidget {
+  const _ScanButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final onPrimary = theme.colorScheme.onPrimary;
+    return Semantics(
+      button: true,
+      label: l10n.homeScanBarcode,
+      hint: l10n.homeScanHint,
+      excludeSemantics: true,
+      child: FilledButton(
+        key: const Key('home-scan'),
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(96),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.qr_code_scanner, size: 48, color: onPrimary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.homeScanBarcode,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    l10n.homeScanHint,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: onPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

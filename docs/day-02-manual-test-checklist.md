@@ -240,3 +240,49 @@ Use real product labels. Note any code that fails.
 - [ ] After building the release APK, list its permissions:
       `aapt dump permissions <apk>`. Expect **CAMERA**. Note whether
       INTERNET or ACCESS_NETWORK_STATE appear (see summary, known issue 1).
+
+## 17. Dashboard scanning, beeps and vibration (enhancement, schema v4)
+
+Do this on a phone that has the Revision 3 build (`32e71f2`), installed
+**over** it.
+
+- [ ] After the update, all products, settings (language, text size, mode)
+      and backups are still there. Settings → **Scanner** shows beep on,
+      volume 80%, vibration on.
+- [ ] Home: **I-scan ang Barcode** is the first and biggest button.
+      In English it reads **Scan Barcode**.
+- [ ] Tap it → the camera opens straight away. Press ✕ or Back → you are on
+      Home again.
+- [ ] Scan a known item:
+  - [ ] **one short beep** and one vibration;
+  - [ ] the name, size and **price in large text**;
+  - [ ] holding the camera on the label gives no more beeps.
+- [ ] **Buong detalye** opens the details. Closing them returns to the
+      scanner. **Tapos na** goes back to Home.
+- [ ] Scan an item that is not in the list:
+  - [ ] **two lower beeps** (clearly different from one beep);
+  - [ ] three choices: Irehistro bilang bagong paninda, Iugnay sa dati nang
+        paninda, I-scan ulit.
+- [ ] **Irehistro**: the form has the barcode filled in. Save → the scanner
+      shows "Na-save ang bagong paninda." with the price, and a big **I-scan
+      ang Susunod na Paninda** button. That button scans the next item.
+- [ ] **Iugnay**:
+  - [ ] search for an existing product and pick a size;
+  - [ ] the confirmation shows the code, and the old code if any;
+  - [ ] after linking, scanning the label again finds that product.
+- [ ] Scan the label of a **deleted** product → two beeps, "Binurang paninda",
+      no register option.
+- [ ] Deny the camera permission → **I-type ang barcode** is the main button.
+      A typed code gives the same beeps and result.
+- [ ] Settings → Scanner:
+  - [ ] **Subukan ang beep** plays one beep, then two;
+  - [ ] lower the volume → quieter; volume at 0% or beep off → silent;
+  - [ ] vibration off → no vibration.
+- [ ] With the phone on silent or Do Not Disturb, note whether the beeps play.
+      They follow the **media** volume.
+- [ ] At the counter during busy hours, note whether the beeps are loud enough
+      and easy to tell apart.
+- [ ] Largest phone font + "Pinakamalaki": the Home scan button, the scan
+      result and the Scanner settings are readable and nothing is cut off.
+      TalkBack reads "I-scan ang Barcode" with its hint.
+- [ ] Airplane mode: everything above works.

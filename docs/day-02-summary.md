@@ -3,8 +3,10 @@
 **Plan:** [TindaKo_v2_Day_02_AI_Implementation_Plan_Revision_3.md](TindaKo_v2_Day_02_AI_Implementation_Plan_Revision_3.md)
 (supersedes the earlier Day 2 plans).
 **Date:** 2026-12-11.
-**Status:** implemented. Automated checks pass. Items that need a phone are
-listed under "Pending owner validation". **Nothing was committed or pushed.**
+**Status:** Revision 3 is implemented, and the owner committed it as `32e71f2`.
+The dashboard scanning enhancement (next section, schema v4) is implemented
+and tested but **not committed**. Items that need a phone are listed under
+"Pending owner validation".
 
 Revision 3 extends the Revision 2 work, which the owner committed as
 `137488c`. Revision 2 added products, categories, pricing, photos, backup and
@@ -22,6 +24,185 @@ configured, and nothing was installed on a device.
 
 **Environment:** Windows 11, Flutter 3.50.1, Dart 3.14.0 (unchanged). The
 available devices are Windows and Edge only; there is **no Android emulator**.
+
+## Enhancement: dashboard barcode scanning (schema v4)
+
+This was added after Revision 3, which the owner committed as `32e71f2`. **The
+enhancement is not committed.**
+
+### What changed
+
+- **Dashboard scan button.** The first and largest control on Home is
+  **I-scan ang Barcode** / **Scan Barcode**: 96 dp tall, with an icon and a
+  hint line. It opens the scanner directly, with no stop at Presyo or
+  Paninda. Closing the scanner (the ✕ button, Back, or **Tapos na**) returns
+  straight to the dashboard.
+- **Known code.**
+  - One short high beep, and a vibration if it is on.
+  - The panel under the camera shows the name, size and a large selling price.
+  - Buttons: **I-scan ulit**, **Buong detalye** (the existing detail drawer)
+    and **Tapos na**.
+- **Unknown code.** Two low beeps, then:
+  - **Irehistro bilang bagong paninda**: the existing product form, with the
+    code prefilled.
+  - **Iugnay sa dati nang paninda**: a searchable list of merchandise and
+    charge sizes (services have no barcodes). It confirms first, and shows the
+    old code if the size has one.
+  - **I-scan ulit**.
+- **After registering or linking**, the panel shows the saved item with its
+  price and a large **I-scan ang Susunod na Paninda** (Scan Another Product)
+  button.
+- **Deleted item's code.** Two low beeps. It cannot be sold or registered
+  again, because the code stays reserved.
+- **Manual entry.** When the camera is denied or unavailable, **I-type ang
+  barcode** becomes the main button. A typed code goes through the same
+  lookup, sounds and options.
+- **Settings → Scanner:**
+  - beep on/off;
+  - beep volume (0–100%, steps of 10);
+  - vibration on/off;
+  - **Subukan ang beep**, which plays both sounds;
+  - a note explaining what one and two beeps mean.
+- **No duplicate events or sounds.**
+  - The coordinator locks on the first code, so repeated frames are ignored.
+  - A stale lookup is dropped after a rescan.
+  - A feedback gate drops any sound requested within 600 ms of the previous
+    one.
+
+### Reusable for Day 3 and Day 4
+
+`BarcodeScanScreen<T>` takes an optional `ScanResolver<T>`:
+
+- `resolve(code)` → result;
+- `toneOf(result)` → beep;
+- `panel(context, code, result, controls)` → what is shown under the camera.
+
+`controls` offers scan again, close and replace result. Without a resolver,
+the screen is the existing picker that returns a code, which the product form
+and Presyo still use. Day 3 stock entry and Day 4 scan-to-cart can plug in
+their own resolver and panel. They keep the same camera adapter,
+coordinator, lifecycle handling, manual entry and feedback.
+
+### Code
+
+| Area | Files |
+|---|---|
+| Feedback domain | `scanner/domain/scan_feedback.dart`: `ScanTone`, `ScanFeedbackSettings`, `ScanFeedbackGate`, `ScanFeedback` |
+| Device feedback | `scanner/data/device_scan_feedback.dart`: bundled WAVs via `audioplayers`, haptics. Failures are swallowed |
+| Scan screen | `scanner/presentation/barcode_scan_screen.dart`: generic resolver mode, prominent manual entry |
+| Lookup flow | `scanner/presentation/scan_lookup.dart`, `scan_lookup_panel.dart`, `link_barcode_drawer.dart` |
+| Settings | `scanner/presentation/scanner_settings_section.dart`; `SettingsRepository.setScanSound/Volume/Vibration` |
+| Repository | `ProductRepository.linkBarcode`: a normal version-guarded product edit, with the same validation, duplicate checks (including UPC-A/EAN-13 forms) and outbox entries as the form |
+| Product form | returns the saved product id when it closes, so the scanner can continue |
+| Assets | `mobile/assets/sounds/scan_found.wav` (1568 Hz, 140 ms) and `scan_unknown.wav` (2 × 523 Hz), 22 kHz mono, generated for this app |
+
+### Package and permissions
+
+- `audioplayers: ^6.8.1`, added with `flutter pub add`. It brings 7 platform
+  packages and `synchronized`. No other package changed.
+- Its Android manifest declares **no permissions**.
+- Sounds play from bundled assets, so nothing is downloaded.
+
+### Schema v4
+
+`app_settings` gains three columns, added with `ADD COLUMN` and defaults:
+
+| Column | Default |
+|---|---|
+| `scan_sound_enabled` | 1 |
+| `scan_volume` | 80, CHECK 0–100 |
+| `scan_vibration_enabled` | 1 |
+
+- v3 was already committed, so v3 was **not edited**. This is a new v3 → v4
+  step.
+- These are device preferences, so they write no outbox entries.
+- Backups carry them inside `database.sqlite`. A v3 backup is migrated in
+  staging.
+- Schema file: `drift_schemas/drift_schema_v4.json`.
+- Migration evidence (`migration_test`, 10 tests, all passing):
+  - v1/v2/v3 → v4 each equal the fresh v4 schema;
+  - a fresh install is v4;
+  - a v3 database keeps its language, text size and mode, and gets the
+    scanner defaults;
+  - the earlier v1/v2 fixture and rollback tests still pass.
+
+### Tests added
+
+- `test/features/scanner/scan_lookup_test.dart` (7):
+  - feedback gate;
+  - silent settings;
+  - manual submission;
+  - known/unknown/deleted lookup tones;
+  - `linkBarcode` edits only that size, records one outbox entry and keeps
+    leading zeros;
+  - `linkBarcode` refuses duplicates, stale versions and services;
+  - preference defaults, clamping and no outbox.
+- `test/widgets/dashboard_scan_test.dart` (10):
+  - the button is first and ≥ 96 dp, with Filipino and English labels;
+  - it opens directly, and both ✕ and **Tapos na** return to the dashboard;
+  - known code: one beep, name and ₱15.00, repeats ignored, details drawer;
+  - unknown code: double beep, register with the prefilled code, saved
+    banner, **Scan Another Product**;
+  - link to an existing size;
+  - deleted code;
+  - camera denied → typed code → same result;
+  - the settings switches and slider reach the feedback, and the test-sound
+    button plays both tones;
+  - 320 dp at 200% text.
+- The test harness now defaults to a silent `RecordingScanFeedback`.
+- `scrollTo` allows 120 steps, because Settings got longer.
+
+### Results (actually executed)
+
+| Command (in `mobile/`) | Result |
+|---|---|
+| `dart format lib test integration_test` | 143 files, 0 changed |
+| `flutter analyze` | **No issues found** |
+| `flutter test --timeout 90s` (full suite) | **231 passed, 0 failed** (≈ 1 min 49 s) |
+
+- One existing test failed on the first run: the settings overflow check at
+  200% text. Settings got longer, so its scroll helper reached its 50-step
+  limit. The limit was raised; no app behaviour changed.
+- Performance reads stayed in milliseconds. Barcode lookup took 7 ms during
+  the full suite.
+- Creating 1,000 products took 26 s during this full-suite run (18–19 s
+  earlier). The write path did not change in this enhancement, so this is
+  load variance on the PC, not a measured regression.
+
+### Pending owner validation
+
+- How loud and distinct the beeps are on the store phone, at the counter.
+- Vibration strength.
+- Behaviour with the phone on silent or Do Not Disturb. Sounds play on the
+  media stream and follow the media volume.
+
+See checklist section 17.
+
+### Git status (not committed)
+
+- **Modified (26)**:
+  - `app_database.dart` + `.g.dart`, `tables.dart`;
+  - `home_screen.dart`;
+  - `product_repository.dart`, `product_form_drawer.dart`;
+  - `scan_coordinator.dart`, `barcode_scan_screen.dart`,
+    `scanner_providers.dart`;
+  - settings repository, preferences and screen;
+  - l10n (2 ARB + 3 generated);
+  - `pubspec.yaml` / `.lock`;
+  - `migration_test.dart`, `generated_migrations/schema.dart`,
+    `test/support/pump_app.dart`;
+  - docs: this summary, the checklist, `architecture.md` and `README.md`.
+- **New**:
+  - `mobile/assets/sounds/` (2 WAV);
+  - `drift_schema_v4.json`, `schema_v4.dart`;
+  - 6 scanner files;
+  - 3 test files.
+
+Proposed commit (**not executed**; awaiting approval):
+
+```text
+feat: add dashboard barcode scanning with audio feedback
+```
 
 ## Acceptance matrix (Revision 3 additions)
 
@@ -362,7 +543,7 @@ See [day-02-manual-test-checklist.md](day-02-manual-test-checklist.md):
 | Day 4 | Sales with deposit liabilities and refunds, using rate snapshots, refundable quantity, no double refunds and atomic reversal. Manual GCash *payment* recording. |
 | Day 6 | GCash cash-in/out transactions with manual confirmation. Snapshots of principal, fee, mode and provider fee. Cash and wallet ledgers with insufficient-funds checks, reversals and reconciliation. Provider fees are expenses. |
 
-## Git status (not committed)
+## Git status at Revision 3 (since committed by the owner as `32e71f2`)
 
 - **Modified (39)**:
   - database (tables, app_database + generated code, identity);

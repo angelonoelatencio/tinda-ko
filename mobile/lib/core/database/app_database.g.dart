@@ -838,6 +838,48 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _scanSoundEnabledMeta = const VerificationMeta(
+    'scanSoundEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> scanSoundEnabled = GeneratedColumn<bool>(
+    'scan_sound_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("scan_sound_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _scanVolumeMeta = const VerificationMeta(
+    'scanVolume',
+  );
+  @override
+  late final GeneratedColumn<int> scanVolume = GeneratedColumn<int>(
+    'scan_volume',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(scanVolume).isBetweenValues(0, 100),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(80),
+  );
+  static const VerificationMeta _scanVibrationEnabledMeta =
+      const VerificationMeta('scanVibrationEnabled');
+  @override
+  late final GeneratedColumn<bool> scanVibrationEnabled = GeneratedColumn<bool>(
+    'scan_vibration_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("scan_vibration_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     storeId,
@@ -846,6 +888,9 @@ class $AppSettingsTable extends AppSettings
     selectedMode,
     lastBackupAtUtc,
     lastBackupFileName,
+    scanSoundEnabled,
+    scanVolume,
+    scanVibrationEnabled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -909,6 +954,30 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('scan_sound_enabled')) {
+      context.handle(
+        _scanSoundEnabledMeta,
+        scanSoundEnabled.isAcceptableOrUnknown(
+          data['scan_sound_enabled']!,
+          _scanSoundEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scan_volume')) {
+      context.handle(
+        _scanVolumeMeta,
+        scanVolume.isAcceptableOrUnknown(data['scan_volume']!, _scanVolumeMeta),
+      );
+    }
+    if (data.containsKey('scan_vibration_enabled')) {
+      context.handle(
+        _scanVibrationEnabledMeta,
+        scanVibrationEnabled.isAcceptableOrUnknown(
+          data['scan_vibration_enabled']!,
+          _scanVibrationEnabledMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -942,6 +1011,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}last_backup_file_name'],
       ),
+      scanSoundEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}scan_sound_enabled'],
+      )!,
+      scanVolume: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scan_volume'],
+      )!,
+      scanVibrationEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}scan_vibration_enabled'],
+      )!,
     );
   }
 
@@ -966,6 +1047,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   /// Last backup the owner exported successfully (local info only).
   final int? lastBackupAtUtc;
   final String? lastBackupFileName;
+
+  /// Scanner feedback (device preference; not synced). Volume is 0–100.
+  final bool scanSoundEnabled;
+  final int scanVolume;
+  final bool scanVibrationEnabled;
   const AppSettingsRow({
     required this.storeId,
     required this.locale,
@@ -973,6 +1059,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.selectedMode,
     this.lastBackupAtUtc,
     this.lastBackupFileName,
+    required this.scanSoundEnabled,
+    required this.scanVolume,
+    required this.scanVibrationEnabled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -987,6 +1076,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     if (!nullToAbsent || lastBackupFileName != null) {
       map['last_backup_file_name'] = Variable<String>(lastBackupFileName);
     }
+    map['scan_sound_enabled'] = Variable<bool>(scanSoundEnabled);
+    map['scan_volume'] = Variable<int>(scanVolume);
+    map['scan_vibration_enabled'] = Variable<bool>(scanVibrationEnabled);
     return map;
   }
 
@@ -1002,6 +1094,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       lastBackupFileName: lastBackupFileName == null && nullToAbsent
           ? const Value.absent()
           : Value(lastBackupFileName),
+      scanSoundEnabled: Value(scanSoundEnabled),
+      scanVolume: Value(scanVolume),
+      scanVibrationEnabled: Value(scanVibrationEnabled),
     );
   }
 
@@ -1021,6 +1116,11 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       lastBackupFileName: serializer.fromJson<String?>(
         json['lastBackupFileName'],
       ),
+      scanSoundEnabled: serializer.fromJson<bool>(json['scanSoundEnabled']),
+      scanVolume: serializer.fromJson<int>(json['scanVolume']),
+      scanVibrationEnabled: serializer.fromJson<bool>(
+        json['scanVibrationEnabled'],
+      ),
     );
   }
   @override
@@ -1033,6 +1133,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'selectedMode': serializer.toJson<String>(selectedMode),
       'lastBackupAtUtc': serializer.toJson<int?>(lastBackupAtUtc),
       'lastBackupFileName': serializer.toJson<String?>(lastBackupFileName),
+      'scanSoundEnabled': serializer.toJson<bool>(scanSoundEnabled),
+      'scanVolume': serializer.toJson<int>(scanVolume),
+      'scanVibrationEnabled': serializer.toJson<bool>(scanVibrationEnabled),
     };
   }
 
@@ -1043,6 +1146,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     String? selectedMode,
     Value<int?> lastBackupAtUtc = const Value.absent(),
     Value<String?> lastBackupFileName = const Value.absent(),
+    bool? scanSoundEnabled,
+    int? scanVolume,
+    bool? scanVibrationEnabled,
   }) => AppSettingsRow(
     storeId: storeId ?? this.storeId,
     locale: locale ?? this.locale,
@@ -1054,6 +1160,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     lastBackupFileName: lastBackupFileName.present
         ? lastBackupFileName.value
         : this.lastBackupFileName,
+    scanSoundEnabled: scanSoundEnabled ?? this.scanSoundEnabled,
+    scanVolume: scanVolume ?? this.scanVolume,
+    scanVibrationEnabled: scanVibrationEnabled ?? this.scanVibrationEnabled,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -1071,6 +1180,15 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       lastBackupFileName: data.lastBackupFileName.present
           ? data.lastBackupFileName.value
           : this.lastBackupFileName,
+      scanSoundEnabled: data.scanSoundEnabled.present
+          ? data.scanSoundEnabled.value
+          : this.scanSoundEnabled,
+      scanVolume: data.scanVolume.present
+          ? data.scanVolume.value
+          : this.scanVolume,
+      scanVibrationEnabled: data.scanVibrationEnabled.present
+          ? data.scanVibrationEnabled.value
+          : this.scanVibrationEnabled,
     );
   }
 
@@ -1082,7 +1200,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('textSizePreference: $textSizePreference, ')
           ..write('selectedMode: $selectedMode, ')
           ..write('lastBackupAtUtc: $lastBackupAtUtc, ')
-          ..write('lastBackupFileName: $lastBackupFileName')
+          ..write('lastBackupFileName: $lastBackupFileName, ')
+          ..write('scanSoundEnabled: $scanSoundEnabled, ')
+          ..write('scanVolume: $scanVolume, ')
+          ..write('scanVibrationEnabled: $scanVibrationEnabled')
           ..write(')'))
         .toString();
   }
@@ -1095,6 +1216,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     selectedMode,
     lastBackupAtUtc,
     lastBackupFileName,
+    scanSoundEnabled,
+    scanVolume,
+    scanVibrationEnabled,
   );
   @override
   bool operator ==(Object other) =>
@@ -1105,7 +1229,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.textSizePreference == this.textSizePreference &&
           other.selectedMode == this.selectedMode &&
           other.lastBackupAtUtc == this.lastBackupAtUtc &&
-          other.lastBackupFileName == this.lastBackupFileName);
+          other.lastBackupFileName == this.lastBackupFileName &&
+          other.scanSoundEnabled == this.scanSoundEnabled &&
+          other.scanVolume == this.scanVolume &&
+          other.scanVibrationEnabled == this.scanVibrationEnabled);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -1115,6 +1242,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<String> selectedMode;
   final Value<int?> lastBackupAtUtc;
   final Value<String?> lastBackupFileName;
+  final Value<bool> scanSoundEnabled;
+  final Value<int> scanVolume;
+  final Value<bool> scanVibrationEnabled;
   final Value<int> rowid;
   const AppSettingsCompanion({
     this.storeId = const Value.absent(),
@@ -1123,6 +1253,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.selectedMode = const Value.absent(),
     this.lastBackupAtUtc = const Value.absent(),
     this.lastBackupFileName = const Value.absent(),
+    this.scanSoundEnabled = const Value.absent(),
+    this.scanVolume = const Value.absent(),
+    this.scanVibrationEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -1132,6 +1265,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.selectedMode = const Value.absent(),
     this.lastBackupAtUtc = const Value.absent(),
     this.lastBackupFileName = const Value.absent(),
+    this.scanSoundEnabled = const Value.absent(),
+    this.scanVolume = const Value.absent(),
+    this.scanVibrationEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : storeId = Value(storeId);
   static Insertable<AppSettingsRow> custom({
@@ -1141,6 +1277,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<String>? selectedMode,
     Expression<int>? lastBackupAtUtc,
     Expression<String>? lastBackupFileName,
+    Expression<bool>? scanSoundEnabled,
+    Expression<int>? scanVolume,
+    Expression<bool>? scanVibrationEnabled,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1152,6 +1291,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (lastBackupAtUtc != null) 'last_backup_at_utc': lastBackupAtUtc,
       if (lastBackupFileName != null)
         'last_backup_file_name': lastBackupFileName,
+      if (scanSoundEnabled != null) 'scan_sound_enabled': scanSoundEnabled,
+      if (scanVolume != null) 'scan_volume': scanVolume,
+      if (scanVibrationEnabled != null)
+        'scan_vibration_enabled': scanVibrationEnabled,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1163,6 +1306,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<String>? selectedMode,
     Value<int?>? lastBackupAtUtc,
     Value<String?>? lastBackupFileName,
+    Value<bool>? scanSoundEnabled,
+    Value<int>? scanVolume,
+    Value<bool>? scanVibrationEnabled,
     Value<int>? rowid,
   }) {
     return AppSettingsCompanion(
@@ -1172,6 +1318,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       selectedMode: selectedMode ?? this.selectedMode,
       lastBackupAtUtc: lastBackupAtUtc ?? this.lastBackupAtUtc,
       lastBackupFileName: lastBackupFileName ?? this.lastBackupFileName,
+      scanSoundEnabled: scanSoundEnabled ?? this.scanSoundEnabled,
+      scanVolume: scanVolume ?? this.scanVolume,
+      scanVibrationEnabled: scanVibrationEnabled ?? this.scanVibrationEnabled,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1197,6 +1346,17 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (lastBackupFileName.present) {
       map['last_backup_file_name'] = Variable<String>(lastBackupFileName.value);
     }
+    if (scanSoundEnabled.present) {
+      map['scan_sound_enabled'] = Variable<bool>(scanSoundEnabled.value);
+    }
+    if (scanVolume.present) {
+      map['scan_volume'] = Variable<int>(scanVolume.value);
+    }
+    if (scanVibrationEnabled.present) {
+      map['scan_vibration_enabled'] = Variable<bool>(
+        scanVibrationEnabled.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1212,6 +1372,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('selectedMode: $selectedMode, ')
           ..write('lastBackupAtUtc: $lastBackupAtUtc, ')
           ..write('lastBackupFileName: $lastBackupFileName, ')
+          ..write('scanSoundEnabled: $scanSoundEnabled, ')
+          ..write('scanVolume: $scanVolume, ')
+          ..write('scanVibrationEnabled: $scanVibrationEnabled, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12452,6 +12615,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String> selectedMode,
       Value<int?> lastBackupAtUtc,
       Value<String?> lastBackupFileName,
+      Value<bool> scanSoundEnabled,
+      Value<int> scanVolume,
+      Value<bool> scanVibrationEnabled,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -12462,6 +12628,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String> selectedMode,
       Value<int?> lastBackupAtUtc,
       Value<String?> lastBackupFileName,
+      Value<bool> scanSoundEnabled,
+      Value<int> scanVolume,
+      Value<bool> scanVibrationEnabled,
       Value<int> rowid,
     });
 
@@ -12518,6 +12687,21 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get lastBackupFileName => $composableBuilder(
     column: $table.lastBackupFileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get scanSoundEnabled => $composableBuilder(
+    column: $table.scanSoundEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scanVolume => $composableBuilder(
+    column: $table.scanVolume,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get scanVibrationEnabled => $composableBuilder(
+    column: $table.scanVibrationEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12579,6 +12763,21 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get scanSoundEnabled => $composableBuilder(
+    column: $table.scanSoundEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scanVolume => $composableBuilder(
+    column: $table.scanVolume,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get scanVibrationEnabled => $composableBuilder(
+    column: $table.scanVibrationEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoresTableOrderingComposer get storeId {
     final $$StoresTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12632,6 +12831,21 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get lastBackupFileName => $composableBuilder(
     column: $table.lastBackupFileName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get scanSoundEnabled => $composableBuilder(
+    column: $table.scanSoundEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scanVolume => $composableBuilder(
+    column: $table.scanVolume,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get scanVibrationEnabled => $composableBuilder(
+    column: $table.scanVibrationEnabled,
     builder: (column) => column,
   );
 
@@ -12693,6 +12907,9 @@ class $$AppSettingsTableTableManager
                 Value<String> selectedMode = const Value.absent(),
                 Value<int?> lastBackupAtUtc = const Value.absent(),
                 Value<String?> lastBackupFileName = const Value.absent(),
+                Value<bool> scanSoundEnabled = const Value.absent(),
+                Value<int> scanVolume = const Value.absent(),
+                Value<bool> scanVibrationEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion(
                 storeId: storeId,
@@ -12701,6 +12918,9 @@ class $$AppSettingsTableTableManager
                 selectedMode: selectedMode,
                 lastBackupAtUtc: lastBackupAtUtc,
                 lastBackupFileName: lastBackupFileName,
+                scanSoundEnabled: scanSoundEnabled,
+                scanVolume: scanVolume,
+                scanVibrationEnabled: scanVibrationEnabled,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12711,6 +12931,9 @@ class $$AppSettingsTableTableManager
                 Value<String> selectedMode = const Value.absent(),
                 Value<int?> lastBackupAtUtc = const Value.absent(),
                 Value<String?> lastBackupFileName = const Value.absent(),
+                Value<bool> scanSoundEnabled = const Value.absent(),
+                Value<int> scanVolume = const Value.absent(),
+                Value<bool> scanVibrationEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 storeId: storeId,
@@ -12719,6 +12942,9 @@ class $$AppSettingsTableTableManager
                 selectedMode: selectedMode,
                 lastBackupAtUtc: lastBackupAtUtc,
                 lastBackupFileName: lastBackupFileName,
+                scanSoundEnabled: scanSoundEnabled,
+                scanVolume: scanVolume,
+                scanVibrationEnabled: scanVibrationEnabled,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

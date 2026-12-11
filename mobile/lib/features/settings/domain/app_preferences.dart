@@ -51,15 +51,26 @@ class AppPreferences {
     this.language = AppLanguage.filipino,
     this.textSize = TextSizePreference.normal,
     this.mode = DisplayMode.simple,
+    this.scanSound = true,
+    this.scanVolume = 80,
+    this.scanVibration = true,
   });
 
   factory AppPreferences.fromRow(AppSettingsRow row) => AppPreferences(
     language: AppLanguage.fromCode(row.locale),
     textSize: TextSizePreference.fromCode(row.textSizePreference),
     mode: DisplayMode.fromCode(row.selectedMode),
+    scanSound: row.scanSoundEnabled,
+    scanVolume: row.scanVolume,
+    scanVibration: row.scanVibrationEnabled,
   );
 
   final AppLanguage language;
   final TextSizePreference textSize;
   final DisplayMode mode;
+
+  /// Scanner feedback: beep on/off, beep volume 0–100, vibration on/off.
+  final bool scanSound;
+  final int scanVolume;
+  final bool scanVibration;
 }

@@ -9,6 +9,7 @@ import '../../../core/widgets/side_drawer.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../backup/presentation/backup_section.dart';
+import '../../scanner/presentation/scanner_settings_section.dart';
 import '../../store/presentation/store_providers.dart';
 import '../../store/presentation/store_rename_drawer.dart';
 import '../domain/app_preferences.dart';
@@ -67,6 +68,9 @@ class SettingsScreen extends ConsumerWidget {
                 selected: prefs.mode == mode,
                 onTap: () => repo.setMode(mode),
               ),
+            const Divider(height: 24),
+            _SectionHeader(l10n.settingsScanner),
+            const ScannerSettingsSection(),
             const Divider(height: 24),
             _SectionHeader(l10n.settingsStore),
             ListTile(

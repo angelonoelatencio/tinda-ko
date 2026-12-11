@@ -56,6 +56,17 @@ class ScanCoordinator {
     return null;
   }
 
+  /// A code typed by hand (camera denied, damaged label). Locks like a
+  /// scan; returns null when stopped or the text is blank.
+  String? submitManual(String code) {
+    final value = code.trim();
+    if (_phase == ScanPhase.stopped || value.isEmpty) return null;
+    _phase = ScanPhase.locked;
+    _lockedCode = value;
+    _generation++;
+    return value;
+  }
+
   /// Explicitly scan again.
   void rearm() {
     if (_phase == ScanPhase.stopped) return;

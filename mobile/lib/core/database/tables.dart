@@ -67,6 +67,16 @@ class AppSettings extends Table {
   IntColumn get lastBackupAtUtc => integer().nullable()();
   TextColumn get lastBackupFileName => text().nullable()();
 
+  // ---- Added in schema v4 ----
+  /// Scanner feedback (device preference; not synced). Volume is 0–100.
+  BoolColumn get scanSoundEnabled =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get scanVolume => integer()
+      .withDefault(const Constant(80))
+      .check(scanVolume.isBetweenValues(0, 100))();
+  BoolColumn get scanVibrationEnabled =>
+      boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column> get primaryKey => {storeId};
 }

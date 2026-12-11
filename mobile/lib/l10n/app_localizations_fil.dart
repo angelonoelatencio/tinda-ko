@@ -1299,4 +1299,104 @@ class AppLocalizationsFil extends AppLocalizations {
   String deleteDependentsNote(int addons, int deposits, int favorites) {
     return 'Aalisin din ang $addons dagdag, $deposits deposito sa bote at $favorites paborito na gumagamit nito.';
   }
+
+  @override
+  String get homeScanBarcode => 'I-scan ang Barcode';
+
+  @override
+  String get homeScanHint => 'Alamin ang presyo o magdagdag ng paninda';
+
+  @override
+  String get scanLookingUp => 'Hinahanap…';
+
+  @override
+  String get scanLookupError =>
+      'Hindi nahanap ang barcode ngayon. Paki-scan ulit.';
+
+  @override
+  String get scanResultPrice => 'Presyo';
+
+  @override
+  String get scanResultSize => 'Laki';
+
+  @override
+  String scanResultBarcode(String code) {
+    return 'Barcode $code';
+  }
+
+  @override
+  String get scanFullDetails => 'Buong detalye';
+
+  @override
+  String get scanDone => 'Tapos na';
+
+  @override
+  String get scanRegister => 'Irehistro bilang bagong paninda';
+
+  @override
+  String get scanLinkExisting => 'Iugnay sa dati nang paninda';
+
+  @override
+  String get scanAnotherProduct => 'I-scan ang Susunod na Paninda';
+
+  @override
+  String get scanRegistered => 'Na-save ang bagong paninda.';
+
+  @override
+  String get scanLinked => 'Naiugnay na ang barcode.';
+
+  @override
+  String get scanDeletedNoRegister =>
+      'Nakareserba pa ang barcode na ito sa binurang paninda, kaya hindi na ito mairerehistro ulit.';
+
+  @override
+  String get linkTitle => 'Iugnay ang barcode';
+
+  @override
+  String linkHint(String code) {
+    return 'Piliin ang laki na may barcode na $code.';
+  }
+
+  @override
+  String get linkEmpty => 'Walang katugmang paninda.';
+
+  @override
+  String get linkNoBarcode => 'Wala pang barcode';
+
+  @override
+  String linkCurrentBarcode(String code) {
+    return 'Barcode ngayon: $code';
+  }
+
+  @override
+  String get linkConfirm => 'Iugnay';
+
+  @override
+  String linkConfirmBody(String code, String item) {
+    return 'Gamitin ang barcode na $code para sa $item?';
+  }
+
+  @override
+  String get settingsScanner => 'Scanner';
+
+  @override
+  String get scanSoundSetting => 'Mag-beep kapag nag-scan';
+
+  @override
+  String get scanVolumeSetting => 'Lakas ng beep';
+
+  @override
+  String scanVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get scanVibrationSetting => 'Mag-vibrate kapag nag-scan';
+
+  @override
+  String get scanTestSound => 'Subukan ang beep';
+
+  @override
+  String get scanFeedbackNote =>
+      'Isang beep: may nahanap na paninda. Dalawang beep: wala pa ang barcode sa listahan.';
 }

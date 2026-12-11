@@ -95,6 +95,7 @@ and details open as side drawers**, and each action lives in its own file.
 | Backup archive (Day 2) | `archive` (zip, STORED entries), `crypto` (SHA-256) |
 | Paths (Day 2) | `path`, `path_provider` |
 | Barcode scanning (Revision 3) | `mobile_scanner` 7.5 with the **bundled** ML Kit model (offline, no Play services), behind `BarcodeCamera` |
+| Scan sounds | `audioplayers` (bundled WAV assets; no permissions) |
 
 ## Local database
 
@@ -158,7 +159,9 @@ All new tables are store-scoped, with composite `(id, store_id)` foreign keys,
   `(created_at_utc, rowid)`, preserving order. `search_text` is rebuilt.
   Existing real stores get `setup_completed_at_utc = NULL`, so the owner is
   asked to confirm the store name once.
-- A database **newer** than the app (`user_version > 3`) is refused with
+- v3 → v4: three additive `app_settings` columns (scanner preferences)
+  with defaults; no outbox rows (device preferences).
+- A database **newer** than the app (`user_version > 4`) is refused with
   `UnsupportedSchemaException`; the file is not touched.
 - There is **no destructive fallback** (never drop and recreate).
 
@@ -267,6 +270,23 @@ BarcodeCamera  ◄── MobileScannerCamera (mobile_scanner, bundled ML Kit)
   - deleted → "cannot be sold".
 - Automated tests use a fake camera. Optical decoding is validated by the
   owner on a phone.
+
+### Dashboard scanning and feedback (schema v4)
+
+- Home → **I-scan ang Barcode** pushes `BarcodeScanScreen<ScanLookupResult>`
+  with a `ScanResolver`: resolve (`findByBarcode` + product), tone, and the
+  result panel (known → price; unknown → register / link / scan again;
+  deleted → reserved). Closing pops back to the dashboard.
+- Without a resolver, the same screen is the code picker used by the product
+  form and Presyo. Day 3 and Day 4 add their own resolvers.
+- `ScanFeedback` plays one beep (found) or two (unknown) from bundled WAV
+  assets via `audioplayers`, plus haptics, following the owner's settings in
+  `app_settings` (schema v4: `scan_sound_enabled`, `scan_volume` 0–100,
+  `scan_vibration_enabled`). A 600 ms gate and the coordinator lock prevent
+  repeated sounds. Feedback failures never stop scanning.
+- `ProductRepository.linkBarcode` attaches a scanned code to an existing
+  size through the normal version-guarded edit (validation, duplicate
+  checks, outbox).
 
 ## Cash In / Cash Out fees (Revision 3, configuration only)
 

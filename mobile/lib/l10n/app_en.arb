@@ -524,5 +524,49 @@
   "deleteDependentsNote": "This also removes {addons} add-on links, {deposits} bottle deposits and {favorites} favorites that use it.",
   "@deleteDependentsNote": {
     "placeholders": {"addons":{"type":"int"},"deposits":{"type":"int"},"favorites":{"type":"int"}}
-  }
+  },
+  "homeScanBarcode": "Scan Barcode",
+  "homeScanHint": "Check a price or add a new item",
+  "scanLookingUp": "Looking it up…",
+  "scanLookupError": "Could not look up this barcode. Please scan again.",
+  "scanResultPrice": "Price",
+  "scanResultSize": "Size",
+  "scanResultBarcode": "Barcode {code}",
+  "@scanResultBarcode": {
+    "placeholders": {"code":{"type":"String"}}
+  },
+  "scanFullDetails": "Full details",
+  "scanDone": "Done",
+  "scanRegister": "Register as a new product",
+  "scanLinkExisting": "Link to an existing product",
+  "scanAnotherProduct": "Scan Another Product",
+  "scanRegistered": "New product saved.",
+  "scanLinked": "Barcode linked.",
+  "scanDeletedNoRegister": "This barcode stays reserved for the deleted item, so it cannot be registered again.",
+  "linkTitle": "Link barcode",
+  "linkHint": "Choose the size that uses barcode {code}.",
+  "@linkHint": {
+    "placeholders": {"code":{"type":"String"}}
+  },
+  "linkEmpty": "No matching products.",
+  "linkNoBarcode": "No barcode yet",
+  "linkCurrentBarcode": "Barcode now: {code}",
+  "@linkCurrentBarcode": {
+    "placeholders": {"code":{"type":"String"}}
+  },
+  "linkConfirm": "Link",
+  "linkConfirmBody": "Use barcode {code} for {item}?",
+  "@linkConfirmBody": {
+    "placeholders": {"code":{"type":"String"},"item":{"type":"String"}}
+  },
+  "settingsScanner": "Scanner",
+  "scanSoundSetting": "Beep when scanning",
+  "scanVolumeSetting": "Beep volume",
+  "scanVolumeValue": "{percent}%",
+  "@scanVolumeValue": {
+    "placeholders": {"percent":{"type":"int"}}
+  },
+  "scanVibrationSetting": "Vibrate when scanning",
+  "scanTestSound": "Test the beeps",
+  "scanFeedbackNote": "One beep: the item was found. Two beeps: the barcode is not in the list."
 }

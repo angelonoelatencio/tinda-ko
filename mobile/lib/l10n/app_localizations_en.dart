@@ -1295,4 +1295,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteDependentsNote(int addons, int deposits, int favorites) {
     return 'This also removes $addons add-on links, $deposits bottle deposits and $favorites favorites that use it.';
   }
+
+  @override
+  String get homeScanBarcode => 'Scan Barcode';
+
+  @override
+  String get homeScanHint => 'Check a price or add a new item';
+
+  @override
+  String get scanLookingUp => 'Looking it up…';
+
+  @override
+  String get scanLookupError =>
+      'Could not look up this barcode. Please scan again.';
+
+  @override
+  String get scanResultPrice => 'Price';
+
+  @override
+  String get scanResultSize => 'Size';
+
+  @override
+  String scanResultBarcode(String code) {
+    return 'Barcode $code';
+  }
+
+  @override
+  String get scanFullDetails => 'Full details';
+
+  @override
+  String get scanDone => 'Done';
+
+  @override
+  String get scanRegister => 'Register as a new product';
+
+  @override
+  String get scanLinkExisting => 'Link to an existing product';
+
+  @override
+  String get scanAnotherProduct => 'Scan Another Product';
+
+  @override
+  String get scanRegistered => 'New product saved.';
+
+  @override
+  String get scanLinked => 'Barcode linked.';
+
+  @override
+  String get scanDeletedNoRegister =>
+      'This barcode stays reserved for the deleted item, so it cannot be registered again.';
+
+  @override
+  String get linkTitle => 'Link barcode';
+
+  @override
+  String linkHint(String code) {
+    return 'Choose the size that uses barcode $code.';
+  }
+
+  @override
+  String get linkEmpty => 'No matching products.';
+
+  @override
+  String get linkNoBarcode => 'No barcode yet';
+
+  @override
+  String linkCurrentBarcode(String code) {
+    return 'Barcode now: $code';
+  }
+
+  @override
+  String get linkConfirm => 'Link';
+
+  @override
+  String linkConfirmBody(String code, String item) {
+    return 'Use barcode $code for $item?';
+  }
+
+  @override
+  String get settingsScanner => 'Scanner';
+
+  @override
+  String get scanSoundSetting => 'Beep when scanning';
+
+  @override
+  String get scanVolumeSetting => 'Beep volume';
+
+  @override
+  String scanVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get scanVibrationSetting => 'Vibrate when scanning';
+
+  @override
+  String get scanTestSound => 'Test the beeps';
+
+  @override
+  String get scanFeedbackNote =>
+      'One beep: the item was found. Two beeps: the barcode is not in the list.';
 }

@@ -34,16 +34,16 @@ void main() {
   group('schema verifier', () {
     final verifier = SchemaVerifier(GeneratedHelper());
 
-    for (final from in [1, 2]) {
-      test('v$from → v3 produces exactly the fresh v3 schema', () async {
+    for (final from in [1, 2, 3]) {
+      test('v$from → v4 produces exactly the fresh v4 schema', () async {
         final schema = await verifier.schemaAt(from);
         final db = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(db, 3);
+        await verifier.migrateAndValidate(db, 4);
         await db.close();
       });
     }
 
-    test('fresh install creates v3 directly', () async {
+    test('fresh install creates v4 directly', () async {
       final db = AppDatabase(NativeDatabase.memory());
       final v = await db.customSelect('PRAGMA user_version').getSingle();
       expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
@@ -158,7 +158,7 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        3,
+        4,
       );
       // v3 defaults: deterministic, nothing fabricated.
       expect(
@@ -351,6 +351,30 @@ INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_
         reason: 'partial v3 changes must not remain',
       );
       check.close();
+    });
+
+    test('a v3 database keeps its data and gets scanner defaults', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(3);
+      const s = '11111111-1111-4111-8111-111111111111';
+      schema.rawDatabase
+        ..execute(
+          "INSERT INTO stores (id, name, is_demo, created_at_utc, version) "
+          "VALUES ('$s', 'Tindahan', 0, 1, 1)",
+        )
+        ..execute(
+          "INSERT INTO app_settings (store_id, locale, text_size_preference, "
+          "selected_mode) VALUES ('$s', 'en', 'large', 'owner')",
+        );
+      final db = AppDatabase(schema.newConnection());
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.locale, 'en');
+      expect(row.textSizePreference, 'large');
+      expect(row.selectedMode, 'owner');
+      expect(row.scanSoundEnabled, isTrue);
+      expect(row.scanVolume, 80);
+      expect(row.scanVibrationEnabled, isTrue);
+      expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+      await db.close();
     });
   });
 }

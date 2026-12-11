@@ -28,6 +28,16 @@ class SettingsRepository {
   Future<void> setMode(DisplayMode mode) =>
       _update(AppSettingsCompanion(selectedMode: Value(mode.code)));
 
+  Future<void> setScanSound(bool enabled) =>
+      _update(AppSettingsCompanion(scanSoundEnabled: Value(enabled)));
+
+  /// Clamped to 0–100.
+  Future<void> setScanVolume(int volume) =>
+      _update(AppSettingsCompanion(scanVolume: Value(volume.clamp(0, 100))));
+
+  Future<void> setScanVibration(bool enabled) =>
+      _update(AppSettingsCompanion(scanVibrationEnabled: Value(enabled)));
+
   Future<void> _update(AppSettingsCompanion changes) async {
     await (_db.update(
       _db.appSettings,

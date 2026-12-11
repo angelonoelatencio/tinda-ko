@@ -309,9 +309,11 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
             .stage(_photoBytes!, id: const Uuid().v4());
       }
       final existing = widget.existing;
+      final String savedId;
       if (existing == null) {
-        await repo.createProduct(input, photo: staged);
+        savedId = await repo.createProduct(input, photo: staged);
       } else {
+        savedId = existing.id;
         await repo.updateProduct(
           existing.id,
           expectedVersion: existing.version,
@@ -325,7 +327,8 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
       }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop();
+      // The saved product id lets a caller (e.g. the scanner) continue.
+      Navigator.of(context).pop(savedId);
       messenger.showSnackBar(SnackBar(content: Text(l10n.savedProduct)));
     } on ProductException catch (e) {
       _showError(productErrorText(l10n, e));

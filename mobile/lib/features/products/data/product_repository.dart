@@ -115,6 +115,17 @@ abstract interface class ProductRepository {
   /// leaving tombstones.
   Future<void> deleteProduct(String productId, {required int expectedVersion});
 
+  /// Gives [variantId] of [productId] the barcode [code] (replacing any
+  /// previous one), as a normal version-guarded edit: same validation,
+  /// duplicate checks and outbox entries as saving the product form.
+  /// Services cannot have barcodes.
+  Future<void> linkBarcode({
+    required String productId,
+    required String variantId,
+    required String code,
+    required int expectedVersion,
+  });
+
   /// A SKU derived from [name] that no product in the store (including
   /// deleted ones) uses.
   Future<String> suggestSku(String name);
@@ -467,6 +478,52 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
     String productId, {
     required int expectedVersion,
   }) => _lock.run(() => _delete(productId, expectedVersion: expectedVersion));
+
+  @override
+  Future<void> linkBarcode({
+    required String productId,
+    required String variantId,
+    required String code,
+    required int expectedVersion,
+  }) async {
+    final p = await getProduct(productId);
+    if (p == null) throw const ProductException(ProductErrorCode.notFound);
+    if (p.version != expectedVersion) {
+      throw const ProductException(ProductErrorCode.staleVersion);
+    }
+    if (p.kind == SellableKind.service ||
+        !p.variants.any((v) => v.id == variantId)) {
+      throw const ProductException(ProductErrorCode.invalidVariant);
+    }
+    final value = code.trim();
+    await updateProduct(
+      productId,
+      expectedVersion: expectedVersion,
+      input: ProductInput(
+        name: p.name,
+        alias: p.alias,
+        sku: p.sku,
+        categoryId: p.categoryId,
+        baseUnit: p.baseUnit,
+        kind: p.kind,
+        stockPolicy: p.stockPolicy,
+        chargeClass: p.chargeClass,
+        variants: [
+          for (final v in p.variants)
+            VariantInput(
+              id: v.id,
+              expectedVersion: v.version,
+              label: v.label,
+              baseQuantity: v.baseQuantity,
+              sellingPriceCentavos: v.sellingPriceCentavos,
+              barcode: v.id == variantId ? value : v.barcode,
+              cost: v.cost,
+              pricing: v.pricing,
+            ),
+        ],
+      ),
+    );
+  }
 
   Future<String> _create(
     ProductInput product, {

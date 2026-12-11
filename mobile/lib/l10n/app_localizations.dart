@@ -2371,6 +2371,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This also removes {addons} add-on links, {deposits} bottle deposits and {favorites} favorites that use it.'**
   String deleteDependentsNote(int addons, int deposits, int favorites);
+
+  /// No description provided for @homeScanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Barcode'**
+  String get homeScanBarcode;
+
+  /// No description provided for @homeScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a price or add a new item'**
+  String get homeScanHint;
+
+  /// No description provided for @scanLookingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking it up…'**
+  String get scanLookingUp;
+
+  /// No description provided for @scanLookupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not look up this barcode. Please scan again.'**
+  String get scanLookupError;
+
+  /// No description provided for @scanResultPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get scanResultPrice;
+
+  /// No description provided for @scanResultSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get scanResultSize;
+
+  /// No description provided for @scanResultBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode {code}'**
+  String scanResultBarcode(String code);
+
+  /// No description provided for @scanFullDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Full details'**
+  String get scanFullDetails;
+
+  /// No description provided for @scanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get scanDone;
+
+  /// No description provided for @scanRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as a new product'**
+  String get scanRegister;
+
+  /// No description provided for @scanLinkExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to an existing product'**
+  String get scanLinkExisting;
+
+  /// No description provided for @scanAnotherProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Another Product'**
+  String get scanAnotherProduct;
+
+  /// No description provided for @scanRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'New product saved.'**
+  String get scanRegistered;
+
+  /// No description provided for @scanLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode linked.'**
+  String get scanLinked;
+
+  /// No description provided for @scanDeletedNoRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'This barcode stays reserved for the deleted item, so it cannot be registered again.'**
+  String get scanDeletedNoRegister;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link barcode'**
+  String get linkTitle;
+
+  /// No description provided for @linkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the size that uses barcode {code}.'**
+  String linkHint(String code);
+
+  /// No description provided for @linkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products.'**
+  String get linkEmpty;
+
+  /// No description provided for @linkNoBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'No barcode yet'**
+  String get linkNoBarcode;
+
+  /// No description provided for @linkCurrentBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode now: {code}'**
+  String linkCurrentBarcode(String code);
+
+  /// No description provided for @linkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get linkConfirm;
+
+  /// No description provided for @linkConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use barcode {code} for {item}?'**
+  String linkConfirmBody(String code, String item);
+
+  /// No description provided for @settingsScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner'**
+  String get settingsScanner;
+
+  /// No description provided for @scanSoundSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep when scanning'**
+  String get scanSoundSetting;
+
+  /// No description provided for @scanVolumeSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep volume'**
+  String get scanVolumeSetting;
+
+  /// No description provided for @scanVolumeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String scanVolumeValue(int percent);
+
+  /// No description provided for @scanVibrationSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate when scanning'**
+  String get scanVibrationSetting;
+
+  /// No description provided for @scanTestSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the beeps'**
+  String get scanTestSound;
+
+  /// No description provided for @scanFeedbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One beep: the item was found. Two beeps: the barcode is not in the list.'**
+  String get scanFeedbackNote;
 }
 
 class _AppLocalizationsDelegate

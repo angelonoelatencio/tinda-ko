@@ -11,12 +11,15 @@ import 'package:tindako/core/identity/local_identity.dart';
 import 'package:tindako/core/providers.dart';
 import 'package:tindako/core/session/data_paths.dart';
 import 'package:tindako/core/session/session_controller.dart';
+import 'package:tindako/features/scanner/domain/scan_feedback.dart';
+import 'package:tindako/features/scanner/presentation/scanner_providers.dart';
 import 'package:tindako/features/settings/data/settings_repository.dart';
 import 'package:tindako/features/settings/domain/app_preferences.dart';
 import 'package:tindako/features/settings/presentation/settings_providers.dart';
 import 'package:tindako/features/store/data/store_repository.dart';
 import 'package:tindako/features/store/presentation/store_providers.dart';
 
+import 'fake_scan_feedback.dart';
 import 'test_database.dart';
 
 /// Pumps the full app against a seeded in-memory demo database, or with
@@ -29,6 +32,9 @@ Future<({AppDatabase db, LocalIdentity identity})> pumpTindaKo(
   AppLanguage? language,
   SessionController? session,
   ({AppDatabase db, LocalIdentity identity})? seeded,
+
+  /// Defaults to a silent [RecordingScanFeedback].
+  ScanFeedback? scanFeedback,
 }) async {
   final ({AppDatabase db, LocalIdentity identity}) data =
       seeded ??
@@ -59,6 +65,9 @@ Future<({AppDatabase db, LocalIdentity identity})> pumpTindaKo(
         initialStoreInfoProvider.overrideWithValue(store),
         sessionControllerProvider.overrideWithValue(
           session ?? FakeSessionController(),
+        ),
+        scanFeedbackProvider.overrideWithValue(
+          scanFeedback ?? RecordingScanFeedback(),
         ),
         ...overrides,
       ],
@@ -98,6 +107,8 @@ Future<void> scrollTo(
   await tester.scrollUntilVisible(
     finder,
     150,
+    // Long pages (settings at 200% text) need more than the default 50.
+    maxScrolls: 120,
     scrollable: find
         .descendant(
           of: find.byKey(Key(listKey)),

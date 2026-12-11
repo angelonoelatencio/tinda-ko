@@ -5,7 +5,10 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 
 > **Day 2 build (Revision 3).** It works offline on one phone. It includes:
 >
-> - the price lookup, with **offline camera barcode scanning**;
+> - a big **Scan Barcode** button on Home: offline camera scanning with a
+>   beep for a known item, a double beep for an unknown one, and registering
+>   or linking new barcodes (sound, volume and vibration in Settings);
+> - the price lookup;
 > - product, service and category management: sizes, prices, costs, photos,
 >   units, add-ons, packaging charges and bottle deposits;
 > - a price preview;
@@ -128,7 +131,7 @@ is no cloud sync.
   two are kept inside app storage). Only backups of the same store and the
   same profile (demo or real) can be restored.
 - App updates install over the existing data. The database is migrated in
-  place (schema v1 → v2 → v3) without dropping anything; see
+  place (schema v1 → v2 → v3 → v4) without dropping anything; see
   [docs/architecture.md](docs/architecture.md).
 - If `adb install` reports a signature mismatch, **do not uninstall** to work
   around it without first making and copying a backup.

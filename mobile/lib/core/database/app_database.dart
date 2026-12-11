@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Current schema. Bump only together with an explicit step in [migration]
   /// and a `drift_schemas/drift_schema_vN.json` export.
-  static const currentSchemaVersion = 3;
+  static const currentSchemaVersion = 4;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -63,6 +63,7 @@ class AppDatabase extends _$AppDatabase {
       await transaction(() async {
         if (from < 2) await _migrateV1ToV2(m);
         if (from < 3) await _migrateV2ToV3(m);
+        if (from < 4) await _migrateV3ToV4(m);
       });
       final violations = await customSelect('PRAGMA foreign_key_check').get();
       if (violations.isNotEmpty) {
@@ -293,6 +294,18 @@ class AppDatabase extends _$AppDatabase {
       'CREATE INDEX ix_fee_tiers_service ON fee_tiers (service_id)',
     ),
   ];
+
+  /// v3 → v4: scanner sound, volume and vibration preferences. Additive
+  /// columns with defaults (sound and vibration on, volume 80).
+  Future<void> _migrateV3ToV4(Migrator m) async {
+    for (final c in [
+      appSettings.scanSoundEnabled,
+      appSettings.scanVolume,
+      appSettings.scanVibrationEnabled,
+    ]) {
+      await _addMissingColumn(m, appSettings, c);
+    }
+  }
 
   /// Adds [column] unless an earlier step's table rebuild already did.
   Future<void> _addMissingColumn(
