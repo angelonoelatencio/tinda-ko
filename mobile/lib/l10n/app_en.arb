@@ -900,5 +900,8 @@
   "@invValuationUncounted": {
     "placeholders": {"count":{"type":"int"}}
   },
-  "invValuationNote": "Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit."
+  "invValuationNote": "Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.",
+  "scanTestFoundSound": "Test Success Sound",
+  "scanTestUnknownSound": "Test Not Found Sound",
+  "errAddonDoubleStock": "This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first."
 }

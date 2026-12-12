@@ -58,7 +58,7 @@ today, with the reason given. **Owner** = needs the owner's phone or decision.
 | 12 | Empty bottles separate; supplier exchange atomic | Done | Container pools, container links, `exchangeContainers` |
 | 12 | Customer deposits / liability | Deferred (per plan) | Day 4 |
 | 13 | Supply links, duplicate-consumption guard, read-only preview | Done | `linkSupply`, `previewConsumption` |
-| 13 | A later add-on link vs an existing supply link | Partial | Checked when the supply link is made; an add-on made **after** it is not cross-checked (known issue 4) |
+| 13 | A later add-on link vs an existing supply link | Done (Day 3.1) | `ConsumptionGuard` checks supply links, add-on links and size mappings, whichever comes second |
 | 14 | Reasons, count with stale check, no negative stock | Done | `adjust`, `count(expectedBalanceVersion)` |
 | 14 | Expiry lots / FEFO | Deferred | Manual **Lampas sa Petsa** adjustment only; no date-level tracking is implied |
 | 14 | Block delete with stock; lock policy changes | Done | `ProductError.hasStock` / `stockLocked` |
@@ -67,7 +67,7 @@ today, with the reason given. **Owner** = needs the owner's phone or decision.
 | 15 | As-of valuation | Deferred | Current valuation only |
 | 16 | Outbox atomic, parent first, demo none, failure rollback | Done | Repository tests |
 | 17 | Backup round trip, cross-store rows, inconsistent cache | Done | `backup_restore_test.dart` |
-| 17 | Interrupted restore with v5 data | Partial | The existing journal tests cover the mechanism (table-agnostic); no v5-specific interruption test |
+| 17 | Interrupted restore with v5 data | Done (Day 3.1) | v5-specific tests: failed swap, crash before commit, crash after commit |
 | 18 | Bilingual UI, 56dp targets, 320dp / 200% text | Done | 213 new ARB keys in each language; widget tests at 320dp with 200% text, plus tap-target and label guidelines |
 | 18 | Landing: Dagdag Stock, Bilang ng Stock, Galaw ng Stock, Mababang Stock | Partial | Landing has Dagdag Stock (scan and list), Mababang Stock, Galaw ng Stock and owner valuation. **Bilang ng Stock** is in each item's ⋮ menu, because a count needs a chosen item |
 | 19 | Performance with ≥ 10,000 movements | Done | `test/performance/inventory_10000_test.dart` |

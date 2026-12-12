@@ -89,6 +89,7 @@ String addonErrorText(AppLocalizations l10n, AddonException e) =>
       AddonError.selfReference => l10n.errAddonSelf,
       AddonError.cycle => l10n.errAddonCycle,
       AddonError.duplicate => l10n.errAddonDuplicate,
+      AddonError.duplicateConsumption => l10n.errAddonDoubleStock,
       AddonError.invalidBounds ||
       AddonError.requiredNeedsMinimum ||
       AddonError.quantityOutOfRange => l10n.errAddonBounds,

@@ -7,6 +7,7 @@ import '../../../core/identity/local_identity.dart';
 import '../../../core/session/write_lock.dart';
 import '../../../core/sync/outbox_writer.dart';
 import '../../../core/sync/sync_recorder.dart';
+import '../../inventory/data/consumption_guard.dart';
 import '../domain/addons.dart';
 import '../domain/catalog_kinds.dart';
 import 'catalog_payloads.dart';
@@ -325,6 +326,15 @@ class AddonRepository {
       targetProductId: targetProduct,
     )) {
       throw const AddonException(AddonError.cycle);
+    }
+    // Day 3.1: the parent must not already take this add-on's stock
+    // through a supply link (one sale would deduct it twice).
+    if (await ConsumptionGuard(_db, store).addonConflicts(
+      parentProductId: draft.parentProductId,
+      parentVariantId: draft.parentVariantId,
+      addonVariantId: draft.addonVariantId,
+    )) {
+      throw const AddonException(AddonError.duplicateConsumption);
     }
   }
 

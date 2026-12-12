@@ -22,14 +22,11 @@ class _ScannerSettingsSectionState
   /// Slider value while dragging; saved once on release.
   double? _dragVolume;
 
-  Future<void> _test() async {
-    final feedback = ref.read(scanFeedbackProvider);
-    final settings = ref.read(scanFeedbackSettingsProvider);
-    await feedback.play(ScanTone.found, settings);
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    await feedback.play(ScanTone.unknown, settings);
-  }
+  /// Plays one tone with the current settings, without the duplicate
+  /// gate, so each button can be tapped repeatedly while troubleshooting.
+  Future<void> _test(ScanTone tone) => ref
+      .read(scanFeedbackProvider)
+      .preview(tone, ref.read(scanFeedbackSettingsProvider));
 
   @override
   Widget build(BuildContext context) {
@@ -88,15 +85,32 @@ class _ScannerSettingsSectionState
           value: settings.vibration,
           onChanged: repo.setScanVibration,
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: OutlinedButton.icon(
-            key: const Key('settings-scan-test'),
-            onPressed: () => unawaited(_test()),
-            icon: const Icon(Icons.volume_up_outlined),
-            label: Text(l10n.scanTestSound),
+        for (final (tone, key, label, icon) in [
+          (
+            ScanTone.found,
+            'settings-scan-test-found',
+            l10n.scanTestFoundSound,
+            Icons.check_circle_outline,
           ),
-        ),
+          (
+            ScanTone.unknown,
+            'settings-scan-test-unknown',
+            l10n.scanTestUnknownSound,
+            Icons.help_outline,
+          ),
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: OutlinedButton.icon(
+              key: Key(key),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: () => unawaited(_test(tone)),
+              icon: Icon(icon),
+              label: Text(label),
+            ),
+          ),
       ],
     );
   }

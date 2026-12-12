@@ -94,6 +94,8 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
     WidgetsBinding.instance.addObserver(this);
     _sub = _camera.detections.listen(_onCodes);
     _coordinator.start();
+    // Ready the beeps before the first code (TK-SCAN-001).
+    unawaited(ref.read(scanFeedbackProvider).warmUp());
     unawaited(_startCamera());
   }
 
@@ -357,8 +359,16 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
           ),
     ];
 
+    // Full-screen camera (Day 3.1): the preview fills the screen behind a
+    // see-through top bar; hints, controls and results sit in a bottom
+    // sheet over it. The sheet fits its content and scrolls when it is
+    // taller than allowed (large text, inventory entry, keyboard open).
     return Scaffold(
+      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.black54,
+        foregroundColor: Colors.white,
         title: Text(l10n.scanTitle),
         actions: [
           if (failure == null)
@@ -370,60 +380,95 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
             ),
         ],
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final h = constraints.maxHeight;
+          final frameWidth = (constraints.maxWidth - 48).clamp(160.0, 320.0);
+          return Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                child: ColoredBox(
-                  color: Colors.black,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (failure != null)
-                        _failureView(l10n, failure)
-                      else
-                        _camera.preview((f) => _failureView(l10n, f)),
-                      if (failure == null)
-                        Center(
-                          child: Container(
-                            width: 280,
-                            height: 160,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: locked == null
-                                    ? Colors.white
-                                    : Colors.greenAccent,
-                                width: 4,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+              ColoredBox(
+                key: const Key('scan-camera-area'),
+                color: Colors.black,
+                child: failure != null
+                    ? SafeArea(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            top: kToolbarHeight,
+                            bottom: h * 0.35,
                           ),
+                          child: _failureView(l10n, failure),
                         ),
-                    ],
+                      )
+                    : _camera.preview((f) => _failureView(l10n, f)),
+              ),
+              if (failure == null)
+                Align(
+                  alignment: const Alignment(0, -0.35),
+                  child: IgnorePointer(
+                    child: Container(
+                      key: const Key('scan-frame'),
+                      width: frameWidth,
+                      height: frameWidth * 0.57,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: locked == null
+                              ? Colors.white
+                              : Colors.greenAccent,
+                          width: 4,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              ConstrainedBox(
-                // The result may need most of the screen with large text;
-                // the camera keeps at least a strip.
-                constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight * 0.72,
-                ),
-                child: SingleChildScrollView(
-                  key: const Key('scan-panel'),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: panel,
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  // Results may need most of the screen with large text;
+                  // the camera stays visible above the sheet.
+                  constraints: BoxConstraints(
+                    maxHeight: h * (locked != null && lookup ? 0.85 : 0.6),
+                  ),
+                  child: Material(
+                    key: const Key('scan-sheet'),
+                    color: theme.colorScheme.surface,
+                    elevation: 8,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SafeArea(
+                      top: false,
+                      child: SingleChildScrollView(
+                        key: const Key('scan-panel'),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 40,
+                                height: 4,
+                                margin: const EdgeInsets.only(bottom: 12),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.outlineVariant,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
+                            ...panel,
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

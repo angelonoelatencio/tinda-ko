@@ -3,7 +3,7 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 3 build (offline inventory; not yet committed).** It works offline on
+> **Day 3.1 build (offline inventory; Day 3.1 fixes not yet committed).** It works offline on
 > one phone. It includes:
 >
 > - **Imbentaryo (inventory)**: opening stock, stock in by barcode scan or
@@ -11,9 +11,9 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 >   bulk into packs, empty-bottle exchange, service supplies, low-stock
 >   status, stock history with undo, and an owner-mode inventory value with
 >   weighted average cost;
-> - a big **Scan Barcode** button on Home: offline camera scanning with a
+> - a big **Scan Barcode** button on Home: full-screen offline camera scanning with a
 >   beep for a known item, a double beep for an unknown one, and registering
->   or linking new barcodes (sound, volume and vibration in Settings);
+>   or linking new barcodes (sound, volume, vibration and test sounds in Settings);
 > - the price lookup;
 > - product, service and category management: sizes, prices, costs, photos,
 >   units, add-ons, packaging charges and bottle deposits;

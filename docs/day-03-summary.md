@@ -3,9 +3,166 @@
 **Plan:** [TindaKo_v2_Day_03_AI_Implementation_Plan.md](TindaKo_v2_Day_03_AI_Implementation_Plan.md)
 **Gap analysis:** [day-03-gap-analysis.md](day-03-gap-analysis.md)
 **Manual checks (owner):** [day-03-manual-test-checklist.md](day-03-manual-test-checklist.md)
-**Date:** 2026-12-11.
-**Status:** implemented and tested on the development PC. **Not committed.**
-Waiting for owner review. Day 4 has not been started.
+**Date:** 2026-12-11; Day 3.1 on 2026-12-12.
+**Status:** the owner committed Day 3 as `aafa139`. **Day 3.1** (§0: scanner
+UI and inventory stabilization, plus bug TK-SCAN-001) is implemented and
+tested on the development PC, and is **not committed**. Waiting for owner
+review. Day 4 has not been started.
+
+## 0. Day 3.1 — Scanner UI and inventory stabilization
+
+Schema stays **v5**: no migration was needed, and no stored data, balance
+or outbox entry is changed.
+
+### 0.1 TK-SCAN-001: the success beep did not play
+
+**Reported:** on the owner's Android phone, the not-found double beep
+played, but the known-barcode beep did not.
+
+**What was checked:**
+
+| Check | Finding |
+|---|---|
+| WAV files | Both are valid RIFF/WAVE, 16-bit mono PCM at 22,050 Hz, with correct chunk sizes and no trailing bytes. `scan_found.wav` is a single 1.56 kHz tone of **140 ms**, loud from the very first sample (0 ms) and peaking at 60%. `scan_unknown.wav` is two 120 ms low tones (≈ 370 Hz) with an 80 ms gap, **320 ms** in all |
+| Asset registration | `pubspec.yaml` lists `assets/sounds/`; the code uses `sounds/…` (audioplayers adds `assets/`). Both are correct |
+| Tone selection | Dashboard, Price List, product-form and inventory resolvers already choose `found` for a known code; the existing widget tests record exactly one `found` |
+| Feedback gate | 600 ms, shared by both tones. Not the cause: the camera coordinator already blocks repeated frames, and a new scan comes much later. Reduced to 300 ms, which still blocks double callbacks |
+| Panel / bottom sheet | Showing a result does not touch audio. The player belongs to an app-wide provider, not to the scan screen |
+| Player lifecycle | **One** `AudioPlayer` played both clips (`ReleaseMode.stop`), and each play started with `stop()`. In audioplayers_android 5.3.0, that stop pauses and **seeks to 0** on a finished MediaPlayer. A repeat of the same clip then calls `start()` right after that asynchronous seek, with no new prepare. Switching clips resets the player and prepares again |
+
+**Root cause** (from the code and asset analysis; a phone is needed to
+confirm it):
+
+1. The success clip was too short for Android's audio output to start.
+   When a MediaPlayer starts on an idle output (speaker amplifier, route or
+   Bluetooth warm-up), the first ~100–200 ms are often not heard. A 140 ms
+   beep that is loud from its first sample can therefore be lost entirely.
+   The 320 ms double beep still has a whole second beep after that window,
+   so it is heard.
+2. The shared single player made it worse. A repeated `found` (scanning
+   known items one after another) reused a finished MediaPlayer through
+   stop → seek(0) → start, without preparing again. On some devices that
+   restart is silent or completes at once.
+
+**Fix:**
+
+- **Asset.** `scan_found.wav` was rebuilt: 60 ms silent lead-in, then a
+  180 ms high tone at 1,568 Hz with the same 60% peak and 8 ms fades, then a
+  20 ms tail. The output can wake up during the silence, so the whole beep
+  is heard. `scan_unknown.wav` is **unchanged**.
+- **Player.** `DeviceScanFeedback` now has **one player per tone**, behind
+  a small `TonePlayer` seam. Each play stops the player, which releases it
+  (`ReleaseMode.release`), then plays the clip from a fresh prepare. There
+  is no seek and no source switching on a shared MediaPlayer. Audio focus
+  is a transient "duck others" request, so a beep lowers the owner's music
+  for a moment instead of stopping it.
+- **Warm-up.** Opening any scanner copies both clips into the audio cache
+  before the first code.
+- **Settings → Scanner.** Two buttons, **Test Success Sound** / **Subukan
+  ang Tunog ng Nakita** and **Test Not Found Sound** / **Subukan ang Tunog
+  ng Hindi Kilala**, replace the old combined test. They use the current
+  sound, volume and vibration settings, skip the duplicate gate so they can
+  be tapped repeatedly, and are 56 dp tall.
+- **Diagnostics.** In debug builds, a failed preload, play, vibration or
+  dispose is printed with the tone name and the error type and message. The
+  scanned code and the product are never logged. Release builds log
+  nothing.
+- **Unchanged:** sound on/off, volume, vibration (one pulse for found, two
+  for not found), duplicate-frame prevention, manual entry (same rules),
+  deleted-code warning (two beeps) and each entry point's behaviour.
+
+Actual audio on the phone is **owner verification**; see checklist §0.
+
+### 0.2 Full-screen camera
+
+`BarcodeScanScreen` is shared by Dashboard, Price List, product registration
+(the barcode field's scan button) and Inventory stock-in. In it:
+
+- The camera fills the screen (`BoxFit.cover`), behind a see-through top bar
+  with Close, the title and the torch.
+- The viewfinder frame sits in the upper half.
+- The hint, **I-type ang barcode**, and every result panel are in a rounded
+  **bottom sheet** over the camera. The sheet fits its content and scrolls
+  when the content is taller. It can use up to 60% of the height while
+  idle or in picker mode, and up to 85% for a result, so the camera stays
+  visible above it. With the keyboard open, the sheet stays above the
+  keyboard and scrolls.
+- The panel keys (`scan-panel` etc.) are unchanged, so every existing
+  scanner test still runs.
+
+### 0.3 Inventory scan sheet
+
+The stock-in sheet shows the item name (marked as a header for screen
+readers), current stock, quantity, **unit** and cost, with the stock
+preview below.
+
+- The unit is now chosen from all of the item's sizes and its base unit,
+  with the scanned size preselected. Before, only the scanned size was
+  offered.
+- **Save → confirmation → post** is unchanged; nothing posts on a scan.
+
+### 0.4 Supply / add-on double deduction (was known issue 4)
+
+The new `ConsumptionGuard` (`inventory/data/consumption_guard.dart`) checks
+every way such a pair can be created, whichever comes second:
+
+| New configuration | Refused when |
+|---|---|
+| Supply link (service size → pool) | The size's own pool is that pool, or an add-on of the size or its product maps to that pool |
+| Add-on link (on a product or one size) | The add-on's size maps to a pool that the parent already takes as a supply. New error `AddonError.duplicateConsumption`, with EN/FIL text |
+| Size mapped to a pool (`createProductPool` / `mapVariant`) | That size has a supply link to the pool, or it is an add-on of a parent that has one |
+
+- Inactive (not deleted) add-on links count, so reactivating one cannot
+  bring the problem back.
+- Removing the supply link makes the change allowed again.
+- A refusal writes nothing, including no outbox entries.
+
+### 0.5 Tests and results (2026-12-12)
+
+| Command | Result |
+|---|---|
+| `flutter gen-l10n` | OK (+3 keys, EN and FIL) |
+| `dart format lib test` | 0 files changed |
+| `flutter analyze` | **No issues found** |
+| `flutter test --timeout 90s` | **315 passed, 0 failed** (03:34); the baseline was 296 |
+
+New tests (+19):
+
+- `test/features/scanner/device_scan_feedback_test.dart` (11):
+  - asset mapping and pubspec registration;
+  - WAV validation of both files: the success clip is one beep ≥ 150 ms,
+    1.4–1.8 kHz, after a 40–100 ms lead-in; the not-found clip is two
+    beeps and unchanged;
+  - each tone on its own player;
+  - the gate: a duplicate is dropped, the next scan plays;
+  - preview skips the gate;
+  - sound off or volume 0 still vibrates; volume scaling;
+  - a playback failure is swallowed and logged without scan data;
+  - warm-up and dispose lifecycle;
+  - tones do not block each other.
+- `test/widgets/scanner_fullscreen_test.dart` (4):
+  - the camera fills the screen and the sheet sits on the bottom edge
+    within 60% / 85%;
+  - covered for Dashboard (with one beep, repeats ignored, and a beep again
+    after Scan again), Price List picker and product-form picker;
+  - inventory stock-in at 320 dp with 200% text: the sheet scrolls to the
+    preview, and nothing posts before Save and confirm.
+- `test/features/inventory/inventory_repository_test.dart` (+1): double
+  deduction refused in each direction (supply → add-on, add-on → supply,
+  add-on + supply → mapping); nothing is written on refusal; removing the
+  supply link allows the mapping.
+- `test/features/backup/backup_restore_test.dart` (+3), v5 interrupted
+  restore:
+  - failed swap → rollback;
+  - crash before commit → previous generation;
+  - crash after commit → backup ledger.
+  - Each case checks schema v5, the quantity and unknown-cost quantity,
+    the movement count, the ledger/balance reconciliation and the outbox
+    count.
+
+`dashboard_scan_test.dart` now uses the two new test buttons. It expects
+gate-free previews (found, found, unknown) with the current settings. No
+assertion was weakened.
 
 Everything stays offline. There is no backend, HTTP, cloud, Firebase,
 PostgreSQL or Docker. No APK or app bundle was built, nothing was signed or
@@ -190,9 +347,8 @@ numbers, not phone numbers.
    inventory value and not be spread over the packs.
 3. **Bottle accounting (D5)**: confirm that full bottles live only in the
    drink's stock and empties are separate. Customer deposits wait for Day 4.
-4. **Supply vs add-on double deduction**: checked when a supply link is
-   created. An add-on link created **later** for the same item is not
-   cross-checked. Day 4 should check both directions at sale time.
+4. ~~Supply vs add-on double deduction~~: **resolved in Day 3.1** (§0.4).
+   All three directions are checked.
 5. **Expiry scope (D4)**: no lot or expiry tracking. Confirm that this is
    acceptable for now.
 6. **Day 4 sale document type (D7)** needs a schema step or a decision.
@@ -201,13 +357,60 @@ numbers, not phone numbers.
    "Gamit sa serbisyo").
 8. **Opening batch UI and catalog-cost suggestion** are deferred (D8, D9).
 9. **As-of valuation** is not built; current valuation only.
-10. **Interrupted restore** has no v5-specific test. The journal mechanism is
-    table-agnostic and is covered by the existing tests.
+10. ~~Interrupted restore~~: **resolved in Day 3.1**. v5-specific tests
+    cover failure, crash before commit and crash after commit (§0.5).
 11. Nothing was tested on a phone: camera, audio, vibration, real text
     scaling, and the migration of a real v4 file are in the
     [owner checklist](day-03-manual-test-checklist.md).
+12. **TK-SCAN-001** is fixed in code and covered by host tests. Whether
+    the beep is actually audible on the owner's phone still needs the owner
+    to check (checklist §0). If it is still silent, the debug log line
+    `scan feedback: found sound failed …` shows the platform error.
+13. The old combined `scanTestSound` string is no longer used. It stays in
+    the ARB files to avoid churn.
 
-## 8. Git status (not committed)
+## 8. Day 3.1 Git status (not committed)
+
+Day 3 is committed as `aafa139`. Day 3.1 changes, relative to it:
+
+Modified:
+
+- `assets/sounds/scan_found.wav`;
+- scanner: `barcode_camera.dart`, `device_scan_feedback.dart`,
+  `scan_feedback.dart`, `barcode_scan_screen.dart`,
+  `scanner_settings_section.dart`;
+- inventory and catalog: `inventory_ledger.dart`, `stock_in_scan.dart`,
+  `addon_repository.dart`, `addons.dart`, `catalog_labels.dart`;
+- the l10n ARB and generated files;
+- tests: `backup_restore_test.dart`, `inventory_repository_test.dart`,
+  `fake_scan_feedback.dart`, `dashboard_scan_test.dart`;
+- docs: `README.md`, this summary, `architecture.md`, the manual checklist and the gap
+  analysis.
+
+New: `lib/features/inventory/data/consumption_guard.dart`,
+`test/features/scanner/device_scan_feedback_test.dart`,
+`test/widgets/scanner_fullscreen_test.dart`.
+
+No APKs, keystores, databases, photos or secrets. Schema v5 is unchanged,
+so there are no new snapshots.
+
+**Proposed commit (not executed):**
+
+```text
+fix(scanner): full-screen camera, audible success beep, inventory guards
+
+- TK-SCAN-001: one fresh audio player per tone (no stop/seek restart of a
+  shared MediaPlayer), success beep rebuilt with a 60 ms lead-in and a
+  180 ms tone, sounds warmed up when a scanner opens, debug-only
+  playback diagnostics, separate Test Success / Not Found buttons
+- Full-screen camera with controls and results in a scrolling bottom
+  sheet for Dashboard, Price List, product form and stock-in
+- Stock-in scan sheet offers every unit of the item
+- Supply/add-on/size-mapping double deduction refused in all directions
+- v5 interrupted-restore regression tests; schema stays v5
+```
+
+## 9. Day 3 Git status (committed by the owner as `aafa139`)
 
 Modified (23): `README.md`, `docs/architecture.md`, `app_database.dart` and `.g.dart`, `tables.dart`,
 `app_module.dart`, `app_router.dart`, `outbox_writer.dart`,
@@ -229,7 +432,8 @@ New:
 
 No APKs, keystores, databases, photos or secrets.
 
-**Proposed commit (not executed):**
+Day 3 commit message as originally proposed (the owner committed Day 3 with
+their own message, `aafa139`):
 
 ```text
 feat: add offline inventory management

@@ -114,6 +114,7 @@ class MobileScannerCamera implements BarcodeCamera {
   Widget preview(Widget Function(CameraFailure failure) onError) =>
       ms.MobileScanner(
         controller: _controller,
+        fit: BoxFit.cover,
         // The screen manages start/stop with its own lifecycle observer.
         useAppLifecycleState: false,
         errorBuilder: (context, error) => onError(_failure(error.errorCode)),

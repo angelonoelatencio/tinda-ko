@@ -906,6 +906,106 @@ void main() {
         );
       },
     );
+
+    test('Day 3.1: double deduction is refused whichever link comes '
+        'second (supply, add-on or size mapping)', () async {
+      Future<String> service(String name) => products.createProduct(
+        ProductInput(
+          name: name,
+          sku: name.toUpperCase(),
+          baseUnit: BaseUnit.piece,
+          kind: SellableKind.service,
+          stockPolicy: StockPolicy.optionalSupplies,
+          variants: const [
+            VariantInput(
+              label: 'Isa',
+              baseQuantity: 1,
+              sellingPriceCentavos: 500,
+              pricing: ServicePricingConfig(mode: ServicePricingMode.fixed),
+            ),
+          ],
+        ),
+      );
+      final addons = AddonRepository(db, identity);
+      Matcher addonErr(AddonError e) =>
+          throwsA(isA<AddonException>().having((x) => x.code, 'code', e));
+
+      // 1. Supply link first, then the same plate as an add-on.
+      final paluto = await service('Paluto');
+      final palutoV = (await variants(paluto)).single;
+      final plate = await merch('Plate');
+      final plateV = (await variants(plate)).single;
+      final platePool = await pool(plate);
+      await inv.post(
+        (l) => l.linkSupply(variantId: palutoV, itemId: platePool, perUnit: 1),
+      );
+      final linksBefore = await count(db.addonLinks);
+      final outboxBefore = await count(db.syncOutbox);
+      for (final parentVariant in [null, palutoV]) {
+        await expectLater(
+          addons.createLink(
+            AddonRule(
+              parentProductId: paluto,
+              parentVariantId: parentVariant,
+              addonVariantId: plateV,
+            ),
+          ),
+          addonErr(AddonError.duplicateConsumption),
+        );
+      }
+      expect(await count(db.addonLinks), linksBefore, reason: 'nothing kept');
+      expect(await count(db.syncOutbox), outboxBefore);
+      // Another service without that supply may still offer the plate.
+      final lugaw = await service('Lugaw');
+      await addons.createLink(
+        AddonRule(parentProductId: lugaw, addonVariantId: plateV),
+      );
+      // ...but then cannot also take plates as a supply (first direction).
+      final lugawV = (await variants(lugaw)).single;
+      await expectLater(
+        inv.post(
+          (l) => l.linkSupply(variantId: lugawV, itemId: platePool, perUnit: 1),
+        ),
+        _inv(InventoryError.duplicateConsumption),
+      );
+
+      // 2. Add-on and supply first, then the add-on's size mapped into
+      //    the supplied pool.
+      final cups = await merch('Cup', sizes: [('1 cup', 1), ('Sleeve', 1)]);
+      final cupVs = await variants(cups);
+      final cupPool = await inv.post(
+        (l) => l.createProductPool(
+          productId: cups,
+          sizes: [(variantId: cupVs[0], perUnit: 1)],
+        ),
+      );
+      final kape = await service('Kape');
+      final kapeV = (await variants(kape)).single;
+      await addons.createLink(
+        AddonRule(parentProductId: kape, addonVariantId: cupVs[1]),
+      );
+      await inv.post(
+        (l) => l.linkSupply(variantId: kapeV, itemId: cupPool, perUnit: 1),
+      );
+      await expectLater(
+        inv.post(
+          (l) => l.mapVariant(itemId: cupPool, variantId: cupVs[1], perUnit: 1),
+        ),
+        _inv(InventoryError.duplicateConsumption),
+      );
+      expect(await inv.itemForVariant(cupVs[1]), isNull);
+
+      // Removing the supply link makes the mapping safe again.
+      final link = (await inv.supplyLinks(variantId: kapeV)).single;
+      await inv.post(
+        (l) => l.unlinkSupply(link.id, expectedVersion: link.version),
+      );
+      await inv.post(
+        (l) => l.mapVariant(itemId: cupPool, variantId: cupVs[1], perUnit: 1),
+      );
+      expect((await inv.itemForVariant(cupVs[1]))!.id, cupPool);
+      expect(await inv.reconcile(), isEmpty);
+    });
   });
 
   group('status, valuation and filters', () {

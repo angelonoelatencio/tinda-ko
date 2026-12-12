@@ -2161,4 +2161,14 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get invValuationNote =>
       'Puhunan ng stock na nasa tindahan. Hindi kasama ang serbisyo, singil at deposito ng bote. Hindi ito tubo.';
+
+  @override
+  String get scanTestFoundSound => 'Subukan ang Tunog ng Nakita';
+
+  @override
+  String get scanTestUnknownSound => 'Subukan ang Tunog ng Hindi Kilala';
+
+  @override
+  String get errAddonDoubleStock =>
+      'Pareho ang stock ng add-on na ito at ng gamit na naka-ugnay na sa item, kaya dalawang beses itong mababawas sa isang benta. Alisin muna ang ugnayan ng gamit.';
 }

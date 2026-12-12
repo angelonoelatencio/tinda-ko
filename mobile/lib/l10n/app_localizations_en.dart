@@ -2171,4 +2171,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invValuationNote =>
       'Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.';
+
+  @override
+  String get scanTestFoundSound => 'Test Success Sound';
+
+  @override
+  String get scanTestUnknownSound => 'Test Not Found Sound';
+
+  @override
+  String get errAddonDoubleStock =>
+      'This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first.';
 }

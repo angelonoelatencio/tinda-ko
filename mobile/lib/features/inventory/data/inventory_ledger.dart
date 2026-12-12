@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/identity/local_identity.dart';
 import '../../../core/sync/outbox_writer.dart';
 import '../../../core/sync/sync_recorder.dart';
+import 'consumption_guard.dart';
 import '../domain/inventory_models.dart';
 import '../domain/stock_math.dart';
 
@@ -49,6 +50,7 @@ class InventoryLedger {
   static const trackedPolicies = {'tracked', 'bulk_shared', 'prepared'};
 
   String get _store => _identity.storeId;
+  ConsumptionGuard get _guard => ConsumptionGuard(_db, _store);
   int _now() => _clock().toUtc().millisecondsSinceEpoch;
 
   // --------------------------------------------------------------------
@@ -335,26 +337,11 @@ class InventoryLedger {
     }
     final v = await _activeVariant(variantId);
     _checkPerUnit(perUnit);
-    final own = await _activeMap(variantId);
-    if (own?.itemId == itemId) {
-      throw const InventoryException(InventoryError.duplicateConsumption);
-    }
-    final viaAddon = await _db
-        .customSelect(
-          'SELECT 1 FROM addon_links a JOIN inventory_variant_maps m '
-          'ON m.variant_id = a.addon_variant_id AND m.deleted_at_utc IS NULL '
-          'WHERE a.store_id = ?1 AND a.deleted_at_utc IS NULL AND m.item_id = ?2 '
-          'AND (a.parent_variant_id = ?3 OR (a.parent_variant_id IS NULL '
-          'AND a.parent_product_id = ?4)) LIMIT 1',
-          variables: [
-            Variable.withString(_store),
-            Variable.withString(itemId),
-            Variable.withString(variantId),
-            Variable.withString(v.productId),
-          ],
-        )
-        .getSingleOrNull();
-    if (viaAddon != null) {
+    if (await _guard.supplyConflicts(
+      variantId: variantId,
+      productId: v.productId,
+      itemId: itemId,
+    )) {
       throw const InventoryException(InventoryError.duplicateConsumption);
     }
     final now = _now();
@@ -1205,6 +1192,9 @@ class InventoryLedger {
     }
     if (await _activeMap(variantId) != null) {
       throw const InventoryException(InventoryError.alreadyMapped);
+    }
+    if (await _guard.mapConflicts(variantId: variantId, itemId: itemId)) {
+      throw const InventoryException(InventoryError.duplicateConsumption);
     }
     final id = _uuid.v4();
     await _db

@@ -622,5 +622,8 @@
   "invValuationPools": "{count} stock",
   "invValuationUnknownPools": "{count} na may hindi alam na halaga",
   "invValuationUncounted": "{count} na hindi pa nabibilang",
-  "invValuationNote": "Puhunan ng stock na nasa tindahan. Hindi kasama ang serbisyo, singil at deposito ng bote. Hindi ito tubo."
+  "invValuationNote": "Puhunan ng stock na nasa tindahan. Hindi kasama ang serbisyo, singil at deposito ng bote. Hindi ito tubo.",
+  "scanTestFoundSound": "Subukan ang Tunog ng Nakita",
+  "scanTestUnknownSound": "Subukan ang Tunog ng Hindi Kilala",
+  "errAddonDoubleStock": "Pareho ang stock ng add-on na ito at ng gamit na naka-ugnay na sa item, kaya dalawang beses itong mababawas sa isang benta. Alisin muna ang ugnayan ng gamit."
 }

@@ -293,10 +293,17 @@ void main() {
     final low = await SettingsRepository(app.db, app.identity.storeId).load();
     expect(low.scanVolume, lessThan(80));
 
-    await tapKey(tester, 'settings-scan-test');
-    await tester.pump(const Duration(seconds: 1));
-    expect(feedback.tones, [ScanTone.found, ScanTone.unknown]);
-    final played = feedback.played.first.$2;
+    // Separate test buttons (TK-SCAN-001), no duplicate gate, current
+    // settings.
+    await tapKey(tester, 'settings-scan-test-found');
+    await tapKey(tester, 'settings-scan-test-found');
+    await tapKey(tester, 'settings-scan-test-unknown');
+    expect(
+      [for (final p in feedback.previewed) p.$1],
+      [ScanTone.found, ScanTone.found, ScanTone.unknown],
+    );
+    expect(feedback.played, isEmpty, reason: 'tests bypass the scan gate');
+    final played = feedback.previewed.first.$2;
     expect(played.sound, isTrue);
     expect(played.vibration, isFalse);
     expect(played.volume, low.scanVolume);

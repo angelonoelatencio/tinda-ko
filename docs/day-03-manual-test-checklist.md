@@ -12,6 +12,62 @@ Before you start:
 - [ ] Make a backup first (**Settings → Backup → Make a backup**) and copy
       the `.zip` off the phone.
 
+## 0. Day 3.1 — sounds and full-screen scanner (TK-SCAN-001)
+
+Turn the phone's **media volume** up. Silent mode and Do Not Disturb can
+mute media on some phones.
+
+- [ ] **Settings → Scanner → Subukan ang Tunog ng Nakita**: one clear, short
+      **high** beep. Tap it 3 times quickly: each tap beeps.
+- [ ] **Subukan ang Tunog ng Hindi Kilala**: two distinct **low** beeps.
+- [ ] Turn **Tunog** off: both test buttons are silent (they still vibrate
+      if vibration is on).
+- [ ] Turn Tunog on with the volume at 20% and then 100%: the beep gets
+      louder.
+- [ ] Vibration on: one pulse for success, two for not found.
+- [ ] Play music in another app, then test a sound: the music dips briefly
+      and keeps playing.
+- [ ] **Dashboard → I-scan ang Barcode**:
+  - [ ] The camera fills the whole screen, with the controls in a sheet at
+        the bottom.
+  - [ ] A known code gives **one high beep**, and the result sheet appears
+        without cutting the beep.
+  - [ ] Holding the code in view gives no more beeps.
+  - [ ] **I-scan ulit**, then another known code: it beeps again.
+  - [ ] Scan 5 known items one after another (I-scan ulit each time): every
+        one beeps.
+  - [ ] An unknown code gives two low beeps.
+  - [ ] A deleted product's code gives two low beeps and the "cannot be
+        sold" message.
+- [ ] **I-type ang barcode** with a known code: one high beep; with an
+      unknown code: two low beeps.
+- [ ] **Presyo → scan** and **Paninda → new product → barcode scan button**:
+  - [ ] the camera is full-screen;
+  - [ ] **Gamitin ito** fills the code as before;
+  - [ ] a known code beeps once.
+- [ ] **Imbentaryo → Dagdag Stock sa Pag-scan**:
+  - [ ] The camera is full-screen.
+  - [ ] A known code gives one high beep.
+  - [ ] The bottom sheet shows the quantity, **unit** (choose another size
+        or piraso), cost and the stock preview.
+  - [ ] With the largest font, the sheet scrolls and the keyboard does not
+        hide the fields.
+  - [ ] Nothing changes until **Save** and the confirmation.
+  - [ ] **I-scan ang Susunod** beeps for the next item.
+- [ ] Lock the phone while scanning and unlock it: the camera restarts and
+      the sounds still play.
+- [ ] If a success beep is still silent, note the phone model and Android
+      version. In a debug run, look for a `scan feedback: found sound
+      failed …` line in the log.
+
+**Supply / add-on guard:**
+
+- [ ] Link a supply item to a service (for example, plates for "Paluto").
+      Then try to add the same plate product as an add-on of that service.
+      It is refused with an explanation.
+- [ ] Add a plate as an add-on of another service, then try linking the
+      plate stock as that service's supply. It is refused.
+
 ## 1. Upgrade from v4
 
 - [ ] The app opens with no error after the update.

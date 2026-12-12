@@ -24,6 +24,9 @@ enum AddonError {
   staleVersion,
   inactiveTarget,
   quantityOutOfRange,
+
+  /// The parent already takes this add-on's stock through a supply link.
+  duplicateConsumption,
 }
 
 class AddonException implements Exception {

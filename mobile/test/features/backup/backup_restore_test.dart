@@ -790,5 +790,137 @@ void main() {
       expect(await liveNames(), ['InBackup']);
       expect(env.paths.previousGeneration.existsSync(), isFalse);
     });
+
+    group('v5 inventory (Day 3.1)', () {
+      late String itemId;
+      late int backupOutbox;
+      late int afterOutbox;
+
+      /// Backup holds 10 + 12 = 22 pieces; after it, 3 are written off.
+      Future<RestoreCandidate> inventoryCandidate() async {
+        final inv = InventoryRepository(env.db, env.identity);
+        final soda = await env.addProduct('Soda');
+        final v = (await env.repo.getProduct(soda))!.variants.single.id;
+        itemId = await inv.post(
+          (l) => l.createProductPool(
+            productId: soda,
+            sizes: [(variantId: v, perUnit: 1)],
+          ),
+        );
+        await inv.post(
+          (l) => l.postOpening(
+            operationId: 'v5-open',
+            lines: [
+              OpeningLine(
+                itemId: itemId,
+                quantity: 10,
+                cost: const EnteredCost.known(15000),
+              ),
+            ],
+          ),
+        );
+        await inv.post(
+          (l) => l.receive(
+            operationId: 'v5-recv',
+            lines: [
+              ReceiptLine(
+                itemId: itemId,
+                quantity: 12,
+                cost: const EnteredCost.unknown(),
+              ),
+            ],
+          ),
+        );
+        backupOutbox = (await env.db.select(env.db.syncOutbox).get()).length;
+        final archive = await env.service().createArchive(env.db);
+        final c = await env.service().prepareRestore(archive.openRead());
+        await inv.post(
+          (l) => l.adjust(
+            operationId: 'v5-damage',
+            itemId: itemId,
+            quantity: -3,
+            reason: AdjustmentReason.damage,
+          ),
+        );
+        afterOutbox = (await env.db.select(env.db.syncOutbox).get()).length;
+        expect(afterOutbox, greaterThan(backupOutbox));
+        await env.db.close();
+        return c;
+      }
+
+      /// Opens the live file: schema, balance, reconciliation, outbox.
+      Future<({int version, int quantity, int unknown, int moves, int outbox})>
+      live() async {
+        final db = AppDatabase(NativeDatabase(env.paths.databaseFile));
+        try {
+          final version =
+              (await db.customSelect('PRAGMA user_version').getSingle())
+                  .read<int>('user_version');
+          final inv = InventoryRepository(db, env.identity);
+          expect(await inv.reconcile(), isEmpty, reason: 'ledger = balances');
+          final item = (await inv.getItem(itemId))!;
+          return (
+            version: version,
+            quantity: item.balance.quantity,
+            unknown: item.balance.unknown,
+            moves: (await db.select(db.inventoryMovements).get()).length,
+            outbox: (await db.select(db.syncOutbox).get()).length,
+          );
+        } finally {
+          await db.close();
+        }
+      }
+
+      test('failed swap rolls back to the post-backup ledger', () async {
+        final c = await inventoryCandidate();
+        await c.databaseFile.delete();
+        final journal = RestoreJournal(env.paths);
+        await expectLater(
+          journal.swapIn(stagedDb: c.databaseFile, stagedPhotos: c.photosDir),
+          throwsA(isA<FileSystemException>()),
+        );
+        await journal.rollback();
+        final s = await live();
+        expect(s.version, 5);
+        // Unknown cost is issued in proportion: 12 × 3 ÷ 22 ≈ 2.
+        expect((s.quantity, s.unknown, s.moves), (19, 10, 3));
+        expect(s.outbox, afterOutbox);
+      });
+
+      test(
+        'crash after swap, before commit → previous ledger and outbox',
+        () async {
+          final c = await inventoryCandidate();
+          await RestoreJournal(env.paths)
+              .swapIn(stagedDb: c.databaseFile, stagedPhotos: c.photosDir);
+          // App killed here. Next launch:
+          expect(
+            await RestoreJournal(env.paths).recover(),
+            RecoveryOutcome.rolledBack,
+          );
+          final s = await live();
+          expect(s.version, 5);
+          // Unknown cost is issued in proportion: 12 × 3 ÷ 22 ≈ 2.
+          expect((s.quantity, s.unknown, s.moves), (19, 10, 3));
+          expect(s.outbox, afterOutbox, reason: 'pending entries kept');
+        },
+      );
+
+      test('crash after commit flag → the backup ledger, consistent', () async {
+        final c = await inventoryCandidate();
+        final journal = RestoreJournal(env.paths);
+        await journal.swapIn(
+          stagedDb: c.databaseFile,
+          stagedPhotos: c.photosDir,
+        );
+        env.paths.restoreJournal.writeAsStringSync('{"phase":"committed"}');
+        expect(await journal.recover(), RecoveryOutcome.finishedCommit);
+        final s = await live();
+        expect(s.version, 5);
+        expect((s.quantity, s.unknown, s.moves), (22, 12, 2));
+        expect(s.outbox, backupOutbox);
+        expect(env.paths.previousGeneration.existsSync(), isFalse);
+      });
+    });
   });
 }

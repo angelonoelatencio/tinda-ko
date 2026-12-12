@@ -3835,6 +3835,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.'**
   String get invValuationNote;
+
+  /// No description provided for @scanTestFoundSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Success Sound'**
+  String get scanTestFoundSound;
+
+  /// No description provided for @scanTestUnknownSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Not Found Sound'**
+  String get scanTestUnknownSound;
+
+  /// No description provided for @errAddonDoubleStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first.'**
+  String get errAddonDoubleStock;
 }
 
 class _AppLocalizationsDelegate

@@ -310,8 +310,35 @@ BarcodeCamera  ◄── MobileScannerCamera (mobile_scanner, bundled ML Kit)
 - `ScanFeedback` plays one beep (found) or two (unknown) from bundled WAV
   assets via `audioplayers`, plus haptics, following the owner's settings in
   `app_settings` (schema v4: `scan_sound_enabled`, `scan_volume` 0–100,
-  `scan_vibration_enabled`). A 600 ms gate and the coordinator lock prevent
+  `scan_vibration_enabled`). The coordinator lock and a short gate prevent
   repeated sounds. Feedback failures never stop scanning.
+
+### Full-screen scanner and audio (Day 3.1)
+
+**Layout.** One `BarcodeScanScreen` serves Dashboard, Presyo, the product
+form and Inventory stock-in.
+
+- The camera preview fills the screen (`BoxFit.cover`) behind a see-through
+  app bar (Close, title, torch).
+- A rounded **bottom sheet** over the camera holds the hint, **I-type ang
+  barcode** and the result panel.
+- The sheet fits its content and scrolls beyond a cap: 60% of the height
+  when idle or picking, 85% for a result. It sits above the keyboard.
+
+**Audio (TK-SCAN-001).**
+
+- `DeviceScanFeedback` keeps **one `TonePlayer` per tone**.
+- `AudioplayersTonePlayer` uses `ReleaseMode.release`, so each beep is a
+  fresh prepare and never a stop → seek(0) → start of a finished, shared
+  MediaPlayer. Audio focus is a transient duck-others request.
+- `warmUp()` (called when a scanner opens) caches both clips.
+- `play()` goes through the 300 ms gate. `preview()` (the Settings test
+  buttons) skips the gate.
+- Failures are logged in debug builds only, naming the tone and error,
+  never the code or product.
+- `scan_found.wav` has a 60 ms silent lead-in and a 180 ms 1,568 Hz tone,
+  so the beep survives output start-up latency. `scan_unknown.wav` (two
+  120 ms ≈ 370 Hz tones) is unchanged.
 - `ProductRepository.linkBarcode` attaches a scanned code to an existing
   size through the normal version-guarded edit (validation, duplicate
   checks, outbox).
@@ -419,9 +446,17 @@ receives full drinks and issues empties in one document. `deposit_rules`
 stays customer-deposit configuration; deposits are not stock.
 
 **Supplies.** A supply link (service size → supply pool, quantity per
-service) is refused when it would deduct the same stock twice: the size's
-own pool, or a tracked add-on of that size. `previewConsumption` is the
-read-only Day 4 contract.
+service) is part of what one sale takes, together with the size's own pool
+and its add-ons' pools. `ConsumptionGuard` (Day 3.1) refuses any
+configuration in which one sale would take the same pool twice, whichever
+link is created second:
+
+- a supply link;
+- an add-on link (`AddonError.duplicateConsumption`);
+- a size mapped to a pool.
+
+Inactive add-on links count. `previewConsumption` is the read-only Day 4
+contract.
 
 **Status and valuation.**
 

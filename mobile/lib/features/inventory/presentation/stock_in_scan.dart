@@ -111,6 +111,13 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
   final _reference = TextEditingController();
   var _costMode = CostMode.total;
   var _startAtZero = false;
+
+  /// Entry unit; the scanned size until the owner picks another.
+  QuantityUnit? _picked;
+
+  QuantityUnit get _unit =>
+      _picked ??
+      QuantityUnit(_size!.label, _size!.perUnit, variantId: _size!.variantId);
   var _saving = false;
   String? _error;
 
@@ -139,7 +146,7 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
     if (n == null || c == null) return null;
     try {
       return item.balance.apply(
-        receiveDelta(toBaseUnits(n, _size!.perUnit), costCentavos: c.centavos),
+        receiveDelta(toBaseUnits(n, _unit.factor), costCentavos: c.centavos),
       );
     } on StockException {
       return null;
@@ -179,7 +186,7 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final item = widget.result.item!;
-    final size = _size!;
+    final unit = _unit;
     final n = readQuantity(_qty.text);
     final cost = readCost(_costMode, _cost.text, n ?? 0);
     if (n == null) return setState(() => _error = l10n.invErrQuantity);
@@ -187,7 +194,7 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
     if (!item.initialized && !_startAtZero) {
       return setState(() => _error = l10n.invNeedsOpening);
     }
-    final text = '+$n × ${size.label}';
+    final text = '+$n × ${unit.label}';
     final ok = await showConfirmDialog(
       context,
       title: l10n.invStockInTitle,
@@ -211,9 +218,9 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
               lines: [
                 ReceiptLine(
                   itemId: item.id,
-                  quantity: toBaseUnits(n, size.perUnit),
+                  quantity: toBaseUnits(n, unit.factor),
                   cost: cost,
-                  variantId: size.variantId,
+                  variantId: unit.variantId,
                 ),
               ],
             ),
@@ -400,7 +407,7 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       key: const Key('stock-scan-entry'),
       children: [
-        Text(name, style: title),
+        Semantics(header: true, child: Text(name, style: title)),
         Text(
           item.initialized
               ? l10n.invPreviewNow(
@@ -412,26 +419,16 @@ class _StockScanPanelState extends ConsumerState<_StockScanPanel> {
         const SizedBox(height: 8),
         QuantityField(
           controller: _qty,
-          units: [
-            QuantityUnit(
-              _size!.label,
-              _size!.perUnit,
-              variantId: _size!.variantId,
-            ),
-          ],
-          unit: QuantityUnit(
-            _size!.label,
-            _size!.perUnit,
-            variantId: _size!.variantId,
-          ),
+          units: unitsFor(l10n, item),
+          unit: _unit,
           label: l10n.invQuantityToAdd,
-          onUnit: (_) {},
+          onUnit: (u) => setState(() => _picked = u),
           onChanged: () => setState(() {}),
         ),
         CostEntry(
           mode: _costMode,
           controller: _cost,
-          unitLabel: _size!.label,
+          unitLabel: _unit.label,
           onMode: (m) => setState(() => _costMode = m),
           onChanged: () => setState(() {}),
         ),
