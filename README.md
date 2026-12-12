@@ -3,9 +3,17 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 3.1 build (offline inventory; Day 3.1 fixes not yet committed).** It works offline on
-> one phone. It includes:
+> **Day 4 build (offline point of sale; not yet committed).** It works offline
+> on one phone. It includes:
 >
+> - **Magbenta (point of sale)**: continuous full-screen scan-to-cart (each
+>   item beeps once; a held item is not added twice), search and favorites,
+>   a cart that survives restarts, services and add-ons, refundable bottle
+>   deposits, **cash** with change and **manually confirmed GCash**, and a
+>   store receipt summary (not an official BIR receipt);
+> - **Mga Benta (sales)**: history by receipt, item, date and payment,
+>   daily totals (net sales, cash and GCash, deposits held), deposit
+>   refunds and full sale reversals;
 > - **Imbentaryo (inventory)**: opening stock, stock in by barcode scan or
 >   list, stock counts, adjustments (damaged, expired and more), repacking
 >   bulk into packs, empty-bottle exchange, service supplies, low-stock
@@ -26,8 +34,9 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 > - a local database and a sync-ready outbox.
 >
 > It has **no backend, no cloud sync and no login**, and it never connects to
-> GCash. Selling (Day 4) and GCash transactions (Day 6) are not built, so
-> stock does not go down by itself yet.
+> GCash: a GCash payment is recorded only after the attendant checks the
+> GCash app. Palista (credit, Day 5) and GCash cash-in/out transactions
+> (Day 6) are not built.
 
 ## Repository layout
 
@@ -39,10 +48,12 @@ docs/     Plans, architecture, manual test checklist, daily summaries
 See [docs/architecture.md](docs/architecture.md) for the design and
 [docs/day-01-summary.md](docs/day-01-summary.md) and
 [docs/day-02-summary.md](docs/day-02-summary.md) and
-[docs/day-03-summary.md](docs/day-03-summary.md) for what was built and verified.
+[docs/day-03-summary.md](docs/day-03-summary.md) and
+[docs/day-04-summary.md](docs/day-04-summary.md) for what was built and verified.
 The manual phone checks are in
 [docs/day-02-manual-test-checklist.md](docs/day-02-manual-test-checklist.md) and
-[docs/day-03-manual-test-checklist.md](docs/day-03-manual-test-checklist.md).
+[docs/day-03-manual-test-checklist.md](docs/day-03-manual-test-checklist.md) and
+[docs/day-04-manual-test-checklist.md](docs/day-04-manual-test-checklist.md).
 
 ## Prerequisites
 
@@ -94,7 +105,7 @@ flutter run            # debug build -> demo database with sample products
 cd mobile
 dart format lib test integration_test
 flutter analyze
-flutter test --timeout 90s                    # includes the catalog and inventory performance checks
+flutter test --timeout 90s                    # includes the catalog, inventory and sales performance checks
 flutter test --exclude-tags performance     # skip it
 flutter test integration_test -d <device-id>   # needs an emulator or phone
 ```

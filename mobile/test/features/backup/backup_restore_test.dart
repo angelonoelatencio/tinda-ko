@@ -881,7 +881,7 @@ void main() {
         );
         await journal.rollback();
         final s = await live();
-        expect(s.version, 5);
+        expect(s.version, AppDatabase.currentSchemaVersion);
         // Unknown cost is issued in proportion: 12 × 3 ÷ 22 ≈ 2.
         expect((s.quantity, s.unknown, s.moves), (19, 10, 3));
         expect(s.outbox, afterOutbox);
@@ -899,7 +899,7 @@ void main() {
             RecoveryOutcome.rolledBack,
           );
           final s = await live();
-          expect(s.version, 5);
+          expect(s.version, AppDatabase.currentSchemaVersion);
           // Unknown cost is issued in proportion: 12 × 3 ÷ 22 ≈ 2.
           expect((s.quantity, s.unknown, s.moves), (19, 10, 3));
           expect(s.outbox, afterOutbox, reason: 'pending entries kept');
@@ -916,7 +916,7 @@ void main() {
         env.paths.restoreJournal.writeAsStringSync('{"phase":"committed"}');
         expect(await journal.recover(), RecoveryOutcome.finishedCommit);
         final s = await live();
-        expect(s.version, 5);
+        expect(s.version, AppDatabase.currentSchemaVersion);
         expect((s.quantity, s.unknown, s.moves), (22, 12, 2));
         expect(s.outbox, backupOutbox);
         expect(env.paths.previousGeneration.existsSync(), isFalse);

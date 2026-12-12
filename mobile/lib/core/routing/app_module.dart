@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// Home screen modules. [prices], [favorites], [products] and [inventory] are available; the rest open a
+/// Home screen modules. All but [credit] are available; the rest open a
 /// clearly labeled coming-soon page.
 enum AppModule {
-  sell('sell', Icons.point_of_sale, available: false),
+  sell('sell', Icons.point_of_sale, available: true),
   prices('prices', Icons.sell, available: true),
   favorites('favorites', Icons.star, available: true),
   credit('credit', Icons.menu_book, available: false),
   products('products', Icons.inventory_2, available: true),
   inventory('inventory', Icons.inventory, available: true),
-  sales('sales', Icons.bar_chart, available: false);
+  sales('sales', Icons.bar_chart, available: true);
 
   const AppModule(this.code, this.icon, {required this.available});
 

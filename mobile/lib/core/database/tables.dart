@@ -753,6 +753,10 @@ class InventoryDocuments extends Table {
       'container_exchange',
       'cost_correction',
       'reversal',
+      // v6 (Day 4): stock taken by a sale; empties received for a
+      // deposit refund. Both are undone only through the sales ledger.
+      'sale',
+      'deposit_refund',
     ]),
   )();
 
@@ -901,5 +905,439 @@ class InventorySupplyLinks extends Table {
     'FOREIGN KEY (variant_id, store_id) '
         'REFERENCES product_variants (id, store_id)',
     'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+  ];
+}
+
+// ======================= Schema v6 (Day 4, POS) =======================
+//
+// Financial records are append-only: a posted sale, refund or reversal is
+// never edited or deleted. Corrections are new rows that reference the
+// original (at most one reversal per original). Money is integer centavos;
+// signed columns say so. Every row is store-scoped with composite FKs.
+
+/// A completed sale (v6): the immutable header. Amounts are the quoted
+/// totals at posting; revenue excludes the refundable deposit.
+@DataClassName('SaleRow')
+@TableIndex(name: 'ix_sales_store_date', columns: {#storeId, #businessDate})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_sales_operation ON sales (store_id, operation_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_sales_receipt ON sales (store_id, receipt_number)',
+)
+class Sales extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+
+  /// Idempotency key of the checkout (stable across retries and restarts).
+  TextColumn get operationId => text()();
+
+  /// SHA-256 of the canonical checkout command.
+  TextColumn get payloadHash => text()();
+
+  /// 1, 2, 3, … per store; assigned in the posting transaction and never
+  /// reused (a reversed sale keeps its number).
+  IntColumn get receiptNumber =>
+      integer().check(receiptNumber.isBiggerOrEqualValue(1))();
+
+  /// Local business date `YYYY-MM-DD` in the store's time zone
+  /// (Asia/Manila, UTC+8), fixed at posting.
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  TextColumn get currency =>
+      text().withDefault(const Constant('PHP')).check(currency.equals('PHP'))();
+  IntColumn get merchandiseCentavos =>
+      integer().check(merchandiseCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get serviceCentavos =>
+      integer().check(serviceCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get chargeCentavos =>
+      integer().check(chargeCentavos.isBiggerOrEqualValue(0))();
+
+  /// Refundable bottle deposits collected (a liability, not revenue).
+  IntColumn get depositCentavos =>
+      integer().check(depositCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get totalCentavos =>
+      integer().check(totalCentavos.isBiggerOrEqualValue(0))();
+
+  /// `cash` or `gcash` (one payment method per sale).
+  TextColumn get paymentMethod =>
+      text().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+  IntColumn get lineCount => integer().check(lineCount.isBiggerThanValue(0))();
+
+  /// Known cost of the stock issued (weighted average at posting).
+  IntColumn get costKnownCentavos =>
+      integer().check(costKnownCentavos.isBiggerOrEqualValue(0))();
+
+  /// True when part of the cost is unknown or not recorded (untracked
+  /// items): profit cannot be complete.
+  BoolColumn get costIncomplete => boolean()();
+
+  /// The `sale` inventory document, when the sale moved any stock.
+  TextColumn get inventoryDocumentId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (inventory_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'CHECK (total_centavos = merchandise_centavos + service_centavos '
+        '+ charge_centavos + deposit_centavos)',
+  ];
+}
+
+/// One immutable sale line (v6): a sold item, or an add-on of the item line
+/// [parentLineId]. Names, prices, deposit terms and cost are snapshots, so
+/// later catalog changes never alter history.
+@DataClassName('SaleLineRow')
+@TableIndex(name: 'ix_sale_lines_sale', columns: {#saleId})
+@TableIndex(name: 'ix_sale_lines_variant', columns: {#variantId})
+class SaleLines extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get saleId => text()();
+  IntColumn get lineNo => integer().check(lineNo.isBiggerOrEqualValue(1))();
+
+  /// `item` or `addon`.
+  TextColumn get role => text().check(role.isIn(const ['item', 'addon']))();
+  TextColumn get parentLineId => text().nullable()();
+  TextColumn get variantId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  TextColumn get variantLabel => text()();
+  TextColumn get sku => text()();
+  TextColumn get barcode => text().nullable()();
+
+  /// `merchandise`, `service` or `charge` (also the revenue category).
+  TextColumn get kind =>
+      text().check(kind.isIn(const ['merchandise', 'service', 'charge']))();
+  TextColumn get chargeClass =>
+      text().nullable().check(chargeClass.isIn(const ['packaging', 'other']))();
+
+  /// Selling units (sessions for a quoted service; add-on units).
+  IntColumn get quantity => integer().check(quantity.isBiggerThanValue(0))();
+
+  /// Service pricing mode at posting; NULL for a plain priced item.
+  TextColumn get pricingMode => text().nullable()();
+
+  /// Pages, pieces or minutes for a quoted service.
+  IntColumn get serviceQuantity =>
+      integer().nullable().check(serviceQuantity.isBiggerThanValue(0))();
+  IntColumn get unitPriceCentavos =>
+      integer().check(unitPriceCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get amountCentavos =>
+      integer().check(amountCentavos.isBiggerOrEqualValue(0))();
+
+  /// Deposit terms (item lines with a deposit rule only).
+  TextColumn get depositRuleId => text().nullable()();
+  TextColumn get containerItemId => text().nullable()();
+  TextColumn get containerLabel => text().nullable()();
+  IntColumn get depositRateCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(depositRateCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get containersRequired => integer()
+      .withDefault(const Constant(0))
+      .check(containersRequired.isBiggerOrEqualValue(0))();
+
+  /// Empty bottles physically received at the sale (May Dalang Bote).
+  IntColumn get emptiesAccepted => integer()
+      .withDefault(const Constant(0))
+      .check(emptiesAccepted.isBiggerOrEqualValue(0))();
+  IntColumn get containersCharged => integer()
+      .withDefault(const Constant(0))
+      .check(containersCharged.isBiggerOrEqualValue(0))();
+  IntColumn get depositCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(depositCentavos.isBiggerOrEqualValue(0))();
+
+  /// Cost snapshot of the stock this line took (own stock and supplies).
+  IntColumn get costKnownCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(costKnownCentavos.isBiggerOrEqualValue(0))();
+
+  /// Base units issued whose cost is unknown.
+  IntColumn get costUnknownQuantity => integer()
+      .withDefault(const Constant(0))
+      .check(costUnknownQuantity.isBiggerOrEqualValue(0))();
+
+  /// False when the line took no stock, so no cost was recorded.
+  BoolColumn get costRecorded => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+    {saleId, lineNo},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (parent_line_id, store_id) '
+        'REFERENCES sale_lines (id, store_id)',
+    'FOREIGN KEY (variant_id, store_id) '
+        'REFERENCES product_variants (id, store_id)',
+    'FOREIGN KEY (container_item_id, store_id) '
+        'REFERENCES inventory_items (id, store_id)',
+    "CHECK ((role = 'item') = (parent_line_id IS NULL))",
+    'CHECK (containers_required = empties_accepted + containers_charged)',
+    'CHECK (deposit_centavos = containers_charged * deposit_rate_centavos)',
+  ];
+}
+
+/// A refund of bottle deposits from an earlier sale line (v6): the customer
+/// brought back [containers] empties and got [amountCentavos] back.
+@DataClassName('DepositRefundRow')
+@TableIndex(name: 'ix_refunds_sale', columns: {#saleId})
+@TableIndex(name: 'ix_refunds_store_date', columns: {#storeId, #businessDate})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_refunds_operation '
+  'ON deposit_refunds (store_id, operation_id)',
+)
+class DepositRefunds extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+  TextColumn get saleId => text()();
+  TextColumn get saleLineId => text()();
+  IntColumn get containers =>
+      integer().check(containers.isBiggerThanValue(0))();
+
+  /// The rate of the original sale line (never today's rate).
+  IntColumn get rateCentavos =>
+      integer().check(rateCentavos.isBiggerThanValue(0))();
+  IntColumn get amountCentavos =>
+      integer().check(amountCentavos.isBiggerThanValue(0))();
+  TextColumn get paymentMethod =>
+      text().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  TextColumn get inventoryDocumentId => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (sale_line_id, store_id) REFERENCES sale_lines (id, store_id)',
+    'FOREIGN KEY (inventory_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'CHECK (amount_centavos = containers * rate_centavos)',
+  ];
+}
+
+/// The full reversal of one sale or one deposit refund (v6), booked on its
+/// own business date. Amounts are what was reversed (positive).
+@DataClassName('SaleReversalRow')
+@TableIndex(name: 'ix_reversals_store_date', columns: {#storeId, #businessDate})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_reversals_operation '
+  'ON sale_reversals (store_id, operation_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_reversals_sale ON sale_reversals (sale_id) '
+  'WHERE sale_id IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_reversals_refund ON sale_reversals (refund_id) '
+  'WHERE refund_id IS NOT NULL',
+)
+class SaleReversals extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+
+  /// Exactly one of [saleId] (a sale) and [refundId] (a deposit refund).
+  TextColumn get saleId => text().nullable()();
+  TextColumn get refundId => text().nullable()();
+  TextColumn get reason => text().withLength(min: 1, max: 200)();
+  IntColumn get merchandiseCentavos =>
+      integer().check(merchandiseCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get serviceCentavos =>
+      integer().check(serviceCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get chargeCentavos =>
+      integer().check(chargeCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get depositCentavos =>
+      integer().check(depositCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get totalCentavos =>
+      integer().check(totalCentavos.isBiggerOrEqualValue(0))();
+  TextColumn get paymentMethod =>
+      text().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  TextColumn get inventoryDocumentId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (refund_id, store_id) '
+        'REFERENCES deposit_refunds (id, store_id)',
+    'FOREIGN KEY (inventory_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'CHECK ((sale_id IS NULL) <> (refund_id IS NULL))',
+    'CHECK (total_centavos = merchandise_centavos + service_centavos '
+        '+ charge_centavos + deposit_centavos)',
+  ];
+}
+
+/// Money in or out (v6). Signed: [netCentavos] > 0 received by the store,
+/// < 0 paid back. Cash records the tender and change; GCash is a manual
+/// external transfer the attendant confirmed (no API, no verification).
+@DataClassName('SalePaymentRow')
+@TableIndex(name: 'ix_payments_sale', columns: {#saleId})
+@TableIndex(name: 'ix_payments_store_date', columns: {#storeId, #businessDate})
+class SalePayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get saleId => text()();
+
+  /// `sale`, `deposit_refund`, `sale_reversal` or `refund_reversal`.
+  TextColumn get kind => text().check(
+    kind.isIn(const [
+      'sale',
+      'deposit_refund',
+      'sale_reversal',
+      'refund_reversal',
+    ]),
+  )();
+  TextColumn get refundId => text().nullable()();
+  TextColumn get reversalId => text().nullable()();
+  TextColumn get method => text().check(method.isIn(const ['cash', 'gcash']))();
+  IntColumn get tenderedCentavos =>
+      integer().nullable().check(tenderedCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get changeCentavos =>
+      integer().nullable().check(changeCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get netCentavos => integer()();
+
+  /// Optional GCash reference typed by the attendant (not verified).
+  TextColumn get reference => text().withLength(max: 40).nullable()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (refund_id, store_id) '
+        'REFERENCES deposit_refunds (id, store_id)',
+    'FOREIGN KEY (reversal_id, store_id) '
+        'REFERENCES sale_reversals (id, store_id)',
+    "CHECK ((kind IN ('sale', 'refund_reversal')) = (net_centavos >= 0))",
+    "CHECK (method <> 'gcash' OR (tendered_centavos IS NULL "
+        'AND change_centavos IS NULL))',
+    'CHECK (tendered_centavos IS NULL OR change_centavos IS NULL '
+        'OR tendered_centavos - change_centavos = net_centavos)',
+  ];
+}
+
+/// Deposit liability log (v6), one row per change: collected at a sale,
+/// refunded, or undone by a reversal. Signed: [containers] and
+/// [amountCentavos] > 0 increase what the store owes customers.
+@DataClassName('DepositEventRow')
+@TableIndex(name: 'ix_deposit_events_line', columns: {#saleLineId})
+@TableIndex(
+  name: 'ix_deposit_events_store_date',
+  columns: {#storeId, #businessDate},
+)
+class DepositEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get saleId => text()();
+  TextColumn get saleLineId => text()();
+
+  /// `collected`, `refunded`, `refund_reversed` or `sale_reversed`.
+  TextColumn get kind => text().check(
+    kind.isIn(const [
+      'collected',
+      'refunded',
+      'refund_reversed',
+      'sale_reversed',
+    ]),
+  )();
+  TextColumn get refundId => text().nullable()();
+  TextColumn get reversalId => text().nullable()();
+  IntColumn get containers => integer()();
+  IntColumn get amountCentavos => integer()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (sale_line_id, store_id) REFERENCES sale_lines (id, store_id)',
+    'FOREIGN KEY (refund_id, store_id) '
+        'REFERENCES deposit_refunds (id, store_id)',
+    'FOREIGN KEY (reversal_id, store_id) '
+        'REFERENCES sale_reversals (id, store_id)',
+    "CHECK ((kind IN ('collected', 'refund_reversed')) "
+        '= (containers > 0 AND amount_centavos > 0))',
+    "CHECK ((kind IN ('refunded', 'sale_reversed')) "
+        '= (containers < 0 AND amount_centavos < 0))',
+  ];
+}
+
+/// The cart being rung up on this phone (v6). Local working state: never
+/// synced, no outbox. At most one open draft per store. Its
+/// [operationId] is the checkout's idempotency key, so a retry after a
+/// crash posts the sale at most once.
+@DataClassName('SaleDraftRow')
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_sale_drafts_open ON sale_drafts (store_id) '
+  "WHERE status = 'open'",
+)
+class SaleDrafts extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get operationId => text()();
+
+  /// `open`, `completed` or `discarded`.
+  TextColumn get status =>
+      text().check(status.isIn(const ['open', 'completed', 'discarded']))();
+
+  /// Cart lines as JSON (variant, quantities, add-ons, empties). Prices are
+  /// never trusted from here: every checkout re-quotes from the catalog.
+  TextColumn get linesJson => text()();
+  TextColumn get saleId => text().nullable()();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
   ];
 }

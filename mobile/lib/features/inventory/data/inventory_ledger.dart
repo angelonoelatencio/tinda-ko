@@ -786,13 +786,74 @@ class InventoryLedger {
     );
   }
 
+  /// Stock of a sale or a bottle-deposit refund (Day 4), posted inside the
+  /// caller's sales transaction (never on its own).
+  ///
+  /// [issues] leave at weighted-average cost, one movement each and in
+  /// order, so every sale line gets its own cost snapshot. [receipts] are
+  /// empty bottles physically received from the customer; their cost is
+  /// unknown (a refundable deposit is not the bottle's cost). Movements
+  /// are written in the order issues, then receipts.
+  Future<PostResult> postSaleStock({
+    required String operationId,
+    required InventoryDocType type,
+    required List<SaleStockLine> issues,
+    List<SaleStockLine> receipts = const [],
+    required String businessDate,
+    String? reference,
+  }) {
+    if (!type.salesOwned) {
+      throw const InventoryException(InventoryError.notReversible);
+    }
+    _checkBatch(issues.length + receipts.length);
+    for (final l in [...issues, ...receipts]) {
+      if (l.quantity <= 0) {
+        throw const InventoryException(InventoryError.invalidQuantity);
+      }
+    }
+    return _post(
+      operationId: operationId,
+      type: type,
+      payload: {
+        'out': [for (final l in issues) l.toJson()],
+        'in': [for (final l in receipts) l.toJson()],
+      },
+      itemIds: {
+        ...issues.map((l) => l.itemId),
+        ...receipts.map((l) => l.itemId),
+      },
+      reference: reference,
+      businessDate: businessDate,
+      build: (d) {
+        for (final l in issues) {
+          d.add(
+            l.itemId,
+            issueDelta(d.pool(l.itemId).state, l.quantity),
+            variantId: l.variantId,
+          );
+        }
+        for (final l in receipts) {
+          d.add(
+            l.itemId,
+            receiveDelta(l.quantity, costCentavos: null),
+            variantId: l.variantId,
+          );
+        }
+      },
+    );
+  }
+
   /// Undoes [documentId] exactly with a new reversal document. Refused for
   /// openings and reversals, twice for the same document, and when any
   /// affected pool has moved since (use an adjustment instead).
+  ///
+  /// Sale and deposit-refund documents are undone only by the sales
+  /// ledger ([fromSales]), which reverses the money and deposit together.
   Future<PostResult> reverse({
     required String operationId,
     required String documentId,
     String? notes,
+    bool fromSales = false,
   }) async {
     final payload = {'doc': documentId};
     final replay = await _replay(
@@ -812,6 +873,9 @@ class InventoryLedger {
     if (doc.docType == InventoryDocType.opening.code ||
         doc.docType == InventoryDocType.reversal.code) {
       throw const InventoryException(InventoryError.notReversible);
+    }
+    if (!fromSales && InventoryDocType.fromCode(doc.docType).salesOwned) {
+      throw const InventoryException(InventoryError.ownedBySales);
     }
     final already = await (_db.select(
       _db.inventoryDocuments,

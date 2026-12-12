@@ -43,6 +43,13 @@ class UnsupportedSchemaException implements Exception {
     InventoryMovements,
     InventoryContainerLinks,
     InventorySupplyLinks,
+    Sales,
+    SaleLines,
+    DepositRefunds,
+    SaleReversals,
+    SalePayments,
+    DepositEvents,
+    SaleDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -50,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Current schema. Bump only together with an explicit step in [migration]
   /// and a `drift_schemas/drift_schema_vN.json` export.
-  static const currentSchemaVersion = 5;
+  static const currentSchemaVersion = 6;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -72,6 +79,7 @@ class AppDatabase extends _$AppDatabase {
         if (from < 3) await _migrateV2ToV3(m);
         if (from < 4) await _migrateV3ToV4(m);
         if (from < 5) await _migrateV4ToV5(m);
+        if (from < 6) await _migrateV5ToV6(m);
       });
       final violations = await customSelect('PRAGMA foreign_key_check').get();
       if (violations.isNotEmpty) {
@@ -339,6 +347,46 @@ class AppDatabase extends _$AppDatabase {
       }
     }
   }
+
+  /// v5 → v6: point of sale (sales, lines, payments, deposit refunds and
+  /// liability events, reversals, the local cart draft) and two new
+  /// inventory document types, `sale` and `deposit_refund`.
+  ///
+  /// New tables are created empty: no sale, payment or opening deposit
+  /// liability is invented. The `doc_type` CHECK of `inventory_documents`
+  /// cannot be altered in place, so the table is rebuilt with Drift's
+  /// supported copy-and-rename (same rows, IDs, sequences, payload hashes
+  /// and self references; its indexes are re-created). FK enforcement is
+  /// off during upgrades and `foreign_key_check` runs afterwards.
+  Future<void> _migrateV5ToV6(Migrator m) async {
+    await m.alterTable(TableMigration(inventoryDocuments));
+    for (final table in <TableInfo>[
+      sales,
+      saleLines,
+      depositRefunds,
+      saleReversals,
+      salePayments,
+      depositEvents,
+      saleDrafts,
+    ]) {
+      await m.createTable(table);
+    }
+    for (final index in allSchemaEntities.whereType<Index>()) {
+      if (_v6IndexPrefixes.any(index.entityName.contains)) {
+        await m.createIndex(index);
+      }
+    }
+  }
+
+  static const _v6IndexPrefixes = [
+    '_sales_',
+    '_sale_lines_',
+    '_refunds_',
+    '_reversals_',
+    '_payments_',
+    '_deposit_events_',
+    '_sale_drafts_',
+  ];
 
   /// Adds [column] unless an earlier step's table rebuild already did.
   Future<void> _addMissingColumn(

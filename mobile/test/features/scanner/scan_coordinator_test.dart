@@ -74,4 +74,59 @@ void main() {
       );
     });
   });
+
+  group('continuous (POS)', () {
+    List<DetectedCode> frame(List<String> codes) => [
+      for (final c in codes) DetectedCode(c, ScanFormat.ean13),
+    ];
+
+    test('a code held in view is accepted once', () {
+      final c = ScanCoordinator()..start();
+      expect(c.onDetections(frame(['A'])), 'A');
+      c.rearmContinuous();
+      for (var i = 0; i < 20; i++) {
+        expect(c.onDetections(frame(['A'])), isNull);
+      }
+      expect(c.suppressed, {'A'});
+    });
+
+    test('the same code counts again after it left the view', () {
+      final c = ScanCoordinator()..start();
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      expect(c.onDetections(frame([])), isNull);
+      expect(c.suppressed, isEmpty);
+      expect(c.onDetections(frame(['A'])), 'A');
+    });
+
+    test('rapid distinct codes are each accepted', () {
+      final c = ScanCoordinator()..start();
+      expect(c.onDetections(frame(['A'])), 'A');
+      c.rearmContinuous();
+      expect(c.onDetections(frame(['A', 'B'])), 'B');
+      c.rearmContinuous();
+      // Both still in view: neither is added again.
+      expect(c.onDetections(frame(['A', 'B'])), isNull);
+      expect(c.onDetections(frame(['B', 'C'])), 'C');
+      c.rearmContinuous();
+      // A left the view in the previous frame.
+      expect(c.onDetections(frame(['A'])), 'A');
+    });
+
+    test('an explicit rearm accepts the same code at once', () {
+      final c = ScanCoordinator()..start();
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      c.rearm();
+      expect(c.onDetections(frame(['A'])), 'A');
+    });
+
+    test('a stale lookup is dropped after continuing', () async {
+      final c = ScanCoordinator()..start();
+      c.onDetections(frame(['A']));
+      final pending = c.guard(() async => 'A result');
+      c.rearmContinuous();
+      expect(await pending, isNull);
+    });
+  });
 }

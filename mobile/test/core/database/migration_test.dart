@@ -34,16 +34,16 @@ void main() {
   group('schema verifier', () {
     final verifier = SchemaVerifier(GeneratedHelper());
 
-    for (final from in [1, 2, 3, 4]) {
-      test('v$from → v5 produces exactly the fresh v5 schema', () async {
+    for (final from in [1, 2, 3, 4, 5]) {
+      test('v$from → v6 produces exactly the fresh v6 schema', () async {
         final schema = await verifier.schemaAt(from);
         final db = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(db, 5);
+        await verifier.migrateAndValidate(db, 6);
         await db.close();
       });
     }
 
-    test('fresh install creates v5 directly', () async {
+    test('fresh install creates v6 directly', () async {
       final db = AppDatabase(NativeDatabase.memory());
       final v = await db.customSelect('PRAGMA user_version').getSingle();
       expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
@@ -158,7 +158,7 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        5,
+        AppDatabase.currentSchemaVersion,
       );
       // v3 defaults: deterministic, nothing fabricated.
       expect(
@@ -432,6 +432,104 @@ INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_
             .single,
         0,
         reason: 'partial v5 changes must not remain',
+      );
+      check.close();
+    });
+
+    test(
+      'a v5 store keeps its stock ledger and outbox, and can sell',
+      () async {
+        final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(5);
+        const s = '11111111-1111-4111-8111-111111111111';
+        schema.rawDatabase.execute('''
+INSERT INTO stores (id, name, is_demo, created_at_utc, version) VALUES ('$s', 'Tindahan', 0, 1, 1);
+INSERT INTO devices (id, store_id, created_at_utc) VALUES ('d1', '$s', 1);
+INSERT INTO products (id, store_id, name, sku, base_unit, created_at_utc, updated_at_utc, version, search_text, kind, stock_policy)
+  VALUES ('p1', '$s', 'Softdrink', 'SD-1', 'piece', 1, 1, 1, 'softdrink', 'merchandise', 'tracked');
+INSERT INTO product_variants (id, store_id, product_id, label, base_quantity, selling_price_centavos, created_at_utc, updated_at_utc, version)
+  VALUES ('v1', '$s', 'p1', '1 bote', 1, 1500, 1, 1, 1);
+INSERT INTO inventory_items (id, store_id, item_kind, product_id, dimension, initialized_at_utc, created_at_utc, updated_at_utc, version)
+  VALUES ('i1', '$s', 'product', 'p1', 'count', 2, 1, 2, 2);
+INSERT INTO inventory_documents (id, store_id, device_id, operation_id, payload_hash, doc_type, sequence, posted_at_utc)
+  VALUES ('doc1', '$s', 'd1', 'op1', 'h', 'opening', 1, 2);
+INSERT INTO inventory_movements (id, store_id, document_id, item_id, line_no, quantity_delta, unknown_cost_delta, value_delta, quantity_after, unknown_after, value_after, sequence, posted_at_utc)
+  VALUES ('m1', '$s', 'doc1', 'i1', 0, 24, 0, 24000, 24, 0, 24000, 1, 2);
+INSERT INTO inventory_balances (item_id, store_id, quantity, unknown_cost_quantity, value_centavos, last_sequence, updated_at_utc, version)
+  VALUES ('i1', '$s', 24, 0, 24000, 1, 2, 2);
+INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, sequence)
+  VALUES ('o1', '$s', 'd1', 'inventory_document', 'doc1', 'create', '{}', 4, 2, 1);
+''');
+        final db = AppDatabase(schema.newConnection());
+        final doc = await db.select(db.inventoryDocuments).getSingle();
+        expect((doc.id, doc.docType, doc.sequence), ('doc1', 'opening', 1));
+        final m = await db.select(db.inventoryMovements).getSingle();
+        expect(
+          (m.documentId, m.quantityAfter, m.valueAfter),
+          ('doc1', 24, 24000),
+        );
+        final b = await db.select(db.inventoryBalances).getSingle();
+        expect((b.quantity, b.version), (24, 2));
+        final o = await db.select(db.syncOutbox).getSingle();
+        expect(
+          o.payloadVersion,
+          4,
+          reason: 'pending entries keep their version',
+        );
+        // New ledger starts empty; no sale is invented.
+        expect(await db.select(db.sales).get(), isEmpty);
+        expect(await db.select(db.saleDrafts).get(), isEmpty);
+        expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+        // The rebuilt document table now accepts sale documents.
+        await db.customStatement(
+          "INSERT INTO inventory_documents (id, store_id, device_id, "
+          "operation_id, payload_hash, doc_type, sequence, posted_at_utc) "
+          "VALUES ('doc2', '$s', 'd1', 'sale/x', 'h', 'sale', 2, 3)",
+        );
+        expect(
+          await _rows(
+            db,
+            "SELECT name FROM sqlite_master WHERE type = 'index' "
+            "AND tbl_name = 'inventory_documents' AND name NOT LIKE 'sqlite_%' "
+            'ORDER BY name',
+          ),
+          isNotEmpty,
+          reason: 'indexes re-created with the rebuilt table',
+        );
+        await db.close();
+      },
+    );
+
+    test('a failing v5 → v6 upgrade rolls back and keeps v5', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(5);
+      final file = File('${dir.path}/v5.sqlite');
+      schema.rawDatabase
+        ..execute('CREATE TABLE sale_payments (x INTEGER)')
+        ..execute("VACUUM INTO '${file.path.replaceAll(r'\', '/')}'");
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 5);
+      expect(
+        check
+            .select("SELECT COUNT(*) FROM sqlite_master WHERE name = 'sales'")
+            .single
+            .values
+            .single,
+        0,
+        reason: 'partial v6 changes must not remain',
+      );
+      expect(
+        check
+            .select(
+              "SELECT sql FROM sqlite_master WHERE name = 'inventory_documents'",
+            )
+            .single
+            .values
+            .single
+            .toString(),
+        isNot(contains("'sale'")),
+        reason: 'the rebuilt table is rolled back too',
       );
       check.close();
     });

@@ -10,6 +10,8 @@ import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../inventory/presentation/inventory_providers.dart';
 import '../../products/presentation/product_providers.dart';
+import '../../sales/presentation/sales_format.dart';
+import '../../sales/presentation/sales_providers.dart';
 import '../../scanner/presentation/scan_lookup.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -25,6 +27,12 @@ class HomeScreen extends ConsumerWidget {
     final inventoryStatus = attention == 0
         ? null
         : l10n.invHomeAttention(attention);
+    final today = ref
+        .watch(dailyTotalsProvider(ref.watch(salesTodayProvider)))
+        .value;
+    final salesStatus = today == null || today.saleCount == 0
+        ? null
+        : l10n.homeTodaySales(peso(today.netRevenueCentavos));
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
     void openSettings() => context.push(AppRoutes.settings);
 
@@ -91,15 +99,19 @@ class HomeScreen extends ConsumerWidget {
                     icon: module.icon,
                     label: module.label(l10n),
                     statusText: module.available
-                        ? (module == AppModule.inventory
-                              ? inventoryStatus
-                              : null)
+                        ? switch (module) {
+                            AppModule.inventory => inventoryStatus,
+                            AppModule.sales => salesStatus,
+                            _ => null,
+                          }
                         : l10n.notYetAvailableShort,
                     onTap: () => context.push(switch (module) {
                       AppModule.prices => AppRoutes.prices,
                       AppModule.favorites => AppRoutes.favorites,
                       AppModule.products => AppRoutes.products,
                       AppModule.inventory => AppRoutes.inventory,
+                      AppModule.sell => AppRoutes.sell,
+                      AppModule.sales => AppRoutes.sales,
                       _ => AppRoutes.comingSoon(module),
                     }),
                   ),

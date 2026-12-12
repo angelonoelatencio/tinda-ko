@@ -1068,7 +1068,8 @@ void main() {
         expect(
           entries
               .where((e) => e.entityType.startsWith('inventory'))
-              .every((e) => e.payloadVersion == 4),
+              // Day 4 raised the payload version to 5 for every new write.
+              .every((e) => e.payloadVersion == 5),
           isTrue,
         );
       },

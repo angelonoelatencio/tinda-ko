@@ -19,6 +19,9 @@ class FakeCamera implements BarcodeCamera {
   void emit(String value, [ScanFormat format = ScanFormat.code128]) =>
       _codes.add([DetectedCode(value, format)]);
 
+  /// A frame with no code in view (the item was moved away).
+  void emitNone() => _codes.add(const []);
+
   @override
   Stream<List<DetectedCode>> get detections => _codes.stream;
 

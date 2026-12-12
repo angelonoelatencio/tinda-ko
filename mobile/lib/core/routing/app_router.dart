@@ -11,6 +11,8 @@ import '../../features/placeholders/presentation/coming_soon_screen.dart';
 import '../../features/products/presentation/category_list_screen.dart';
 import '../../features/products/presentation/price_list_screen.dart';
 import '../../features/products/presentation/product_list_screen.dart';
+import '../../features/sales/presentation/pos_screen.dart';
+import '../../features/sales/presentation/sales_history_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'app_module.dart';
 
@@ -24,6 +26,8 @@ abstract final class AppRoutes {
   static const units = '/units';
   static const financial = '/financial-services';
   static const inventory = '/inventory';
+  static const sell = '/sell';
+  static const sales = '/sales';
   static String inventoryHistory(String? itemId) =>
       itemId == null ? '/inventory/history' : '/inventory/history?item=$itemId';
   static String comingSoon(AppModule module) => '/coming-soon/${module.code}';
@@ -69,6 +73,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/inventory/history',
         builder: (context, state) =>
             InventoryHistoryScreen(itemId: state.uri.queryParameters['item']),
+      ),
+      GoRoute(
+        path: AppRoutes.sell,
+        builder: (context, state) => const PosScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.sales,
+        builder: (context, state) => const SalesHistoryScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,

@@ -2181,4 +2181,462 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errAddonDoubleStock =>
       'This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first.';
+
+  @override
+  String get invDocSale => 'Sale';
+
+  @override
+  String get invDocDepositRefund => 'Bottle deposit refund';
+
+  @override
+  String get invErrOwnedBySales =>
+      'This came from a sale or a deposit refund. Undo it from Sales (Mga Benta) so the money and deposit are undone too.';
+
+  @override
+  String get posScan => 'Scan items';
+
+  @override
+  String get posSearch => 'Search item';
+
+  @override
+  String get posCartEmpty => 'The cart is empty. Scan or search an item.';
+
+  @override
+  String get posTotal => 'Total';
+
+  @override
+  String get posCheckout => 'Pay';
+
+  @override
+  String get posClearCart => 'Clear cart';
+
+  @override
+  String get posClearConfirm =>
+      'Remove all items from the cart? Nothing is sold and stock does not change.';
+
+  @override
+  String posItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get posEditLine => 'Change';
+
+  @override
+  String get posRemoveLine => 'Remove';
+
+  @override
+  String get posMoreActions => 'More actions';
+
+  @override
+  String get posIncrease => 'Add one';
+
+  @override
+  String get posDecrease => 'Remove one';
+
+  @override
+  String posPriceChanged(String before, String now) {
+    return 'Price changed: was $before, now $now';
+  }
+
+  @override
+  String get posAcceptPrices => 'Use new prices';
+
+  @override
+  String posDepositLine(int count, String rate) {
+    return 'Deposit: $count × $rate (refundable)';
+  }
+
+  @override
+  String posEmptiesLine(int count) {
+    return 'Empty bottles returned: $count';
+  }
+
+  @override
+  String posAdded(String name) {
+    return 'Added: $name';
+  }
+
+  @override
+  String get posAddOneMore => '+1 more';
+
+  @override
+  String get posGoToCart => 'Done – go to cart';
+
+  @override
+  String get posAddToCart => 'Add to cart';
+
+  @override
+  String get posQuantity => 'Quantity';
+
+  @override
+  String get posEmptiesReturned => 'Empty bottles returned';
+
+  @override
+  String posDepositHint(String rate) {
+    return 'Deposit $rate for each bottle not returned. Refundable later.';
+  }
+
+  @override
+  String posServiceQuantity(String unit) {
+    return 'How many ($unit)';
+  }
+
+  @override
+  String get posMinutes => 'Minutes';
+
+  @override
+  String get posManualAmount => 'Amount (₱)';
+
+  @override
+  String posManualRange(String min, String max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String get posAddons => 'Add-ons';
+
+  @override
+  String get posRequired => 'Required';
+
+  @override
+  String posLineTotal(String amount) {
+    return 'Line total: $amount';
+  }
+
+  @override
+  String posStockLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get posNoStockSetup => 'Stock not set up';
+
+  @override
+  String get posScanDeleted => 'This item was deleted. It cannot be sold.';
+
+  @override
+  String posScanUnknown(String code) {
+    return 'Not registered: $code. Register it or link it to an item, then add it.';
+  }
+
+  @override
+  String get posChooseFirst => 'Choose the options, then add.';
+
+  @override
+  String get posNoResults => 'No matching items';
+
+  @override
+  String get payTitle => 'Payment';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payGcash => 'GCash';
+
+  @override
+  String get payCashReceived => 'Cash received';
+
+  @override
+  String get payChange => 'Change';
+
+  @override
+  String get payExact => 'Exact';
+
+  @override
+  String payGcashConfirm(String amount) {
+    return 'I checked my GCash app: $amount was received';
+  }
+
+  @override
+  String get payGcashNote =>
+      'TindaKo does not connect to GCash. Check the payment on your phone first.';
+
+  @override
+  String get payReference => 'GCash reference (optional)';
+
+  @override
+  String get payZeroConfirm => 'The total is ₱0.00. Record it as a free sale';
+
+  @override
+  String get payComplete => 'Complete sale';
+
+  @override
+  String payShort(String amount) {
+    return 'Not enough: $amount more needed';
+  }
+
+  @override
+  String payDepositIncluded(String amount) {
+    return 'Includes refundable deposit $amount';
+  }
+
+  @override
+  String get saleDoneTitle => 'Sale complete';
+
+  @override
+  String saleReceipt(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String saleGiveChange(String amount) {
+    return 'Give change: $amount';
+  }
+
+  @override
+  String get saleNotOfficial =>
+      'Store summary only – not an official receipt or BIR invoice.';
+
+  @override
+  String get saleNew => 'New sale';
+
+  @override
+  String get salesSearch => 'Search receipt no. or item';
+
+  @override
+  String get salesToday => 'Today';
+
+  @override
+  String get salesAllDates => 'All dates';
+
+  @override
+  String get salesAll => 'All';
+
+  @override
+  String get salesEmpty => 'No sales yet';
+
+  @override
+  String get salesViewDetails => 'View details';
+
+  @override
+  String get salesRefundDeposit => 'Refund deposit';
+
+  @override
+  String get salesReverse => 'Reverse sale';
+
+  @override
+  String get salesReversed => 'Reversed';
+
+  @override
+  String get salesDailyTitle => 'Today\'s totals';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesGross => 'Sales';
+
+  @override
+  String get salesReversals => 'Reversals';
+
+  @override
+  String get salesNet => 'Net sales';
+
+  @override
+  String get salesCashNet => 'Cash (net)';
+
+  @override
+  String get salesGcashNet => 'GCash (net)';
+
+  @override
+  String get salesDepositsHeld => 'Deposits held (to refund)';
+
+  @override
+  String get salesKnownCost => 'Known cost';
+
+  @override
+  String get salesCostIncomplete => 'Some costs are unknown';
+
+  @override
+  String salesReference(String reference) {
+    return 'Ref: $reference';
+  }
+
+  @override
+  String salesReversalReason(String reason) {
+    return 'Reversed: $reason';
+  }
+
+  @override
+  String salesRefundRow(int count, String amount) {
+    return '$count bottle(s) refunded: $amount';
+  }
+
+  @override
+  String get salesUndoRefund => 'Undo refund';
+
+  @override
+  String get refundBottles => 'Bottles returned now';
+
+  @override
+  String refundRemaining(int count) {
+    return '$count bottle(s) can still be refunded';
+  }
+
+  @override
+  String refundAmount(String amount) {
+    return 'Give back: $amount';
+  }
+
+  @override
+  String get refundBottlesReceived => 'I have the empty bottles';
+
+  @override
+  String get refundMoneyGiven => 'I gave the money back';
+
+  @override
+  String get refundConfirm => 'Record refund';
+
+  @override
+  String get refundMethod => 'Paid back with';
+
+  @override
+  String get reverseReason => 'Reason';
+
+  @override
+  String get reverseGoods => 'The items (and bottles) are back in the store';
+
+  @override
+  String get reverseMoney => 'The money was returned';
+
+  @override
+  String get reverseWarning =>
+      'The whole sale is undone: stock, money and deposits go back.';
+
+  @override
+  String homeTodaySales(String amount) {
+    return 'Today: $amount';
+  }
+
+  @override
+  String get saleErrEmptyCart => 'The cart is empty.';
+
+  @override
+  String get saleErrTooManyLines => 'The cart is full. Finish this sale first.';
+
+  @override
+  String saleErrUnavailable(String name) {
+    return '$name can no longer be sold.';
+  }
+
+  @override
+  String get saleErrInvalidQuantity => 'Check the quantity.';
+
+  @override
+  String saleErrServiceInput(String name) {
+    return 'Enter how many or the amount for $name.';
+  }
+
+  @override
+  String saleErrManualRange(String name) {
+    return 'The amount for $name is outside the allowed range.';
+  }
+
+  @override
+  String saleErrAddon(String name) {
+    return 'Check the add-ons of $name.';
+  }
+
+  @override
+  String saleErrDuplicate(String name) {
+    return '$name would take the same stock twice. Fix its add-ons or supplies in Products.';
+  }
+
+  @override
+  String saleErrAmbiguousSupply(String name) {
+    return '$name is timed and uses supplies; supply use cannot be computed. Remove its supply link.';
+  }
+
+  @override
+  String saleErrStockSetup(String name) {
+    return 'Set up the stock of $name in Inventory first.';
+  }
+
+  @override
+  String saleErrInsufficient(String name) {
+    return 'Not enough stock: $name.';
+  }
+
+  @override
+  String saleErrDepositSetup(String name) {
+    return '$name has a deposit but no empty-bottle stock. Link it in Inventory.';
+  }
+
+  @override
+  String get saleErrExcessEmpties => 'More empty bottles than items bought.';
+
+  @override
+  String get saleErrQuoteChanged =>
+      'Prices or stock changed. Check the cart again.';
+
+  @override
+  String get saleErrTooLarge => 'The amount is too large.';
+
+  @override
+  String get saleErrPaymentShort => 'The cash received is less than the total.';
+
+  @override
+  String get saleErrGcash => 'Confirm that the GCash payment was received.';
+
+  @override
+  String get saleErrZero => 'Confirm the free sale.';
+
+  @override
+  String get saleErrConflict =>
+      'This sale was already recorded differently. Start a new sale.';
+
+  @override
+  String get saleErrNotFound => 'Not found.';
+
+  @override
+  String get saleErrAlreadyReversed => 'Already reversed.';
+
+  @override
+  String get saleErrReversalUnsafe =>
+      'Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.';
+
+  @override
+  String get saleErrHasRefunds =>
+      'Undo the deposit refunds of this sale first.';
+
+  @override
+  String get saleErrNothingToRefund => 'No deposit to refund on this item.';
+
+  @override
+  String get saleErrRefundExceeds => 'More bottles than can still be refunded.';
+
+  @override
+  String get saleErrConfirm => 'Tick both confirmations first.';
+
+  @override
+  String get saleErrReason => 'Enter a reason.';
+
+  @override
+  String get saleErrTooLong => 'The text is too long.';
+
+  @override
+  String get saleErrGeneric =>
+      'Could not save. Nothing was recorded; try again.';
+
+  @override
+  String get salesPickDate => 'Pick a date';
+
+  @override
+  String get posSearchInstead => 'Search item instead';
 }

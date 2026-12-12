@@ -33,6 +33,17 @@ abstract final class SyncEntityType {
   /// Posted, immutable; recorded before its movements.
   static const inventoryDocument = 'inventory_document';
   static const inventoryMovement = 'inventory_movement';
+
+  // v6 point of sale (payload v5). Recorded in dependency order inside the
+  // posting transaction: inventory document and movements, then the sale
+  // (or refund/reversal), its lines, deposit events and payments. Drafts
+  // are local working state and never synced.
+  static const sale = 'sale';
+  static const saleLine = 'sale_line';
+  static const depositRefund = 'deposit_refund';
+  static const saleReversal = 'sale_reversal';
+  static const salePayment = 'sale_payment';
+  static const depositEvent = 'deposit_event';
 }
 
 /// Operation types recorded in the outbox.
@@ -67,9 +78,11 @@ class OutboxWriter {
   /// v1: Day 1 product/variant payloads. v2 adds category, store, photo and
   /// variant cost fields; v3 adds product kind/stock policy/charge class and
   /// the v3 catalog entities; v4 adds the inventory entity types (rows as
-  /// Drift JSON, camelCase). Earlier fields keep their meaning, and pending
-  /// entries keep the version they were written with.
-  static const payloadVersion = 4;
+  /// Drift JSON, camelCase); v5 adds the point-of-sale entity types and the
+  /// `sale` and `deposit_refund` inventory document types. Earlier fields keep
+  /// their meaning, and pending entries keep the version they were written
+  /// with (never rewritten).
+  static const payloadVersion = 5;
 
   Future<void> enqueue(
     AppDatabase db, {

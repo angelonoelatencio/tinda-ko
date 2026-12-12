@@ -26,6 +26,8 @@ class ScanControls<T> {
     required this.scanAgain,
     required this.close,
     required this.replace,
+    this.scanNext,
+    this.feedback,
   });
 
   /// Clears the result and re-arms the camera for the next code.
@@ -36,6 +38,14 @@ class ScanControls<T> {
 
   /// Shows a new result for the same code (e.g. after registering it).
   final void Function(T result) replace;
+
+  /// Continuous mode (POS): keep the result on screen and scan the next
+  /// item; the code just handled is ignored while it stays in view.
+  final VoidCallback? scanNext;
+
+  /// Plays the scan tone (respecting the owner's sound settings), e.g.
+  /// after an item is added from the result panel.
+  final void Function(ScanTone tone)? feedback;
 }
 
 /// Turns a scanned code into a result shown on the scan screen itself.
@@ -47,10 +57,32 @@ class ScanResolver<T> {
     required this.resolve,
     required this.toneOf,
     required this.panel,
+    this.accept,
+    this.autoContinue,
+    this.idle,
+    this.title,
   });
 
+  /// Looks the code up. Read-only: a stale answer is dropped.
   final Future<T> Function(String code) resolve;
-  final ScanTone Function(T result) toneOf;
+
+  /// Acts on a current (not stale) result before its feedback plays, e.g.
+  /// the POS adds the item to the cart; returns the result to show.
+  final Future<T> Function(String code, T result)? accept;
+
+  /// True when scanning should continue at once after [result] (POS item
+  /// added): the result stays visible and the next code is accepted.
+  final bool Function(T result)? autoContinue;
+
+  /// Shown in the sheet while waiting for a code (e.g. the cart total).
+  final WidgetBuilder? idle;
+
+  /// App bar title; defaults to the scanner title.
+  final String? title;
+
+  /// Feedback for a result; null plays nothing yet (e.g. the POS waits
+  /// until an item is actually added, then calls [ScanControls.feedback]).
+  final ScanTone? Function(T result) toneOf;
   final Widget Function(
     BuildContext context,
     String code,
@@ -87,6 +119,10 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
   bool _lookupFailed = false;
   T? _result;
   bool _hasResult = false;
+
+  /// The code whose result (or lookup) is on screen. In continuous mode
+  /// it stays shown while the camera is already scanning again.
+  String? _shownCode;
 
   @override
   void initState() {
@@ -157,10 +193,14 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
       _lookupFailed = false;
       _hasResult = false;
       _result = null;
+      _shownCode = code;
     });
-    final T? result;
+    T? result;
     try {
       result = await _coordinator.guard(() => resolver.resolve(code));
+      if (result != null && mounted && _coordinator.lockedCode == code) {
+        result = await resolver.accept?.call(code, result) ?? result;
+      }
     } on Object {
       if (mounted && _coordinator.lockedCode == code) {
         setState(() {
@@ -172,13 +212,18 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
     }
     // A rearm or close happened meanwhile: drop the stale answer.
     if (!mounted || _coordinator.lockedCode != code || result == null) return;
-    _feedback(resolver.toneOf(result));
+    final tone = resolver.toneOf(result);
+    if (tone != null) _feedback(tone);
+    final next = resolver.autoContinue?.call(result) ?? false;
     setState(() {
       _resolving = false;
       _result = result;
       _hasResult = true;
+      if (next) _coordinator.rearmContinuous();
     });
   }
+
+  void _scanNext() => setState(_coordinator.rearmContinuous);
 
   void _rearm() => setState(() {
     _coordinator.rearm();
@@ -186,6 +231,7 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
     _lookupFailed = false;
     _hasResult = false;
     _result = null;
+    _shownCode = null;
   });
 
   Future<void> _typeManually() async {
@@ -313,6 +359,8 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
           _result as T,
           ScanControls<T>(
             scanAgain: _rearm,
+            scanNext: _scanNext,
+            feedback: _feedback,
             close: () => Navigator.of(context).maybePop(),
             replace: (r) {
               if (mounted) setState(() => _result = r);
@@ -331,10 +379,13 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
     final locked = _coordinator.lockedCode;
     final failure = _failure;
     final lookup = widget.resolver != null;
+    // In continuous mode a result stays on screen while scanning goes on.
+    final shown = lookup ? _shownCode : locked;
+    final idle = widget.resolver?.idle;
 
     final panel = <Widget>[
-      if (locked != null)
-        ...(lookup ? _lookupPanel(l10n, locked) : _pickerPanel(l10n, locked))
+      if (shown != null)
+        ...(lookup ? _lookupPanel(l10n, shown) : _pickerPanel(l10n, shown))
       else if (failure == null)
         Text(
           l10n.scanHint,
@@ -357,6 +408,10 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
             icon: const Icon(Icons.keyboard_outlined),
             label: Text(l10n.scanTypeManually),
           ),
+      if (lookup && locked == null && idle != null) ...[
+        const SizedBox(height: 12),
+        idle(context),
+      ],
     ];
 
     // Full-screen camera (Day 3.1): the preview fills the screen behind a
@@ -369,7 +424,7 @@ class _BarcodeScanScreenState<T> extends ConsumerState<BarcodeScanScreen<T>>
       appBar: AppBar(
         backgroundColor: Colors.black54,
         foregroundColor: Colors.white,
-        title: Text(l10n.scanTitle),
+        title: Text(widget.resolver?.title ?? l10n.scanTitle),
         actions: [
           if (failure == null)
             IconButton(

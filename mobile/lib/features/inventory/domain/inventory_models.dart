@@ -50,7 +50,16 @@ enum InventoryDocType {
   repack('repack'),
   containerExchange('container_exchange'),
   costCorrection('cost_correction'),
-  reversal('reversal');
+  reversal('reversal'),
+
+  /// Stock taken by a sale and empties received at it (v6).
+  sale('sale'),
+
+  /// Empties received for a bottle-deposit refund (v6).
+  depositRefund('deposit_refund');
+
+  /// Posted by the sales ledger; undone only by a sale or refund reversal.
+  bool get salesOwned => this == sale || this == depositRefund;
 
   const InventoryDocType(this.code);
   final String code;
@@ -133,6 +142,9 @@ enum InventoryError {
   hasHistory,
   textTooLong,
   invalidDate,
+
+  /// A sale or deposit-refund document: undo it from Sales instead.
+  ownedBySales,
 }
 
 class InventoryException implements Exception {
@@ -341,6 +353,26 @@ class RepackLine {
 }
 
 /// Stock taken out of a pool (repack inputs, empties returned).
+/// One stock line of a sale or deposit refund (Day 4).
+class SaleStockLine {
+  const SaleStockLine({
+    required this.itemId,
+    required this.quantity,
+    this.variantId,
+  });
+  final String itemId;
+
+  /// Base units, always positive.
+  final int quantity;
+  final String? variantId;
+
+  Map<String, Object?> toJson() => {
+    'item': itemId,
+    'q': quantity,
+    'v': variantId,
+  };
+}
+
 class IssueLine {
   const IssueLine({required this.itemId, required this.quantity});
   final String itemId;

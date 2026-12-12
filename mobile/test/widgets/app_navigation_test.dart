@@ -23,9 +23,27 @@ void main() {
     expect(find.text('Magandang araw!'), findsOneWidget);
     expect(find.text('Offline mode — naka-save sa phone'), findsOneWidget);
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
-    // Three unavailable modules are labeled as such, not by color alone.
-    // (Day 2: Paninda; Day 3: Imbentaryo replaces the Dagdag Stock tile.)
-    expect(find.text('Hindi pa available'), findsNWidgets(3));
+    // The unavailable module is labeled as such, not by color alone.
+    // (Day 4: Magbenta and Mga Benta are available; only Palista is not.)
+    expect(find.text('Hindi pa available'), findsOneWidget);
+  });
+
+  testWidgets('Sell and Sales tiles open the POS and the sales list', (
+    tester,
+  ) async {
+    await pumpTindaKo(tester);
+    await scrollTo(tester, find.text('Magbenta'), 'home-list');
+    await tester.tap(find.text('Magbenta'));
+    await settle(tester);
+    expect(find.byKey(const Key('pos-scan')), findsOneWidget);
+    expect(find.byKey(const Key('pos-empty')), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await scrollTo(tester, find.text('Mga Benta'), 'home-list');
+    await tester.tap(find.text('Mga Benta'));
+    await settle(tester);
+    expect(find.byKey(const Key('sales-daily')), findsOneWidget);
+    expect(find.byKey(const Key('sales-empty')), findsOneWidget);
   });
 
   testWidgets('Inventory tile opens the stock list', (tester) async {
@@ -76,7 +94,7 @@ void main() {
   ) async {
     await pumpTindaKo(tester);
 
-    for (final label in ['Magbenta', 'Palista', 'Mga Benta']) {
+    for (final label in ['Palista']) {
       await scrollTo(tester, find.text(label), 'home-list');
       await tester.tap(find.text(label));
       await settle(tester);

@@ -1,4 +1,4 @@
-# TindaKo — Architecture (Day 3)
+# TindaKo — Architecture (Day 4)
 
 TindaKo is an **offline-only Android app**. There is no backend, network
 client, cloud SDK or Docker, and the main manifest declares **no permissions**
@@ -21,6 +21,12 @@ Day 3 adds offline **inventory**: stock pools, an append-only ledger with
 weighted average costing, stock in by barcode scan, counts, adjustments,
 repacking, empty-bottle exchange, service supplies, low-stock status and
 valuation (schema **v5**; see [Inventory](#inventory-day-3)).
+
+Day 4 adds an offline **point of sale**: continuous scan-to-cart, search
+and favorites, a persisted cart, cash and manually confirmed GCash
+payments, refundable bottle deposits, receipt summaries, sales history,
+daily totals and full reversals (schema **v6**; see
+[Point of sale](#point-of-sale-day-4)).
 
 ## Layers
 
@@ -164,6 +170,30 @@ Seven **new** tables; no existing table is altered and nothing is seeded.
 
 Snapshot: `drift_schemas/drift_schema_v5.json`.
 
+### Schema v6 (diff from v5; Day 4)
+
+Seven **new** tables, and one table rebuilt to widen a CHECK. Nothing is
+seeded: there are no opening sales or deposit liabilities.
+
+| Table | Change |
+|---|---|
+| `inventory_documents` | **rebuilt** (Drift `TableMigration`) so `doc_type` also allows `sale` and `deposit_refund`. Rows, IDs, sequences, payload hashes, the self FK and indexes are copied as-is |
+| `sales` | **new**, append-only header. `operation_id` + `payload_hash` (unique per store), `receipt_number` (unique per store, never reused), `business_date` (Asia/Manila), `posted_at_utc`, device, currency `PHP`, merchandise / service / charge / deposit / total centavos (CHECK total = sum), `payment_method` cash/gcash, `line_count`, known cost + `cost_incomplete`, `inventory_document_id?` |
+| `sale_lines` | **new**, immutable snapshots: `role` item/addon (`parent_line_id` self FK only for add-ons), name/label/SKU/barcode/kind/charge class, quantity, pricing mode, service quantity, unit price, amount; deposit: rule, container pool, label, rate, required = accepted + charged, deposit = charged × rate; cost known, unknown quantity, `cost_recorded` |
+| `deposit_refunds` | **new**: line, containers, original rate, amount = containers × rate, method, business date, its `deposit_refund` stock document |
+| `sale_reversals` | **new**: either a sale **or** a refund (unique each), reason (1–200 chars), reversed amounts, method, business date, stock document |
+| `sale_payments` | **new**, signed money movements: `kind` sale / deposit_refund / sale_reversal / refund_reversal (sign CHECK per kind), method, tendered and change (cash only), `net_centavos`, reference ≤ 40 chars |
+| `deposit_events` | **new**, signed liability per deposit line: collected / refunded / refund_reversed / sale_reversed |
+| `sale_drafts` | **new**, local only (never in the outbox): the open cart (`lines_json`), its checkout `operation_id`, status open/completed/discarded; one open draft per store |
+
+Rules SQL cannot express (a sale equals its lines; one sale payment; a line's
+liability equals its events and is never negative) are enforced in the
+posting transaction. They are also checked by `salesInconsistencySql`, which
+runs in tests, `SalesRepository.reconcile()` and backup validation.
+
+Snapshot: `drift_schemas/drift_schema_v6.json`; generated helpers in
+`test/generated_migrations/schema_v6.dart`.
+
 ### Migration policy
 
 - `onUpgrade` validates the range, turns foreign keys **off**, runs each step in
@@ -185,7 +215,12 @@ Snapshot: `drift_schemas/drift_schema_v5.json`.
 - v4 → v5: `CREATE TABLE` and `CREATE INDEX` for the seven inventory tables
   only. Existing products get **no** pools or balances: stock is never
   invented, and a pool is "not counted yet" until its opening stock.
-- A database **newer** than the app (`user_version > 5`) is refused with
+- v5 → v6: `inventory_documents` is rebuilt with `TableMigration` (inside
+  the same transaction, foreign keys off, then `foreign_key_check`), then the
+  seven sales tables and their indexes are created. Tested: v1–v5 → v6
+  equals a fresh v6; a realistic v5 ledger and outbox are kept; a failing
+  step rolls back to v5, including the rebuilt table.
+- A database **newer** than the app (`user_version > 6`) is refused with
   `UnsupportedSchemaException`; the file is not touched.
 - There is **no destructive fallback** (never drop and recreate).
 
@@ -491,6 +526,89 @@ it is not profit.
 
 See the Day 3 summary for the full table.
 
+## Point of sale (Day 4)
+
+```text
+features/sales/
+  domain/  business_date (fixed UTC+8), sale_models (CartLine, SellableInfo,
+           SaleError, limits), sale_quote (pricing + consumption plan),
+           payment (cash/GCash settlement), sale_records (views, totals)
+  data/    sales_catalog (read-only snapshot of sizes, pools, add-ons,
+           deposits), sales_repository (drafts, checkout, refunds,
+           reversals, history, totals), sales_integrity (consistency SQL)
+  presentation/ pos_screen (/sell), pos_scan (continuous scanner panel),
+           cart_line_drawer, product_search_drawer, checkout_drawer
+           (+ SaleDoneScreen), sales_history_screen (/sales),
+           sale_detail_drawer, deposit_refund_drawer, sale_reversal_drawer
+```
+
+**Quote.** `SaleQuote.build(cart, snapshot)` prices every line with the
+existing calculators: `ServiceQuote.compute` for per-quantity, per-duration
+and manual services, and the add-on rules (required, min/max, per unit or
+per line). It also plans consumption:
+
+- own pool × base quantity;
+- supplies × quantity / service quantity;
+- add-on pools and supplies.
+
+Needs are summed **per pool across all lines**. If one line reaches the
+same pool twice, the quote refuses it as `duplicateConsumption`; nothing is
+silently reduced. A supply link on a per-duration service is refused as
+`ambiguousSupply`. Tracked merchandise needs a counted pool
+(`stockSetupNeeded`). A deposit needs a container link whose per-unit
+count matches the rule (`depositSetupNeeded`). The cart UI and checkout
+use the same function.
+
+**Checkout** (`SalesRepository.checkout`) runs under the app `WriteLock`
+in **one** transaction:
+
+1. Replay: a known `operation_id` with the same payload hash returns the
+   first result; a different payload is refused.
+2. Re-quote from the database. If the total differs from what the
+   attendant saw, it is refused as `quoteChanged`.
+3. Settle the payment.
+4. `InventoryLedger.postSaleStock`: one `sale` document. It issues every
+   need with weighted-average cost (unknown-cost stock proportionally) and
+   receives accepted empties at unknown cost.
+5. Take the next receipt number.
+6. Insert the sale, lines and add-ons with their cost snapshots, then the
+   deposit events and the payment.
+7. Complete the draft.
+
+Every outbox entry is in the same transaction. Any throw, including from
+the outbox writer, rolls everything back (tested at each stage).
+
+**Deposits.** At sale: deposit = (required − empties accepted) × rate.
+Accepted empties go into the empty-bottle pool. A refund is linked to a
+sale line, at its original rate, never more than the bottles still charged
+minus refunds in effect. It posts a `deposit_refund` stock receipt, a
+negative payment and a `refunded` event together. Deposits are liabilities,
+never revenue.
+
+**Reversals.** Full sale only. It needs a reason and two physical
+confirmations. It uses `InventoryLedger.reverse(fromSales: true)`, which
+keeps the Day 3 rule: refused if any pool moved after the sale. It is
+blocked while a deposit refund is in effect; undo the refund first.
+Reversals count on their own business date. Sales-owned stock documents
+cannot be undone from Inventory history (`ownedBySales`).
+
+**Continuous scanning.** `ScanCoordinator.rearmContinuous()` resumes
+scanning at once but ignores the accepted code while it stays in view. It
+counts again after a frame without it, or after an explicit rearm or +1.
+Other codes are accepted immediately; no timer is involved.
+`ScanResolver.accept` adds the item only if the lookup is still current.
+`toneOf` may return null, so items that need choices beep only once added.
+The dashboard and inventory scanners do not use these options and behave
+as before.
+
+**Cart.** `CartController` (Riverpod) persists every change to
+`sale_drafts` and re-prices against the current catalog and stock. Each
+line remembers the amount the attendant saw. A changed price is flagged and
+blocks Bayaran until accepted. No stock is reserved.
+
+**Business date** is fixed at UTC+8 (Asia/Manila, no DST), whatever the
+phone's time zone.
+
 ## Photos
 
 - Taken or chosen with `image_picker` (resized to ≤ 1200 px, quality 80), then
@@ -530,6 +648,12 @@ From v5, the inventory ledger is reconciled too: each cached balance must
 equal the sum of its movements and the last movement's after-values, no
 value may be negative, and every pool needs a balance row. Otherwise the
 archive is refused as corrupt.
+From v6, the sales ledger is checked as well (`salesInconsistencySql`).
+A sale must equal its lines and have exactly one matching sale payment. A
+reversed sale needs its reversal payment. Each deposit line's liability
+must equal its events and never go negative. Refunds must use their
+line's rate. The seven sales tables are in the store-scope check. Older
+backups are migrated to v6 in staging before any of these checks run.
 
 **Restore swap**: the owner confirms (shows store, date and product count, and
 warns that everything is replaced) → a verified safety backup of the current
@@ -562,13 +686,17 @@ one transaction (store, category, product, product_variant, product_photo,
 and from Revision 3 unit_definition, service_pricing, addon_link,
 deposit_rule, favorite, financial_service, fee_tier, and from Day 3
 inventory_item, inventory_variant_map, inventory_container_link,
-inventory_supply_link, inventory_document, inventory_movement).
+inventory_supply_link, inventory_document, inventory_movement, and from
+Day 4 sale, sale_line, deposit_event, sale_payment, deposit_refund,
+sale_reversal).
 Entries get a monotonic `sequence`; creates are recorded parent-first and
 deletes children-first, so a future server can apply them in order. Deletes
 are tombstones. An inventory document is recorded before its movements.
 Cached balances are **not** synced; they are derived from movements.
-Payloads carry `payload_version` 4 from Day 3 (older entries keep the
-version they were written with). There is no retry worker,
+Payloads carry `payload_version` 5 from Day 4 (4 from Day 3; older entries
+keep the version they were written with, byte for byte). A sale is
+recorded as: stock document, movements, sale, lines (parents before
+add-ons), deposit events, payment. Drafts write nothing. There is no retry worker,
 transport or acknowledgement.
 
 ### Future protocol (to design with the backend; not built)

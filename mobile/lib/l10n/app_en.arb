@@ -903,5 +903,225 @@
   "invValuationNote": "Purchase cost of stock on hand. Services, fees and customer bottle deposits are not included. This is not profit.",
   "scanTestFoundSound": "Test Success Sound",
   "scanTestUnknownSound": "Test Not Found Sound",
-  "errAddonDoubleStock": "This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first."
+  "errAddonDoubleStock": "This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first.",
+  "invDocSale": "Sale",
+  "invDocDepositRefund": "Bottle deposit refund",
+  "invErrOwnedBySales": "This came from a sale or a deposit refund. Undo it from Sales (Mga Benta) so the money and deposit are undone too.",
+  "posScan": "Scan items",
+  "posSearch": "Search item",
+  "posCartEmpty": "The cart is empty. Scan or search an item.",
+  "posTotal": "Total",
+  "posCheckout": "Pay",
+  "posClearCart": "Clear cart",
+  "posClearConfirm": "Remove all items from the cart? Nothing is sold and stock does not change.",
+  "posItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@posItemCount": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "posEditLine": "Change",
+  "posRemoveLine": "Remove",
+  "posMoreActions": "More actions",
+  "posIncrease": "Add one",
+  "posDecrease": "Remove one",
+  "posPriceChanged": "Price changed: was {before}, now {now}",
+  "@posPriceChanged": {
+    "placeholders": {"before":{"type":"String"},"now":{"type":"String"}}
+  },
+  "posAcceptPrices": "Use new prices",
+  "posDepositLine": "Deposit: {count} × {rate} (refundable)",
+  "@posDepositLine": {
+    "placeholders": {"count":{"type":"int"},"rate":{"type":"String"}}
+  },
+  "posEmptiesLine": "Empty bottles returned: {count}",
+  "@posEmptiesLine": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "posAdded": "Added: {name}",
+  "@posAdded": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "posAddOneMore": "+1 more",
+  "posGoToCart": "Done – go to cart",
+  "posAddToCart": "Add to cart",
+  "posQuantity": "Quantity",
+  "posEmptiesReturned": "Empty bottles returned",
+  "posDepositHint": "Deposit {rate} for each bottle not returned. Refundable later.",
+  "@posDepositHint": {
+    "placeholders": {"rate":{"type":"String"}}
+  },
+  "posServiceQuantity": "How many ({unit})",
+  "@posServiceQuantity": {
+    "placeholders": {"unit":{"type":"String"}}
+  },
+  "posMinutes": "Minutes",
+  "posManualAmount": "Amount (₱)",
+  "posManualRange": "From {min} to {max}",
+  "@posManualRange": {
+    "placeholders": {"min":{"type":"String"},"max":{"type":"String"}}
+  },
+  "posAddons": "Add-ons",
+  "posRequired": "Required",
+  "posLineTotal": "Line total: {amount}",
+  "@posLineTotal": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "posStockLeft": "{count} left",
+  "@posStockLeft": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "posNoStockSetup": "Stock not set up",
+  "posScanDeleted": "This item was deleted. It cannot be sold.",
+  "posScanUnknown": "Not registered: {code}. Register it or link it to an item, then add it.",
+  "@posScanUnknown": {
+    "placeholders": {"code":{"type":"String"}}
+  },
+  "posChooseFirst": "Choose the options, then add.",
+  "posNoResults": "No matching items",
+  "payTitle": "Payment",
+  "payCash": "Cash",
+  "payGcash": "GCash",
+  "payCashReceived": "Cash received",
+  "payChange": "Change",
+  "payExact": "Exact",
+  "payGcashConfirm": "I checked my GCash app: {amount} was received",
+  "@payGcashConfirm": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "payGcashNote": "TindaKo does not connect to GCash. Check the payment on your phone first.",
+  "payReference": "GCash reference (optional)",
+  "payZeroConfirm": "The total is ₱0.00. Record it as a free sale",
+  "payComplete": "Complete sale",
+  "payShort": "Not enough: {amount} more needed",
+  "@payShort": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "payDepositIncluded": "Includes refundable deposit {amount}",
+  "@payDepositIncluded": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "saleDoneTitle": "Sale complete",
+  "saleReceipt": "Receipt {number}",
+  "@saleReceipt": {
+    "placeholders": {"number":{"type":"String"}}
+  },
+  "saleGiveChange": "Give change: {amount}",
+  "@saleGiveChange": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "saleNotOfficial": "Store summary only – not an official receipt or BIR invoice.",
+  "saleNew": "New sale",
+  "salesSearch": "Search receipt no. or item",
+  "salesToday": "Today",
+  "salesAllDates": "All dates",
+  "salesAll": "All",
+  "salesEmpty": "No sales yet",
+  "salesViewDetails": "View details",
+  "salesRefundDeposit": "Refund deposit",
+  "salesReverse": "Reverse sale",
+  "salesReversed": "Reversed",
+  "salesDailyTitle": "Today's totals",
+  "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "@salesCount": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "salesGross": "Sales",
+  "salesReversals": "Reversals",
+  "salesNet": "Net sales",
+  "salesCashNet": "Cash (net)",
+  "salesGcashNet": "GCash (net)",
+  "salesDepositsHeld": "Deposits held (to refund)",
+  "salesKnownCost": "Known cost",
+  "salesCostIncomplete": "Some costs are unknown",
+  "salesReference": "Ref: {reference}",
+  "@salesReference": {
+    "placeholders": {"reference":{"type":"String"}}
+  },
+  "salesReversalReason": "Reversed: {reason}",
+  "@salesReversalReason": {
+    "placeholders": {"reason":{"type":"String"}}
+  },
+  "salesRefundRow": "{count} bottle(s) refunded: {amount}",
+  "@salesRefundRow": {
+    "placeholders": {"count":{"type":"int"},"amount":{"type":"String"}}
+  },
+  "salesUndoRefund": "Undo refund",
+  "refundBottles": "Bottles returned now",
+  "refundRemaining": "{count} bottle(s) can still be refunded",
+  "@refundRemaining": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "refundAmount": "Give back: {amount}",
+  "@refundAmount": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "refundBottlesReceived": "I have the empty bottles",
+  "refundMoneyGiven": "I gave the money back",
+  "refundConfirm": "Record refund",
+  "refundMethod": "Paid back with",
+  "reverseReason": "Reason",
+  "reverseGoods": "The items (and bottles) are back in the store",
+  "reverseMoney": "The money was returned",
+  "reverseWarning": "The whole sale is undone: stock, money and deposits go back.",
+  "homeTodaySales": "Today: {amount}",
+  "@homeTodaySales": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "saleErrEmptyCart": "The cart is empty.",
+  "saleErrTooManyLines": "The cart is full. Finish this sale first.",
+  "saleErrUnavailable": "{name} can no longer be sold.",
+  "@saleErrUnavailable": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrInvalidQuantity": "Check the quantity.",
+  "saleErrServiceInput": "Enter how many or the amount for {name}.",
+  "@saleErrServiceInput": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrManualRange": "The amount for {name} is outside the allowed range.",
+  "@saleErrManualRange": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrAddon": "Check the add-ons of {name}.",
+  "@saleErrAddon": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrDuplicate": "{name} would take the same stock twice. Fix its add-ons or supplies in Products.",
+  "@saleErrDuplicate": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrAmbiguousSupply": "{name} is timed and uses supplies; supply use cannot be computed. Remove its supply link.",
+  "@saleErrAmbiguousSupply": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrStockSetup": "Set up the stock of {name} in Inventory first.",
+  "@saleErrStockSetup": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrInsufficient": "Not enough stock: {name}.",
+  "@saleErrInsufficient": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrDepositSetup": "{name} has a deposit but no empty-bottle stock. Link it in Inventory.",
+  "@saleErrDepositSetup": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrExcessEmpties": "More empty bottles than items bought.",
+  "saleErrQuoteChanged": "Prices or stock changed. Check the cart again.",
+  "saleErrTooLarge": "The amount is too large.",
+  "saleErrPaymentShort": "The cash received is less than the total.",
+  "saleErrGcash": "Confirm that the GCash payment was received.",
+  "saleErrZero": "Confirm the free sale.",
+  "saleErrConflict": "This sale was already recorded differently. Start a new sale.",
+  "saleErrNotFound": "Not found.",
+  "saleErrAlreadyReversed": "Already reversed.",
+  "saleErrReversalUnsafe": "Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.",
+  "saleErrHasRefunds": "Undo the deposit refunds of this sale first.",
+  "saleErrNothingToRefund": "No deposit to refund on this item.",
+  "saleErrRefundExceeds": "More bottles than can still be refunded.",
+  "saleErrConfirm": "Tick both confirmations first.",
+  "saleErrReason": "Enter a reason.",
+  "saleErrTooLong": "The text is too long.",
+  "saleErrGeneric": "Could not save. Nothing was recorded; try again.",
+  "salesPickDate": "Pick a date",
+  "posSearchInstead": "Search item instead"
 }

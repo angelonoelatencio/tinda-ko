@@ -2171,4 +2171,452 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get errAddonDoubleStock =>
       'Pareho ang stock ng add-on na ito at ng gamit na naka-ugnay na sa item, kaya dalawang beses itong mababawas sa isang benta. Alisin muna ang ugnayan ng gamit.';
+
+  @override
+  String get invDocSale => 'Benta';
+
+  @override
+  String get invDocDepositRefund => 'Isinauling deposito ng bote';
+
+  @override
+  String get invErrOwnedBySales =>
+      'Galing ito sa benta o sa pagsauli ng deposito. Bawiin ito sa Mga Benta para kasama ang pera at deposito.';
+
+  @override
+  String get posScan => 'I-scan ang paninda';
+
+  @override
+  String get posSearch => 'Hanapin ang paninda';
+
+  @override
+  String get posCartEmpty =>
+      'Walang laman ang cart. Mag-scan o maghanap ng paninda.';
+
+  @override
+  String get posTotal => 'Kabuuan';
+
+  @override
+  String get posCheckout => 'Bayaran';
+
+  @override
+  String get posClearCart => 'Burahin ang cart';
+
+  @override
+  String get posClearConfirm =>
+      'Alisin lahat sa cart? Walang maibebenta at hindi magbabago ang stock.';
+
+  @override
+  String posItemCount(int count) {
+    return '$count piraso';
+  }
+
+  @override
+  String get posEditLine => 'Baguhin';
+
+  @override
+  String get posRemoveLine => 'Alisin';
+
+  @override
+  String get posMoreActions => 'Iba pang aksyon';
+
+  @override
+  String get posIncrease => 'Dagdagan ng isa';
+
+  @override
+  String get posDecrease => 'Bawasan ng isa';
+
+  @override
+  String posPriceChanged(String before, String now) {
+    return 'Nagbago ang presyo: dati $before, ngayon $now';
+  }
+
+  @override
+  String get posAcceptPrices => 'Gamitin ang bagong presyo';
+
+  @override
+  String posDepositLine(int count, String rate) {
+    return 'Deposito: $count × $rate (maibabalik)';
+  }
+
+  @override
+  String posEmptiesLine(int count) {
+    return 'Ibinalik na bote: $count';
+  }
+
+  @override
+  String posAdded(String name) {
+    return 'Naidagdag: $name';
+  }
+
+  @override
+  String get posAddOneMore => '+1 pa';
+
+  @override
+  String get posGoToCart => 'Tapos – tingnan ang cart';
+
+  @override
+  String get posAddToCart => 'Idagdag sa cart';
+
+  @override
+  String get posQuantity => 'Ilan';
+
+  @override
+  String get posEmptiesReturned => 'Ilang bote ang ibinalik?';
+
+  @override
+  String posDepositHint(String rate) {
+    return 'Deposito $rate bawat boteng hindi naibalik. Maibabalik pa.';
+  }
+
+  @override
+  String posServiceQuantity(String unit) {
+    return 'Ilan ($unit)';
+  }
+
+  @override
+  String get posMinutes => 'Ilang minuto';
+
+  @override
+  String get posManualAmount => 'Halaga (₱)';
+
+  @override
+  String posManualRange(String min, String max) {
+    return 'Mula $min hanggang $max';
+  }
+
+  @override
+  String get posAddons => 'Mga dagdag';
+
+  @override
+  String get posRequired => 'Kailangan';
+
+  @override
+  String posLineTotal(String amount) {
+    return 'Kabuuan ng linya: $amount';
+  }
+
+  @override
+  String posStockLeft(int count) {
+    return '$count na lang';
+  }
+
+  @override
+  String get posNoStockSetup => 'Wala pang stock';
+
+  @override
+  String get posScanDeleted =>
+      'Binura na ang paninda na ito. Hindi ito maibebenta.';
+
+  @override
+  String posScanUnknown(String code) {
+    return 'Hindi pa naka-rehistro: $code. I-rehistro o i-link sa paninda, saka idagdag.';
+  }
+
+  @override
+  String get posChooseFirst => 'Pumili muna, saka idagdag.';
+
+  @override
+  String get posNoResults => 'Walang tugmang paninda';
+
+  @override
+  String get payTitle => 'Bayad';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payGcash => 'GCash';
+
+  @override
+  String get payCashReceived => 'Tinanggap na pera';
+
+  @override
+  String get payChange => 'Sukli';
+
+  @override
+  String get payExact => 'Eksakto';
+
+  @override
+  String payGcashConfirm(String amount) {
+    return 'Tiningnan ko sa GCash app: natanggap ang $amount';
+  }
+
+  @override
+  String get payGcashNote =>
+      'Hindi kumokonekta ang TindaKo sa GCash. Tingnan muna ang bayad sa inyong telepono.';
+
+  @override
+  String get payReference => 'GCash reference (hindi kailangan)';
+
+  @override
+  String get payZeroConfirm => '₱0.00 ang kabuuan. Itala bilang libreng benta';
+
+  @override
+  String get payComplete => 'Tapusin ang benta';
+
+  @override
+  String payShort(String amount) {
+    return 'Kulang pa ng $amount';
+  }
+
+  @override
+  String payDepositIncluded(String amount) {
+    return 'Kasama ang deposito $amount (maibabalik)';
+  }
+
+  @override
+  String get saleDoneTitle => 'Tapos ang benta';
+
+  @override
+  String saleReceipt(String number) {
+    return 'Resibo $number';
+  }
+
+  @override
+  String saleGiveChange(String amount) {
+    return 'Ibigay ang sukli: $amount';
+  }
+
+  @override
+  String get saleNotOfficial =>
+      'Buod lamang ng tindahan – hindi opisyal na resibo o BIR invoice.';
+
+  @override
+  String get saleNew => 'Bagong benta';
+
+  @override
+  String get salesSearch => 'Hanapin ang resibo o paninda';
+
+  @override
+  String get salesToday => 'Ngayon';
+
+  @override
+  String get salesAllDates => 'Lahat ng araw';
+
+  @override
+  String get salesAll => 'Lahat';
+
+  @override
+  String get salesEmpty => 'Wala pang benta';
+
+  @override
+  String get salesViewDetails => 'Tingnan ang detalye';
+
+  @override
+  String get salesRefundDeposit => 'Isauli ang deposito';
+
+  @override
+  String get salesReverse => 'Bawiin ang benta';
+
+  @override
+  String get salesReversed => 'Binawi';
+
+  @override
+  String get salesDailyTitle => 'Kabuuan ngayong araw';
+
+  @override
+  String salesCount(int count) {
+    return '$count benta';
+  }
+
+  @override
+  String get salesGross => 'Benta';
+
+  @override
+  String get salesReversals => 'Binawi';
+
+  @override
+  String get salesNet => 'Netong benta';
+
+  @override
+  String get salesCashNet => 'Cash (neto)';
+
+  @override
+  String get salesGcashNet => 'GCash (neto)';
+
+  @override
+  String get salesDepositsHeld => 'Hawak na deposito (maibabalik)';
+
+  @override
+  String get salesKnownCost => 'Alam na puhunan';
+
+  @override
+  String get salesCostIncomplete => 'May hindi alam na puhunan';
+
+  @override
+  String salesReference(String reference) {
+    return 'Ref: $reference';
+  }
+
+  @override
+  String salesReversalReason(String reason) {
+    return 'Binawi: $reason';
+  }
+
+  @override
+  String salesRefundRow(int count, String amount) {
+    return '$count bote ang naisauli: $amount';
+  }
+
+  @override
+  String get salesUndoRefund => 'Bawiin ang pagsauli';
+
+  @override
+  String get refundBottles => 'Ilang bote ang ibinalik ngayon';
+
+  @override
+  String refundRemaining(int count) {
+    return '$count bote pa ang maisasauli';
+  }
+
+  @override
+  String refundAmount(String amount) {
+    return 'Ibalik: $amount';
+  }
+
+  @override
+  String get refundBottlesReceived => 'Nasa akin na ang mga bote';
+
+  @override
+  String get refundMoneyGiven => 'Naibalik ko na ang pera';
+
+  @override
+  String get refundConfirm => 'Itala ang pagsauli';
+
+  @override
+  String get refundMethod => 'Ibinalik gamit ang';
+
+  @override
+  String get reverseReason => 'Dahilan';
+
+  @override
+  String get reverseGoods => 'Naibalik na ang paninda (at bote)';
+
+  @override
+  String get reverseMoney => 'Naibalik na ang pera';
+
+  @override
+  String get reverseWarning =>
+      'Babawiin ang buong benta: babalik ang stock, pera at deposito.';
+
+  @override
+  String homeTodaySales(String amount) {
+    return 'Ngayon: $amount';
+  }
+
+  @override
+  String get saleErrEmptyCart => 'Walang laman ang cart.';
+
+  @override
+  String get saleErrTooManyLines =>
+      'Puno na ang cart. Tapusin muna ang bentang ito.';
+
+  @override
+  String saleErrUnavailable(String name) {
+    return 'Hindi na maibebenta ang $name.';
+  }
+
+  @override
+  String get saleErrInvalidQuantity => 'Tingnan ang dami.';
+
+  @override
+  String saleErrServiceInput(String name) {
+    return 'Ilagay kung ilan o magkano ang $name.';
+  }
+
+  @override
+  String saleErrManualRange(String name) {
+    return 'Wala sa pinapayagang halaga ang $name.';
+  }
+
+  @override
+  String saleErrAddon(String name) {
+    return 'Tingnan ang mga dagdag ng $name.';
+  }
+
+  @override
+  String saleErrDuplicate(String name) {
+    return 'Dalawang beses kukunin ang stock ng $name. Ayusin ang dagdag o supply nito sa Paninda.';
+  }
+
+  @override
+  String saleErrAmbiguousSupply(String name) {
+    return 'May oras at supply ang $name; hindi makukuwenta ang supply. Alisin ang supply link nito.';
+  }
+
+  @override
+  String saleErrStockSetup(String name) {
+    return 'I-set up muna ang stock ng $name sa Imbentaryo.';
+  }
+
+  @override
+  String saleErrInsufficient(String name) {
+    return 'Kulang ang stock: $name.';
+  }
+
+  @override
+  String saleErrDepositSetup(String name) {
+    return 'May deposito ang $name pero walang stock ng bote. I-link ito sa Imbentaryo.';
+  }
+
+  @override
+  String get saleErrExcessEmpties => 'Mas marami ang bote kaysa binili.';
+
+  @override
+  String get saleErrQuoteChanged =>
+      'Nagbago ang presyo o stock. Tingnan muli ang cart.';
+
+  @override
+  String get saleErrTooLarge => 'Masyadong malaki ang halaga.';
+
+  @override
+  String get saleErrPaymentShort => 'Kulang ang tinanggap na pera.';
+
+  @override
+  String get saleErrGcash => 'Kumpirmahin na natanggap ang bayad sa GCash.';
+
+  @override
+  String get saleErrZero => 'Kumpirmahin ang libreng benta.';
+
+  @override
+  String get saleErrConflict =>
+      'Naitala na ang bentang ito. Magsimula ng bagong benta.';
+
+  @override
+  String get saleErrNotFound => 'Hindi makita.';
+
+  @override
+  String get saleErrAlreadyReversed => 'Nabawi na.';
+
+  @override
+  String get saleErrReversalUnsafe =>
+      'Gumalaw ang stock matapos ang benta. Hindi na ito mababawi; i-adjust na lang ang stock.';
+
+  @override
+  String get saleErrHasRefunds =>
+      'Bawiin muna ang mga pagsauli ng deposito sa bentang ito.';
+
+  @override
+  String get saleErrNothingToRefund => 'Walang depositong maisasauli rito.';
+
+  @override
+  String get saleErrRefundExceeds => 'Mas marami kaysa maisasauling bote.';
+
+  @override
+  String get saleErrConfirm => 'Lagyan muna ng tsek ang dalawang kumpirmasyon.';
+
+  @override
+  String get saleErrReason => 'Ilagay ang dahilan.';
+
+  @override
+  String get saleErrTooLong => 'Masyadong mahaba ang teksto.';
+
+  @override
+  String get saleErrGeneric => 'Hindi na-save. Walang naitala; subukan muli.';
+
+  @override
+  String get salesPickDate => 'Pumili ng petsa';
+
+  @override
+  String get posSearchInstead => 'Hanapin na lang ang paninda';
 }

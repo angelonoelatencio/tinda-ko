@@ -14,6 +14,7 @@ import '../../../core/database/database_profile.dart';
 import '../../../core/identity/local_identity.dart';
 import '../../../core/session/data_paths.dart';
 import '../../../core/session/write_lock.dart';
+import '../../sales/data/sales_integrity.dart';
 
 /// Archive layout (zip, entries STORED, never compressed):
 ///
@@ -475,6 +476,16 @@ class BackupService {
           throw BackupException(BackupError.corruptDatabase, 'inventory $bad');
         }
       }
+      if (existing.contains('sales')) {
+        // v6: totals, payments, deposits and refunds must agree.
+        final bad = db.select(salesInconsistencySql);
+        if (bad.isNotEmpty) {
+          throw BackupException(
+            BackupError.corruptDatabase,
+            'sales ${bad.first.values.first}',
+          );
+        }
+      }
       return (
         schemaVersion:
             db.select('PRAGMA user_version').first.values.first! as int,
@@ -713,6 +724,13 @@ const _storeScopedTables = [
   'inventory_movements',
   'inventory_container_links',
   'inventory_supply_links',
+  'sales',
+  'sale_lines',
+  'deposit_refunds',
+  'sale_reversals',
+  'sale_payments',
+  'deposit_events',
+  'sale_drafts',
 ];
 
 /// v5 archives: cached balances must equal their ledger (sums and the last

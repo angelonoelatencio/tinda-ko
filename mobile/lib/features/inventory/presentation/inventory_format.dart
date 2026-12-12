@@ -61,6 +61,8 @@ String docTypeLabel(AppLocalizations l10n, InventoryDocType t) => switch (t) {
   InventoryDocType.repack => l10n.invDocRepack,
   InventoryDocType.containerExchange => l10n.invDocExchange,
   InventoryDocType.costCorrection => l10n.invDocCostCorrection,
+  InventoryDocType.sale => l10n.invDocSale,
+  InventoryDocType.depositRefund => l10n.invDocDepositRefund,
   InventoryDocType.reversal => l10n.invDocReversal,
 };
 
@@ -94,6 +96,7 @@ String inventoryErrorText(AppLocalizations l10n, Object e) {
     InventoryError.alreadyReversed => l10n.invErrAlreadyReversed,
     InventoryError.reversalUnsafe => l10n.invErrReversalUnsafe,
     InventoryError.notReversible => l10n.invErrNotReversible,
+    InventoryError.ownedBySales => l10n.invErrOwnedBySales,
     InventoryError.inactive => l10n.invErrInactive,
     InventoryError.incompatibleContainer => l10n.invErrContainer,
     InventoryError.noteRequired => l10n.invErrNoteRequired,

@@ -3853,6 +3853,750 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This add-on uses the same stock as a supply already linked to this item, so one sale would deduct it twice. Remove the supply link first.'**
   String get errAddonDoubleStock;
+
+  /// No description provided for @invDocSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get invDocSale;
+
+  /// No description provided for @invDocDepositRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle deposit refund'**
+  String get invDocDepositRefund;
+
+  /// No description provided for @invErrOwnedBySales.
+  ///
+  /// In en, this message translates to:
+  /// **'This came from a sale or a deposit refund. Undo it from Sales (Mga Benta) so the money and deposit are undone too.'**
+  String get invErrOwnedBySales;
+
+  /// No description provided for @posScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan items'**
+  String get posScan;
+
+  /// No description provided for @posSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search item'**
+  String get posSearch;
+
+  /// No description provided for @posCartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart is empty. Scan or search an item.'**
+  String get posCartEmpty;
+
+  /// No description provided for @posTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get posTotal;
+
+  /// No description provided for @posCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get posCheckout;
+
+  /// No description provided for @posClearCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart'**
+  String get posClearCart;
+
+  /// No description provided for @posClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all items from the cart? Nothing is sold and stock does not change.'**
+  String get posClearConfirm;
+
+  /// No description provided for @posItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String posItemCount(int count);
+
+  /// No description provided for @posEditLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get posEditLine;
+
+  /// No description provided for @posRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get posRemoveLine;
+
+  /// No description provided for @posMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get posMoreActions;
+
+  /// No description provided for @posIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get posIncrease;
+
+  /// No description provided for @posDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one'**
+  String get posDecrease;
+
+  /// No description provided for @posPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Price changed: was {before}, now {now}'**
+  String posPriceChanged(String before, String now);
+
+  /// No description provided for @posAcceptPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Use new prices'**
+  String get posAcceptPrices;
+
+  /// No description provided for @posDepositLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit: {count} × {rate} (refundable)'**
+  String posDepositLine(int count, String rate);
+
+  /// No description provided for @posEmptiesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bottles returned: {count}'**
+  String posEmptiesLine(int count);
+
+  /// No description provided for @posAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {name}'**
+  String posAdded(String name);
+
+  /// No description provided for @posAddOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 more'**
+  String get posAddOneMore;
+
+  /// No description provided for @posGoToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Done – go to cart'**
+  String get posGoToCart;
+
+  /// No description provided for @posAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get posAddToCart;
+
+  /// No description provided for @posQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get posQuantity;
+
+  /// No description provided for @posEmptiesReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bottles returned'**
+  String get posEmptiesReturned;
+
+  /// No description provided for @posDepositHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit {rate} for each bottle not returned. Refundable later.'**
+  String posDepositHint(String rate);
+
+  /// No description provided for @posServiceQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'How many ({unit})'**
+  String posServiceQuantity(String unit);
+
+  /// No description provided for @posMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get posMinutes;
+
+  /// No description provided for @posManualAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₱)'**
+  String get posManualAmount;
+
+  /// No description provided for @posManualRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max}'**
+  String posManualRange(String min, String max);
+
+  /// No description provided for @posAddons.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons'**
+  String get posAddons;
+
+  /// No description provided for @posRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get posRequired;
+
+  /// No description provided for @posLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total: {amount}'**
+  String posLineTotal(String amount);
+
+  /// No description provided for @posStockLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String posStockLeft(int count);
+
+  /// No description provided for @posNoStockSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock not set up'**
+  String get posNoStockSetup;
+
+  /// No description provided for @posScanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This item was deleted. It cannot be sold.'**
+  String get posScanDeleted;
+
+  /// No description provided for @posScanUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not registered: {code}. Register it or link it to an item, then add it.'**
+  String posScanUnknown(String code);
+
+  /// No description provided for @posChooseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the options, then add.'**
+  String get posChooseFirst;
+
+  /// No description provided for @posNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get posNoResults;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payTitle;
+
+  /// No description provided for @payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payCash;
+
+  /// No description provided for @payGcash.
+  ///
+  /// In en, this message translates to:
+  /// **'GCash'**
+  String get payGcash;
+
+  /// No description provided for @payCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get payCashReceived;
+
+  /// No description provided for @payChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get payChange;
+
+  /// No description provided for @payExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get payExact;
+
+  /// No description provided for @payGcashConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked my GCash app: {amount} was received'**
+  String payGcashConfirm(String amount);
+
+  /// No description provided for @payGcashNote.
+  ///
+  /// In en, this message translates to:
+  /// **'TindaKo does not connect to GCash. Check the payment on your phone first.'**
+  String get payGcashNote;
+
+  /// No description provided for @payReference.
+  ///
+  /// In en, this message translates to:
+  /// **'GCash reference (optional)'**
+  String get payReference;
+
+  /// No description provided for @payZeroConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The total is ₱0.00. Record it as a free sale'**
+  String get payZeroConfirm;
+
+  /// No description provided for @payComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale'**
+  String get payComplete;
+
+  /// No description provided for @payShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough: {amount} more needed'**
+  String payShort(String amount);
+
+  /// No description provided for @payDepositIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes refundable deposit {amount}'**
+  String payDepositIncluded(String amount);
+
+  /// No description provided for @saleDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale complete'**
+  String get saleDoneTitle;
+
+  /// No description provided for @saleReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number}'**
+  String saleReceipt(String number);
+
+  /// No description provided for @saleGiveChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Give change: {amount}'**
+  String saleGiveChange(String amount);
+
+  /// No description provided for @saleNotOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Store summary only – not an official receipt or BIR invoice.'**
+  String get saleNotOfficial;
+
+  /// No description provided for @saleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get saleNew;
+
+  /// No description provided for @salesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search receipt no. or item'**
+  String get salesSearch;
+
+  /// No description provided for @salesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get salesToday;
+
+  /// No description provided for @salesAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get salesAllDates;
+
+  /// No description provided for @salesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get salesAll;
+
+  /// No description provided for @salesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get salesEmpty;
+
+  /// No description provided for @salesViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get salesViewDetails;
+
+  /// No description provided for @salesRefundDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund deposit'**
+  String get salesRefundDeposit;
+
+  /// No description provided for @salesReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse sale'**
+  String get salesReverse;
+
+  /// No description provided for @salesReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get salesReversed;
+
+  /// No description provided for @salesDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s totals'**
+  String get salesDailyTitle;
+
+  /// No description provided for @salesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sale} other{{count} sales}}'**
+  String salesCount(int count);
+
+  /// No description provided for @salesGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesGross;
+
+  /// No description provided for @salesReversals.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversals'**
+  String get salesReversals;
+
+  /// No description provided for @salesNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales'**
+  String get salesNet;
+
+  /// No description provided for @salesCashNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash (net)'**
+  String get salesCashNet;
+
+  /// No description provided for @salesGcashNet.
+  ///
+  /// In en, this message translates to:
+  /// **'GCash (net)'**
+  String get salesGcashNet;
+
+  /// No description provided for @salesDepositsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits held (to refund)'**
+  String get salesDepositsHeld;
+
+  /// No description provided for @salesKnownCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Known cost'**
+  String get salesKnownCost;
+
+  /// No description provided for @salesCostIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some costs are unknown'**
+  String get salesCostIncomplete;
+
+  /// No description provided for @salesReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref: {reference}'**
+  String salesReference(String reference);
+
+  /// No description provided for @salesReversalReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed: {reason}'**
+  String salesReversalReason(String reason);
+
+  /// No description provided for @salesRefundRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bottle(s) refunded: {amount}'**
+  String salesRefundRow(int count, String amount);
+
+  /// No description provided for @salesUndoRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo refund'**
+  String get salesUndoRefund;
+
+  /// No description provided for @refundBottles.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottles returned now'**
+  String get refundBottles;
+
+  /// No description provided for @refundRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bottle(s) can still be refunded'**
+  String refundRemaining(int count);
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Give back: {amount}'**
+  String refundAmount(String amount);
+
+  /// No description provided for @refundBottlesReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'I have the empty bottles'**
+  String get refundBottlesReceived;
+
+  /// No description provided for @refundMoneyGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'I gave the money back'**
+  String get refundMoneyGiven;
+
+  /// No description provided for @refundConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Record refund'**
+  String get refundConfirm;
+
+  /// No description provided for @refundMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back with'**
+  String get refundMethod;
+
+  /// No description provided for @reverseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reverseReason;
+
+  /// No description provided for @reverseGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'The items (and bottles) are back in the store'**
+  String get reverseGoods;
+
+  /// No description provided for @reverseMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'The money was returned'**
+  String get reverseMoney;
+
+  /// No description provided for @reverseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole sale is undone: stock, money and deposits go back.'**
+  String get reverseWarning;
+
+  /// No description provided for @homeTodaySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {amount}'**
+  String homeTodaySales(String amount);
+
+  /// No description provided for @saleErrEmptyCart.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart is empty.'**
+  String get saleErrEmptyCart;
+
+  /// No description provided for @saleErrTooManyLines.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart is full. Finish this sale first.'**
+  String get saleErrTooManyLines;
+
+  /// No description provided for @saleErrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can no longer be sold.'**
+  String saleErrUnavailable(String name);
+
+  /// No description provided for @saleErrInvalidQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the quantity.'**
+  String get saleErrInvalidQuantity;
+
+  /// No description provided for @saleErrServiceInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many or the amount for {name}.'**
+  String saleErrServiceInput(String name);
+
+  /// No description provided for @saleErrManualRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount for {name} is outside the allowed range.'**
+  String saleErrManualRange(String name);
+
+  /// No description provided for @saleErrAddon.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the add-ons of {name}.'**
+  String saleErrAddon(String name);
+
+  /// No description provided for @saleErrDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} would take the same stock twice. Fix its add-ons or supplies in Products.'**
+  String saleErrDuplicate(String name);
+
+  /// No description provided for @saleErrAmbiguousSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is timed and uses supplies; supply use cannot be computed. Remove its supply link.'**
+  String saleErrAmbiguousSupply(String name);
+
+  /// No description provided for @saleErrStockSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the stock of {name} in Inventory first.'**
+  String saleErrStockSetup(String name);
+
+  /// No description provided for @saleErrInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock: {name}.'**
+  String saleErrInsufficient(String name);
+
+  /// No description provided for @saleErrDepositSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a deposit but no empty-bottle stock. Link it in Inventory.'**
+  String saleErrDepositSetup(String name);
+
+  /// No description provided for @saleErrExcessEmpties.
+  ///
+  /// In en, this message translates to:
+  /// **'More empty bottles than items bought.'**
+  String get saleErrExcessEmpties;
+
+  /// No description provided for @saleErrQuoteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices or stock changed. Check the cart again.'**
+  String get saleErrQuoteChanged;
+
+  /// No description provided for @saleErrTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is too large.'**
+  String get saleErrTooLarge;
+
+  /// No description provided for @saleErrPaymentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The cash received is less than the total.'**
+  String get saleErrPaymentShort;
+
+  /// No description provided for @saleErrGcash.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that the GCash payment was received.'**
+  String get saleErrGcash;
+
+  /// No description provided for @saleErrZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the free sale.'**
+  String get saleErrZero;
+
+  /// No description provided for @saleErrConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale was already recorded differently. Start a new sale.'**
+  String get saleErrConflict;
+
+  /// No description provided for @saleErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found.'**
+  String get saleErrNotFound;
+
+  /// No description provided for @saleErrAlreadyReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already reversed.'**
+  String get saleErrAlreadyReversed;
+
+  /// No description provided for @saleErrReversalUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.'**
+  String get saleErrReversalUnsafe;
+
+  /// No description provided for @saleErrHasRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the deposit refunds of this sale first.'**
+  String get saleErrHasRefunds;
+
+  /// No description provided for @saleErrNothingToRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'No deposit to refund on this item.'**
+  String get saleErrNothingToRefund;
+
+  /// No description provided for @saleErrRefundExceeds.
+  ///
+  /// In en, this message translates to:
+  /// **'More bottles than can still be refunded.'**
+  String get saleErrRefundExceeds;
+
+  /// No description provided for @saleErrConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick both confirmations first.'**
+  String get saleErrConfirm;
+
+  /// No description provided for @saleErrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason.'**
+  String get saleErrReason;
+
+  /// No description provided for @saleErrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long.'**
+  String get saleErrTooLong;
+
+  /// No description provided for @saleErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Nothing was recorded; try again.'**
+  String get saleErrGeneric;
+
+  /// No description provided for @salesPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get salesPickDate;
+
+  /// No description provided for @posSearchInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Search item instead'**
+  String get posSearchInstead;
 }
 
 class _AppLocalizationsDelegate
