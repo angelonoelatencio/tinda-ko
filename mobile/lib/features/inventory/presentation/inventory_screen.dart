@@ -83,6 +83,12 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         title: Text(l10n.moduleInventory),
         actions: [
           IconButton(
+            key: const Key('inv-setup'),
+            tooltip: l10n.invSetupTitle,
+            icon: const Icon(Icons.playlist_add_check),
+            onPressed: () => context.push(AppRoutes.inventorySetup),
+          ),
+          IconButton(
             key: const Key('inv-history'),
             tooltip: l10n.invHistoryTitle,
             icon: const Icon(Icons.history),

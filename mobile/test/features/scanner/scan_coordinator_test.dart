@@ -129,4 +129,70 @@ void main() {
       expect(await pending, isNull);
     });
   });
+
+  group('Android contract: no empty frames (Day 4.1)', () {
+    List<DetectedCode> frame(List<String> codes) => [
+      for (final c in codes) DetectedCode(c, ScanFormat.ean13),
+    ];
+    late DateTime now;
+    late ScanCoordinator c;
+
+    setUp(() {
+      now = DateTime.utc(2026, 12, 12, 2);
+      c = ScanCoordinator(clock: () => now)..start();
+    });
+
+    test('a code held for minutes (re-reported every 250 ms) adds once', () {
+      expect(c.onDetections(frame(['A'])), 'A');
+      c.rearmContinuous();
+      for (var i = 0; i < 4 * 60 * 3; i++) {
+        now = now.add(const Duration(milliseconds: 250));
+        expect(c.onDetections(frame(['A'])), isNull);
+      }
+    });
+
+    test('dropouts shorter than the gap keep it suppressed', () {
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      now = now.add(const Duration(milliseconds: 1400));
+      expect(c.onDetections(frame(['A'])), isNull);
+      now = now.add(const Duration(milliseconds: 1400));
+      expect(c.onDetections(frame(['A'])), isNull);
+    });
+
+    test('moved away and back (unseen for 1.5 s) counts again', () {
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      now = now.add(ScanCoordinator.defaultAbsenceGap);
+      expect(c.onDetections(frame(['A'])), 'A');
+    });
+
+    test('time alone never adds: no frame, no scan', () {
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      now = now.add(const Duration(minutes: 5));
+      // Nothing happens until the camera reports the code again.
+      expect(c.phase, ScanPhase.scanning);
+      expect(c.lockedCode, isNull);
+    });
+
+    test('several codes in one frame: one accepted, none queued', () {
+      expect(c.onDetections(frame(['A', 'B'])), 'A');
+      expect(c.onDetections(frame(['A', 'B'])), isNull, reason: 'locked');
+      c.rearmContinuous();
+      // B is still in view: it is a new scan only when reported again.
+      expect(c.onDetections(frame(['A', 'B'])), 'B');
+      c.rearmContinuous();
+      expect(c.onDetections(frame(['A', 'B'])), isNull);
+      expect(c.suppressed, {'A', 'B'});
+    });
+
+    test('explicit rearm (+1 pa / I-scan ulit) accepts the held code', () {
+      c.onDetections(frame(['A']));
+      c.rearmContinuous();
+      expect(c.onDetections(frame(['A'])), isNull);
+      c.rearm();
+      expect(c.onDetections(frame(['A'])), 'A');
+    });
+  });
 }

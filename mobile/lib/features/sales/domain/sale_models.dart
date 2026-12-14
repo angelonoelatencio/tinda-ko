@@ -64,6 +64,25 @@ enum SaleError {
   confirmationRequired,
   reasonRequired,
   textTooLong,
+
+  // Day 4.1
+  /// The sale was already returned (compensating return).
+  alreadyReturned,
+
+  /// Say for each stock item whether it goes back on the shelf.
+  dispositionRequired,
+
+  /// Supplies and consumables can never be put back in stock.
+  cannotRestock,
+
+  /// This sale's stock cannot be returned safely (explained to the seller).
+  returnUnsupported,
+
+  /// The store's opening deposits were already entered.
+  openingExists,
+
+  /// The change would make the bottles owed less than zero.
+  liabilityNegative,
 }
 
 class SaleException implements Exception {

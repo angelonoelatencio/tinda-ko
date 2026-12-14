@@ -274,13 +274,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get fieldAliases => 'Ibang tawag (paghiwalayin ng kuwit)';
 
   @override
-  String get skuHelp =>
-      'Maikling code ng paninda. Dapat walang kapareho at hindi na muling gagamitin.';
-
-  @override
-  String get generateSku => 'Gumawa ng SKU';
-
-  @override
   String legacyCategoryNote(String name) {
     return 'Lumang kategorya: \"$name\". Pumili ng Kategorya.';
   }
@@ -2590,7 +2583,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get saleErrReversalUnsafe =>
-      'Gumalaw ang stock matapos ang benta. Hindi na ito mababawi; i-adjust na lang ang stock.';
+      'Gumalaw ang stock matapos ang benta, kaya hindi na ito mababawi nang eksakto. Gamitin ang Ibalik ang Binili.';
 
   @override
   String get saleErrHasRefunds =>
@@ -2619,4 +2612,859 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get posSearchInstead => 'Hanapin na lang ang paninda';
+
+  @override
+  String get fieldProductCode => 'Code ng Paninda';
+
+  @override
+  String get invDocSaleReturn => 'Ibinalik na benta';
+
+  @override
+  String get saleErrAlreadyReturned => 'Naibalik na ang bentang ito.';
+
+  @override
+  String saleErrDisposition(String name) {
+    return 'Piliin kung maibabalik sa stock ang $name o hindi.';
+  }
+
+  @override
+  String saleErrCannotRestock(String name) {
+    return 'Ang $name ay gamit na naubos na. Hindi na ito maibabalik sa stock.';
+  }
+
+  @override
+  String get saleErrReturnUnsupported =>
+      'Kulang ang bakanteng bote sa stock na ibabalik sa customer. Bilangin muna ang bote, o itanong sa may-ari.';
+
+  @override
+  String get saleErrOpeningExists =>
+      'Nailagay na ang panimulang deposito. Gumamit na lang ng pagtatama.';
+
+  @override
+  String get saleErrLiabilityNegative =>
+      'Magiging kulang sa zero ang boteng may utang na deposito.';
+
+  @override
+  String get posScanSameHint =>
+      'Kaparehong paninda ulit? Ilayo muna sandali ang barcode, o pindutin ang +1 pa.';
+
+  @override
+  String get invSetupTitle => 'I-set ang Stock';
+
+  @override
+  String get invSetupAction => 'I-set ang Stock';
+
+  @override
+  String get invSetupEmpty =>
+      'Handa nang ibenta ang lahat ng binibilang na paninda.';
+
+  @override
+  String get invSetupNoPool =>
+      'Wala pang stock: piliin kung sariling stock o pinaghahatian';
+
+  @override
+  String get invSetupNotCounted =>
+      'Hindi pa nabibilang: ilagay ang panimulang stock';
+
+  @override
+  String get invSetupInactive => 'Naka-off ang stock';
+
+  @override
+  String get invSetupZero => 'Ubos na: mag-stock in pagdating';
+
+  @override
+  String get invSetupTurnOn => 'I-on muli ang stock';
+
+  @override
+  String get returnTitle => 'Ibalik ang Binili';
+
+  @override
+  String get returnReason => 'Dahilan ng Pagbabalik';
+
+  @override
+  String get returnRestock => 'Maibabalik sa Stock';
+
+  @override
+  String get returnNotRecoverable => 'Hindi na Maibabalik sa Stock';
+
+  @override
+  String get returnMoneyGiven => 'Naibalik ang Pera sa customer';
+
+  @override
+  String get returnGoodsHandled =>
+      'Natanggap na ang paninda (o tiyak na hindi na magagamit)';
+
+  @override
+  String get returnDepositsReviewed =>
+      'Nasuri ko ang mga bote at deposito sa itaas';
+
+  @override
+  String get returnTryReverse =>
+      'Nagkamali ba ng pasok ang bentang ito? Bawiin na lang ito nang eksakto.';
+
+  @override
+  String returnMoneyBack(String amount, String method) {
+    return 'Ibalik ang $amount sa $method.';
+  }
+
+  @override
+  String returnEmptiesBack(int count, String name) {
+    return 'Ibalik ang $count na basyong $name na iniwan ng customer.';
+  }
+
+  @override
+  String returnDepositIncluded(String amount) {
+    return 'Kasama at kanselado na ang deposito ng bote na $amount.';
+  }
+
+  @override
+  String get returnBlockedRefunds =>
+      'Bawiin muna ang mga naibalik na deposito ng bentang ito.';
+
+  @override
+  String returnBlockedEmpties(String name) {
+    return 'Kulang ang basyong $name sa stock para ibalik.';
+  }
+
+  @override
+  String returnDetail(String amount, String method, String reason) {
+    return 'Ibinalik: $amount sa $method · $reason';
+  }
+
+  @override
+  String returnCostLine(String recovered, String lost) {
+    return 'Puhunang naibalik sa stock $recovered · nawala $lost';
+  }
+
+  @override
+  String get salesReturned => 'Ibinalik';
+
+  @override
+  String get salesReturns => 'Mga ibinalik';
+
+  @override
+  String get openingTitle => 'Panimulang Deposito';
+
+  @override
+  String get openingEmpty => 'Wala pang panimulang deposito ng bote.';
+
+  @override
+  String get openingHint =>
+      'Mga depositong ibinayad ng customer bago ang TindaKo. Hindi benta: walang pera o stock na gagalaw.';
+
+  @override
+  String get openingContainer => 'Basyo';
+
+  @override
+  String get openingRate => 'Deposito bawat bote';
+
+  @override
+  String get openingCount => 'Bilang ng bote';
+
+  @override
+  String get openingReference => 'Tala o customer (opsyonal)';
+
+  @override
+  String get openingAddRow => 'Magdagdag ng ibang halaga';
+
+  @override
+  String get openingRemoveRow => 'Alisin';
+
+  @override
+  String openingTotal(String amount) {
+    return 'Kabuuang utang: $amount';
+  }
+
+  @override
+  String get openingConfirm =>
+      'Tama ang bilang. Isang beses lang ito ilalagay.';
+
+  @override
+  String get openingSave => 'I-save ang Panimulang Deposito';
+
+  @override
+  String get openingErrRows =>
+      'Kumpletuhin ang bawat hanay: basyo, deposito at bilang.';
+
+  @override
+  String get openingNoContainers => 'Magdagdag muna ng basyo sa Imbentaryo.';
+
+  @override
+  String openingOutstanding(int count, String amount) {
+    return 'Natitirang Deposito: $count · $amount';
+  }
+
+  @override
+  String get openingAdjust => 'Itama ang bilang';
+
+  @override
+  String get openingLess => 'Bawasan';
+
+  @override
+  String get openingMore => 'Dagdagan';
+
+  @override
+  String get openingRefundCount => 'Boteng ibinalik';
+
+  @override
+  String openingRefundAmount(String amount) {
+    return 'Ibalik ang $amount';
+  }
+
+  @override
+  String get openingMoneyGiven => 'Naibigay na ang pera sa customer';
+
+  @override
+  String get openingUndoBottles => 'Naibalik ang mga bote sa customer';
+
+  @override
+  String get reviewTitle => 'Suriin ang mga Benta';
+
+  @override
+  String get reviewSales => 'Benta';
+
+  @override
+  String reviewReversals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count binawing benta',
+      one: '1 binawing benta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ibinalik',
+      one: '1 ibinalik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewMoney => 'Pera';
+
+  @override
+  String get reviewOpeningRefunds => 'Ibinalik na panimulang deposito';
+
+  @override
+  String get reviewCashMovement =>
+      'Netong galaw ng cash (hindi bilang ng kahon)';
+
+  @override
+  String get reviewDeposits => 'Deposito ng bote';
+
+  @override
+  String get reviewDepositsIn => 'Nakolektang deposito';
+
+  @override
+  String reviewOpeningRefundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ibinalik na panimula',
+      one: '1 ibinalik na panimula',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewSaleDepositsOwed => 'Utang pa (mula sa benta)';
+
+  @override
+  String get reviewOpeningOwed => 'Utang pa (panimula)';
+
+  @override
+  String get reviewReturnCost => 'Puhunan ng mga ibinalik';
+
+  @override
+  String get reviewCostIncomplete => 'May puhunang hindi alam.';
+
+  @override
+  String get reviewChecking => 'Sinusuri ang mga tala…';
+
+  @override
+  String get reviewNoIssues => 'Walang nakitang problema sa mga tala.';
+
+  @override
+  String reviewIssues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tala ang kailangang suriin',
+      one: '1 tala ang kailangang suriin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get palistaTitle => 'Palista';
+
+  @override
+  String palistaTileSubtitle(String amount, int count) {
+    return '$amount utang · $count suki';
+  }
+
+  @override
+  String get custSearch => 'Hanapin ang pangalan, palayaw o telepono';
+
+  @override
+  String get custFilterOwing => 'May Utang';
+
+  @override
+  String get custFilterPaid => 'Bayad Na';
+
+  @override
+  String get custFilterAll => 'Lahat';
+
+  @override
+  String get custFilterArchived => 'Naka-archive';
+
+  @override
+  String get custAdd => 'Bagong Suki';
+
+  @override
+  String get custEmpty => 'Wala pang suki rito';
+
+  @override
+  String custOwes(String amount) {
+    return 'May utang na $amount';
+  }
+
+  @override
+  String get custPaidUp => 'Bayad na';
+
+  @override
+  String get custOverdue => 'Lampas na sa takdang petsa';
+
+  @override
+  String get custOverLimit => 'Lampas sa limitasyon';
+
+  @override
+  String get custActionView => 'Tingnan';
+
+  @override
+  String get custActionRepay => 'Magbayad ng Utang';
+
+  @override
+  String get custActionEdit => 'I-edit';
+
+  @override
+  String get custActionArchive => 'I-archive';
+
+  @override
+  String get custActionReactivate => 'Ibalik sa listahan';
+
+  @override
+  String get custMoreActions => 'Iba pang gagawin';
+
+  @override
+  String get custFormTitleNew => 'Bagong Suki';
+
+  @override
+  String get custFormTitleEdit => 'I-edit ang Suki';
+
+  @override
+  String get custName => 'Pangalan';
+
+  @override
+  String get custAlias => 'Palayaw (opsyonal)';
+
+  @override
+  String get custPhone => 'Telepono (opsyonal)';
+
+  @override
+  String get custNotes => 'Pribadong tala (opsyonal)';
+
+  @override
+  String get custLimit => 'Limitasyon sa Utang (opsyonal)';
+
+  @override
+  String get custLimitHelp =>
+      'Blangko = walang limitasyon. ₱0 = bawal na ang bagong utang.';
+
+  @override
+  String get custTerm => 'Karaniwang palugit';
+
+  @override
+  String get custTermNone => 'Walang takdang petsa';
+
+  @override
+  String custTermDays(int days) {
+    return '$days araw';
+  }
+
+  @override
+  String get custDuplicate =>
+      'May suki nang ganitong pangalan. Lagyan ng palayaw para hindi mapagkamalan.';
+
+  @override
+  String get custSave => 'I-save';
+
+  @override
+  String get custOwnerNote =>
+      'Hindi kandado ang owner mode: kahit sino na may hawak ng telepono ay puwedeng magbukas nito (darating ang PIN).';
+
+  @override
+  String custArchiveConfirm(String name) {
+    return 'I-archive si $name? Mananatili ang kasaysayan at puwede siyang ibalik.';
+  }
+
+  @override
+  String get custBalance => 'Natitirang Utang';
+
+  @override
+  String custLimitShown(String amount) {
+    return 'Limitasyon sa Utang: $amount';
+  }
+
+  @override
+  String get custNoLimit => 'Walang limitasyon sa utang';
+
+  @override
+  String custTermShown(int days) {
+    return 'Karaniwang palugit: $days araw';
+  }
+
+  @override
+  String get custOpenItems => 'Hindi pa bayad';
+
+  @override
+  String get custHistory => 'Kasaysayan';
+
+  @override
+  String get custPeriodAll => 'Lahat';
+
+  @override
+  String get custPeriod30 => 'Huling 30 araw';
+
+  @override
+  String custBalanceBefore(String amount) {
+    return 'Utang bago nito: $amount';
+  }
+
+  @override
+  String custRunning(String amount) {
+    return 'Utang $amount';
+  }
+
+  @override
+  String custDue(String date) {
+    return 'Takdang Petsa: $date';
+  }
+
+  @override
+  String custOriginalDate(String date) {
+    return 'Mula sa lumang palista, $date';
+  }
+
+  @override
+  String get custTotalCredit => 'Binili nang utang';
+
+  @override
+  String get custTotalOpening => 'Panimulang Utang';
+
+  @override
+  String get custTotalRepaid => 'Mga bayad';
+
+  @override
+  String get custTotalRefunded => 'Ibinalik na pera';
+
+  @override
+  String get custTotalCorrections => 'Mga pagtatama';
+
+  @override
+  String get custTotalCancelled => 'Kinansela dahil sa pagbalik';
+
+  @override
+  String evtSaleCredit(String receipt) {
+    return 'Utang sa resibo #$receipt';
+  }
+
+  @override
+  String get evtOpening => 'Panimulang Utang';
+
+  @override
+  String get evtCorrectionUp => 'Pagtatama (dagdag)';
+
+  @override
+  String get evtCorrectionDown => 'Pagtatama (bawas)';
+
+  @override
+  String get evtCorrectionUndo => 'Binawi ang pagtatama';
+
+  @override
+  String evtRepayment(String method) {
+    return 'Bayad ($method)';
+  }
+
+  @override
+  String get evtRepaymentUndo => 'Binawi ang bayad';
+
+  @override
+  String evtSaleCancel(String receipt) {
+    return 'Kinansela ang resibo #$receipt';
+  }
+
+  @override
+  String get evtUndone => 'Binawi na';
+
+  @override
+  String get evtUndoRepayment => 'Bawiin ang bayad na ito';
+
+  @override
+  String get evtUndoCorrection => 'Bawiin ang pagtatamang ito';
+
+  @override
+  String oblSale(String receipt) {
+    return 'Resibo #$receipt';
+  }
+
+  @override
+  String get oblCorrection => 'Pagtatama';
+
+  @override
+  String oblRemaining(String left, String total) {
+    return '$left sa $total ang natitira';
+  }
+
+  @override
+  String get repayTitle => 'Magbayad ng Utang';
+
+  @override
+  String get repayAmount => 'Halagang ibabayad sa utang';
+
+  @override
+  String get repayFull => 'Buong utang';
+
+  @override
+  String get repayCashReceived => 'Perang tinanggap';
+
+  @override
+  String repayChange(String amount) {
+    return 'Sukli: $amount';
+  }
+
+  @override
+  String get repayPreview => 'Babayaran (pinakaluma muna)';
+
+  @override
+  String repayAfter(String amount) {
+    return 'Matitirang utang: $amount';
+  }
+
+  @override
+  String get repayConfirm => 'Tanggapin ang Bayad';
+
+  @override
+  String repayDone(String amount, String method, String left) {
+    return 'Natanggap ang $amount ($method). Natitirang utang $left.';
+  }
+
+  @override
+  String get repayNotReceipt => 'Hindi ito opisyal na resibo.';
+
+  @override
+  String get repayDoneButton => 'Tapos na';
+
+  @override
+  String get openingHelp =>
+      'Utang mula sa lumang palista. Hindi ito benta at walang galaw ng pera o paninda.';
+
+  @override
+  String get openingAmount => 'Halaga ng utang';
+
+  @override
+  String get openingDate => 'Petsa sa lumang palista (opsyonal)';
+
+  @override
+  String get openingNoDate => 'Walang petsa';
+
+  @override
+  String get openingPickDate => 'Pumili ng petsa';
+
+  @override
+  String get openingNote => 'Tala (opsyonal)';
+
+  @override
+  String get openingOverLimit =>
+      'Lampas ito sa limitasyon. Bawal muna ang bagong utang hangga\'t hindi bumababa.';
+
+  @override
+  String get correctTitle => 'Itama ang Utang';
+
+  @override
+  String get correctUp => 'Dagdagan';
+
+  @override
+  String get correctDown => 'Bawasan';
+
+  @override
+  String get correctAmount => 'Halaga';
+
+  @override
+  String get correctReason => 'Dahilan (kailangan)';
+
+  @override
+  String get correctWarning =>
+      'Hindi ito para sa bayad o ibinalik na paninda: gamitin ang Magbayad ng Utang o Ibalik ang Binili.';
+
+  @override
+  String get correctSave => 'I-save ang Pagtatama';
+
+  @override
+  String get undoTitle => 'Bawiin';
+
+  @override
+  String undoMoneyBack(String amount, String method) {
+    return 'Naibalik ko ang $amount ($method)';
+  }
+
+  @override
+  String undoDebtBack(String amount) {
+    return 'Babalik ang utang nang $amount.';
+  }
+
+  @override
+  String get undoConfirm => 'Bawiin';
+
+  @override
+  String get creditPay => 'Utang';
+
+  @override
+  String get creditCustomer => 'Suki';
+
+  @override
+  String get creditPickCustomer => 'Hanapin ang suki';
+
+  @override
+  String get creditChangeCustomer => 'Palitan ang suki';
+
+  @override
+  String creditQuickAdd(String name) {
+    return 'Idagdag si “$name” bilang bagong suki';
+  }
+
+  @override
+  String creditCurrentDebt(String amount) {
+    return 'Kasalukuyang utang: $amount';
+  }
+
+  @override
+  String get creditPaidNow => 'Bayad ngayon (opsyonal)';
+
+  @override
+  String creditDepositNote(String amount) {
+    return 'Ang deposito sa bote na $amount ay kailangang bayaran ngayon.';
+  }
+
+  @override
+  String creditNewDebt(String amount) {
+    return 'Bagong utang: $amount';
+  }
+
+  @override
+  String creditResulting(String amount) {
+    return 'Kabuuang utang pagkatapos: $amount';
+  }
+
+  @override
+  String get creditDue => 'Takdang Petsa';
+
+  @override
+  String creditConfirm(String name) {
+    return 'Ilista ang Benta kay $name';
+  }
+
+  @override
+  String creditDone(String name, String amount) {
+    return 'Nailista. Utang ni $name ngayon: $amount.';
+  }
+
+  @override
+  String get settleCredit => 'Utang';
+
+  @override
+  String get settlePartly => 'Bahagyang Bayad';
+
+  @override
+  String get settleSettled => 'Bayad Na';
+
+  @override
+  String get salesFilterCredit => 'Utang';
+
+  @override
+  String saleDetailCustomer(String name) {
+    return 'Suki: $name';
+  }
+
+  @override
+  String saleDetailCredit(String credit, String left) {
+    return 'Utang $credit · $left pa ang natitira';
+  }
+
+  @override
+  String returnCreditCancel(String amount) {
+    return 'Kakanselahing utang (walang ibabalik): $amount';
+  }
+
+  @override
+  String returnCreditRefund(String amount, String method) {
+    return 'Ibalik ang $amount ($method)';
+  }
+
+  @override
+  String get returnBlockedNoncash =>
+      'May pagtatama sa utang na nakalapat sa bentang ito. Bawiin muna ang pagtatamang iyon sa Palista.';
+
+  @override
+  String get reviewPalista => 'Palista (utang ng suki)';
+
+  @override
+  String get reviewCreditSales => 'Benta nang utang (kita)';
+
+  @override
+  String get reviewNewDebt => 'Bagong utang mula sa benta';
+
+  @override
+  String get reviewCollectionsCash => 'Bayad sa utang, cash';
+
+  @override
+  String get reviewCollectionsGcash => 'Bayad sa utang, GCash';
+
+  @override
+  String get reviewRepayRefundCash => 'Ibinalik na bayad, cash';
+
+  @override
+  String get reviewRepayRefundGcash => 'Ibinalik na bayad, GCash';
+
+  @override
+  String get reviewCreditCancelled => 'Utang na kinansela dahil sa pagbalik';
+
+  @override
+  String get reviewOpeningDebt => 'Panimulang utang (hindi benta)';
+
+  @override
+  String get reviewCorrections => 'Pagtatama sa utang (walang pera)';
+
+  @override
+  String get reviewReceivables =>
+      'Kabuuang utang ng mga suki (katapusan ng araw)';
+
+  @override
+  String get credErrNameRequired => 'Ilagay ang pangalan ng suki.';
+
+  @override
+  String get credErrTooLong => 'Masyadong mahaba ang sulat.';
+
+  @override
+  String get credErrAmount => 'Maglagay ng halagang higit sa ₱0.';
+
+  @override
+  String get credErrTooLarge => 'Masyadong malaki ang halaga.';
+
+  @override
+  String get credErrLimit => 'Hindi tama ang limitasyon sa utang.';
+
+  @override
+  String get credErrTerm => 'Pumili ng palugit mula 1 hanggang 365 araw.';
+
+  @override
+  String get credErrDate => 'Hindi tama ang petsa.';
+
+  @override
+  String get credErrNotFound => 'Hindi nahanap ang suki.';
+
+  @override
+  String get credErrArchived =>
+      'Naka-archive ang suki. Ibalik muna siya sa listahan.';
+
+  @override
+  String get credErrBalanceNotZero =>
+      'Ang suki lang na walang utang ang puwedeng i-archive.';
+
+  @override
+  String get credErrOpeningExists =>
+      'Naitala na ang panimulang utang ng suki. Gamitin ang Itama ang Utang.';
+
+  @override
+  String get credErrNothingToCredit =>
+      'Walang matitirang utang. Gamitin ang Cash o GCash.';
+
+  @override
+  String get credErrDeposit =>
+      'Ang deposito sa bote ay kailangang bayaran ngayon, hindi iuutang.';
+
+  @override
+  String get credErrLimitExceeded =>
+      'Lalampas ito sa limitasyon ng suki. Bawasan ang halaga o magpabayad muna.';
+
+  @override
+  String get credErrExceedsBalance => 'Higit ito sa utang ng suki.';
+
+  @override
+  String get credErrPreviewChanged =>
+      'Nagbago ang utang. Tingnan ang bagong hatian at kumpirmahin ulit.';
+
+  @override
+  String get credErrPaymentShort => 'Kulang ang perang tinanggap.';
+
+  @override
+  String get credErrGcash => 'Kumpirmahin na dumating ang padala sa GCash.';
+
+  @override
+  String get credErrConfirm => 'Kumpirmahin muna.';
+
+  @override
+  String get credErrReason => 'Ilagay ang dahilan.';
+
+  @override
+  String get credErrObligationCancelled =>
+      'Napunta ang bayad na ito sa bentang ibinalik. Hindi na ito mababawi.';
+
+  @override
+  String get credErrRepaymentRefunded =>
+      'Naibalik na ang bahagi ng bayad na ito. Hindi na ito mababawi.';
+
+  @override
+  String get credErrAlreadyUndone => 'Nabawi na ito.';
+
+  @override
+  String get credErrNoncash =>
+      'May pagtatama sa utang na nakalapat sa bentang ito. Bawiin muna ang pagtatamang iyon sa Palista.';
+
+  @override
+  String get credErrConflict =>
+      'Naitala na ito na iba ang detalye. Ulitin mula sa simula.';
+
+  @override
+  String get debtOpeningTitle => 'Panimulang Utang';
+
+  @override
+  String get debtOpeningConfirm =>
+      'Tiningnan ko ang halagang ito sa lumang palista';
+
+  @override
+  String get debtOpeningSave => 'Itala ang Panimulang Utang';
+
+  @override
+  String get custActionOpening => 'Panimulang Utang';
+
+  @override
+  String get custActionCorrect => 'Itama ang Utang';
+
+  @override
+  String get creditNoCustomers => 'Walang nahanap na suki';
+
+  @override
+  String creditLimitLeft(String amount) {
+    return 'Puwede pang umutang ng $amount';
+  }
+
+  @override
+  String get creditBlocked => 'Bawal na ang bagong utang sa suki na ito';
 }

@@ -276,6 +276,84 @@ class InventoryRepository {
   }
 
   // --------------------------------------------------------------------
+  // Stock setup queue (Day 4.1)
+  // --------------------------------------------------------------------
+
+  static const _setupSql = '''
+SELECT p.id AS pid, p.name, v.id AS vid, v.label, m.item_id,
+  i.active, i.initialized_at_utc, b.quantity
+FROM products p
+JOIN product_variants v ON v.product_id = p.id AND v.deleted_at_utc IS NULL
+LEFT JOIN inventory_variant_maps m ON m.variant_id = v.id
+  AND m.deleted_at_utc IS NULL
+LEFT JOIN inventory_items i ON i.id = m.item_id AND i.deleted_at_utc IS NULL
+LEFT JOIN inventory_balances b ON b.item_id = i.id
+WHERE p.store_id = ?1 AND p.deleted_at_utc IS NULL
+  AND p.kind = 'merchandise'
+  AND p.stock_policy IN ('tracked', 'bulk_shared', 'prepared')
+  AND (?2 = '' OR p.search_text LIKE ?3 ESCAPE '\\' OR v.barcode = ?4)
+  AND (i.id IS NULL OR i.active = 0 OR i.initialized_at_utc IS NULL
+    OR (?5 = 1 AND b.quantity = 0))
+ORDER BY p.name COLLATE NOCASE, v.base_quantity, v.label
+''';
+
+  /// Tracked products that cannot be sold yet, and why: no pool, not
+  /// counted, switched off, or (with [includeEmpty]) counted at zero.
+  /// Read-only; setting up reuses the normal pool and opening commands.
+  Future<List<StockSetupEntry>> setupQueue({
+    String query = '',
+    bool includeEmpty = true,
+  }) async {
+    final q = SearchText.normalize(query);
+    final like =
+        '%${q.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
+    final rows = await _db
+        .customSelect(
+          _setupSql,
+          variables: [
+            Variable.withString(_store),
+            Variable.withString(q),
+            Variable.withString(like),
+            Variable.withString(query.trim()),
+            Variable.withBool(includeEmpty),
+          ],
+        )
+        .get();
+    final entries = <String, StockSetupEntry>{};
+    for (final r in rows) {
+      final item = r.read<String?>('item_id');
+      final reason = item == null
+          ? StockSetupReason.noPool
+          : !r.read<bool>('active')
+          ? StockSetupReason.inactive
+          : r.read<int?>('initialized_at_utc') == null
+          ? StockSetupReason.notCounted
+          : StockSetupReason.zeroStock;
+      final pid = r.read<String>('pid');
+      final key = item ?? 'product:$pid';
+      final e = entries[key] ??= StockSetupEntry(
+        reason: reason,
+        productId: pid,
+        name: r.read<String>('name'),
+        sizes: [],
+        variantIds: [],
+        itemId: item,
+      );
+      e.sizes.add(r.read<String>('label'));
+      e.variantIds.add(r.read<String>('vid'));
+    }
+    return entries.values.toList();
+  }
+
+  /// The setup row for one size, or null when it can be sold.
+  Future<StockSetupEntry?> setupFor(String variantId) async {
+    for (final e in await setupQueue()) {
+      if (e.variantIds.contains(variantId)) return e;
+    }
+    return null;
+  }
+
+  // --------------------------------------------------------------------
   // History
   // --------------------------------------------------------------------
 

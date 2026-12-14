@@ -256,7 +256,7 @@ typedef NewVariant = VariantInput;
 class ProductInput {
   const ProductInput({
     required this.name,
-    required this.sku,
+    this.sku = '',
     required this.baseUnit,
     required this.variants,
     this.alias,
@@ -268,6 +268,11 @@ class ProductInput {
 
   final String name;
   final String? alias;
+
+  /// Product code. Leave empty (the default): the repository assigns the
+  /// next `TK-000001` code inside the create transaction. A non-empty
+  /// value is kept as given (imports, demo data, existing tests). Ignored
+  /// on update: a product's code never changes through editing.
   final String sku;
 
   /// NULL = Uncategorized.
@@ -309,6 +314,11 @@ abstract final class ProductNormalizer {
   static const maxBarcodeLength = 64;
 
   static String sku(String raw) => raw.trim().toUpperCase();
+
+  /// Automatic product codes: `TK-` and at least six digits.
+  static const productCodePrefix = 'TK-';
+  static String productCode(int n) =>
+      '$productCodePrefix${n.toString().padLeft(6, '0')}';
 
   /// Blank barcodes become null so "no barcode" is never a unique value.
   /// Leading zeroes are preserved (barcodes are text).

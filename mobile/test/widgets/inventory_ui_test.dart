@@ -243,7 +243,8 @@ void main() {
 
       await tapKey(tester, 'scan-register');
       await typeKey(tester, 'field-name', 'Sabon Panlaba');
-      await typeKey(tester, 'field-sku', 'SABON-1');
+      // The product code is assigned automatically; there is no field.
+      expect(find.byKey(const Key('field-sku')), findsNothing);
       await typeKey(tester, 'variant-0-label', '1 bar');
       await typeKey(tester, 'variant-0-qty', '1');
       await typeKey(tester, 'variant-0-price', '25');

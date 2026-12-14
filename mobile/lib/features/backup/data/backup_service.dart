@@ -477,7 +477,8 @@ class BackupService {
         }
       }
       if (existing.contains('sales')) {
-        // v6: totals, payments, deposits and refunds must agree.
+        // v6/v7: totals, payments, deposits, refunds, returns and opening
+        // deposit liabilities must agree.
         final bad = db.select(salesInconsistencySql);
         if (bad.isNotEmpty) {
           throw BackupException(
@@ -731,6 +732,19 @@ const _storeScopedTables = [
   'sale_payments',
   'deposit_events',
   'sale_drafts',
+  // v7 (Day 4.1)
+  'sale_returns',
+  'sale_return_lines',
+  'deposit_opening_batches',
+  'deposit_opening_cohorts',
+  'deposit_opening_events',
+  // v8 (Day 5)
+  'customers',
+  'customer_debt_events',
+  'customer_debt_obligations',
+  'customer_repayments',
+  'customer_debt_allocations',
+  'customer_repayment_refunds',
 ];
 
 /// v5 archives: cached balances must equal their ledger (sums and the last

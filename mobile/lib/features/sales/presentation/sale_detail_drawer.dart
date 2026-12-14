@@ -80,6 +80,28 @@ class SaleDetailDrawer extends ConsumerWidget {
                     color: theme.colorScheme.error,
                   ),
                 ),
+              if (sale.saleReturn case final x?) ...[
+                Text(
+                  l10n.returnDetail(
+                    peso(x.totalCentavos),
+                    methodLabel(l10n, x.method),
+                    x.reason,
+                  ),
+                  key: const Key('sale-detail-returned'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+                if (owner)
+                  Text(
+                    l10n.returnCostLine(
+                      peso(x.recoveredCostCentavos),
+                      peso(x.unrecoveredCostCentavos),
+                    ),
+                    key: const Key('sale-detail-return-cost'),
+                    style: row,
+                  ),
+              ],
               const Divider(),
               for (final l in sale.lines) ...[
                 amount(
@@ -118,6 +140,27 @@ class SaleDetailDrawer extends ConsumerWidget {
                 if (p.reference != null)
                   Text(l10n.salesReference(p.reference!), style: row),
               ],
+              if (sale.credit case final c?) ...[
+                Text(
+                  l10n.saleDetailCustomer(c.customerName),
+                  key: const Key('sale-detail-customer'),
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  l10n.saleDetailCredit(
+                    peso(c.creditCentavos),
+                    peso(c.outstandingCentavos),
+                  ),
+                  key: const Key('sale-detail-credit'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (settlementLabel(l10n, sale.settlement) case final s?)
+                  Text(s, key: const Key('sale-detail-settlement'), style: row),
+                if (c.dueDate != null)
+                  Text(l10n.custDue(c.dueDate!), style: row),
+              ],
               if (owner) ...[
                 const Divider(),
                 amount(l10n.salesKnownCost, peso(sale.costKnownCentavos)),
@@ -149,7 +192,7 @@ class SaleDetailDrawer extends ConsumerWidget {
                             '${paymentLabel(l10n, r.method)}'
                             '${r.reversed ? ' · ${l10n.salesReversed}' : ''}',
                           ),
-                          if (!r.reversed && !sale.reversed)
+                          if (!r.reversed && !sale.cancelled)
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(

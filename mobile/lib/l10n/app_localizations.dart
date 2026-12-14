@@ -590,18 +590,6 @@ abstract class AppLocalizations {
   /// **'Other names (separate with commas)'**
   String get fieldAliases;
 
-  /// No description provided for @skuHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Short code for this product. It must be unique and is never reused.'**
-  String get skuHelp;
-
-  /// No description provided for @generateSku.
-  ///
-  /// In en, this message translates to:
-  /// **'Make a SKU'**
-  String get generateSku;
-
   /// No description provided for @legacyCategoryNote.
   ///
   /// In en, this message translates to:
@@ -4541,7 +4529,7 @@ abstract class AppLocalizations {
   /// No description provided for @saleErrReversalUnsafe.
   ///
   /// In en, this message translates to:
-  /// **'Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.'**
+  /// **'Stock moved after this sale, so it can no longer be reversed exactly. Use Return Sale instead.'**
   String get saleErrReversalUnsafe;
 
   /// No description provided for @saleErrHasRefunds.
@@ -4597,6 +4585,1410 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search item instead'**
   String get posSearchInstead;
+
+  /// No description provided for @fieldProductCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Code'**
+  String get fieldProductCode;
+
+  /// No description provided for @invDocSaleReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale return'**
+  String get invDocSaleReturn;
+
+  /// No description provided for @saleErrAlreadyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale was already returned.'**
+  String get saleErrAlreadyReturned;
+
+  /// No description provided for @saleErrDisposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose if {name} goes back to stock or not.'**
+  String saleErrDisposition(String name);
+
+  /// No description provided for @saleErrCannotRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is a supply that was used up. It cannot go back to stock.'**
+  String saleErrCannotRestock(String name);
+
+  /// No description provided for @saleErrReturnUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough empty bottles in stock to give back to the customer. Count the empties first, or ask the owner.'**
+  String get saleErrReturnUnsupported;
+
+  /// No description provided for @saleErrOpeningExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The opening deposits were already entered. Use a correction instead.'**
+  String get saleErrOpeningExists;
+
+  /// No description provided for @saleErrLiabilityNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'That would make the bottles owed less than zero.'**
+  String get saleErrLiabilityNegative;
+
+  /// No description provided for @posScanSameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Same item again? Move the barcode away for a moment, or tap +1 more.'**
+  String get posScanSameHint;
+
+  /// No description provided for @invSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Up Stock'**
+  String get invSetupTitle;
+
+  /// No description provided for @invSetupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Up Stock'**
+  String get invSetupAction;
+
+  /// No description provided for @invSetupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'All tracked products are ready to sell.'**
+  String get invSetupEmpty;
+
+  /// No description provided for @invSetupNoPool.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock yet: choose own or shared stock'**
+  String get invSetupNoPool;
+
+  /// No description provided for @invSetupNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted yet: enter the opening stock'**
+  String get invSetupNotCounted;
+
+  /// No description provided for @invSetupInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is turned off'**
+  String get invSetupInactive;
+
+  /// No description provided for @invSetupZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock: stock in when it arrives'**
+  String get invSetupZero;
+
+  /// No description provided for @invSetupTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn stock back on'**
+  String get invSetupTurnOn;
+
+  /// No description provided for @returnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Sale'**
+  String get returnTitle;
+
+  /// No description provided for @returnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Return'**
+  String get returnReason;
+
+  /// No description provided for @returnRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Stock'**
+  String get returnRestock;
+
+  /// No description provided for @returnNotRecoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Go Back to Stock'**
+  String get returnNotRecoverable;
+
+  /// No description provided for @returnMoneyGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Money Returned to the customer'**
+  String get returnMoneyGiven;
+
+  /// No description provided for @returnGoodsHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'Items received back (or confirmed unusable)'**
+  String get returnGoodsHandled;
+
+  /// No description provided for @returnDepositsReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked the bottles and deposits above'**
+  String get returnDepositsReviewed;
+
+  /// No description provided for @returnTryReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this sale entered by mistake? Undo it exactly instead.'**
+  String get returnTryReverse;
+
+  /// No description provided for @returnMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Give back {amount} by {method}.'**
+  String returnMoneyBack(String amount, String method);
+
+  /// No description provided for @returnEmptiesBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Give back {count} empty {name} the customer left.'**
+  String returnEmptiesBack(int count, String name);
+
+  /// No description provided for @returnDepositIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'The bottle deposit of {amount} is included and cancelled.'**
+  String returnDepositIncluded(String amount);
+
+  /// No description provided for @returnBlockedRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the bottle refunds of this sale first.'**
+  String get returnBlockedRefunds;
+
+  /// No description provided for @returnBlockedEmpties.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough empty {name} in stock to give back.'**
+  String returnBlockedEmpties(String name);
+
+  /// No description provided for @returnDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned: {amount} by {method} · {reason}'**
+  String returnDetail(String amount, String method, String reason);
+
+  /// No description provided for @returnCostLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost back in stock {recovered} · lost {lost}'**
+  String returnCostLine(String recovered, String lost);
+
+  /// No description provided for @salesReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get salesReturned;
+
+  /// No description provided for @salesReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get salesReturns;
+
+  /// No description provided for @openingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Deposits'**
+  String get openingTitle;
+
+  /// No description provided for @openingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No opening bottle deposits yet.'**
+  String get openingEmpty;
+
+  /// No description provided for @openingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle deposits customers paid before TindaKo. Not a sale: no cash or stock moves.'**
+  String get openingHint;
+
+  /// No description provided for @openingContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bottle'**
+  String get openingContainer;
+
+  /// No description provided for @openingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit per bottle'**
+  String get openingRate;
+
+  /// No description provided for @openingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of bottles'**
+  String get openingCount;
+
+  /// No description provided for @openingReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Note or customer (optional)'**
+  String get openingReference;
+
+  /// No description provided for @openingAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another rate'**
+  String get openingAddRow;
+
+  /// No description provided for @openingRemoveRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get openingRemoveRow;
+
+  /// No description provided for @openingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total owed: {amount}'**
+  String openingTotal(String amount);
+
+  /// No description provided for @openingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The counts are right. This is entered once only.'**
+  String get openingConfirm;
+
+  /// No description provided for @openingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Opening Deposits'**
+  String get openingSave;
+
+  /// No description provided for @openingErrRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete every row: bottle, deposit and count.'**
+  String get openingErrRows;
+
+  /// No description provided for @openingNoContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an empty-bottle stock item in Inventory first.'**
+  String get openingNoContainers;
+
+  /// No description provided for @openingOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Deposit: {count} · {amount}'**
+  String openingOutstanding(int count, String amount);
+
+  /// No description provided for @openingAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the count'**
+  String get openingAdjust;
+
+  /// No description provided for @openingLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get openingLess;
+
+  /// No description provided for @openingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get openingMore;
+
+  /// No description provided for @openingRefundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottles brought back'**
+  String get openingRefundCount;
+
+  /// No description provided for @openingRefundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay back {amount}'**
+  String openingRefundAmount(String amount);
+
+  /// No description provided for @openingMoneyGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Money given to the customer'**
+  String get openingMoneyGiven;
+
+  /// No description provided for @openingUndoBottles.
+  ///
+  /// In en, this message translates to:
+  /// **'The bottles went back to the customer'**
+  String get openingUndoBottles;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Sales'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get reviewSales;
+
+  /// No description provided for @reviewReversals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 undone sale} other{{count} undone sales}}'**
+  String reviewReversals(int count);
+
+  /// No description provided for @reviewReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 return} other{{count} returns}}'**
+  String reviewReturns(int count);
+
+  /// No description provided for @reviewMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get reviewMoney;
+
+  /// No description provided for @reviewOpeningRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening deposits paid back'**
+  String get reviewOpeningRefunds;
+
+  /// No description provided for @reviewCashMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Net cash movement (not a drawer count)'**
+  String get reviewCashMovement;
+
+  /// No description provided for @reviewDeposits.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle deposits'**
+  String get reviewDeposits;
+
+  /// No description provided for @reviewDepositsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits collected'**
+  String get reviewDepositsIn;
+
+  /// No description provided for @reviewOpeningRefundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 opening refund} other{{count} opening refunds}}'**
+  String reviewOpeningRefundCount(int count);
+
+  /// No description provided for @reviewSaleDepositsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed (sales)'**
+  String get reviewSaleDepositsOwed;
+
+  /// No description provided for @reviewOpeningOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed (opening)'**
+  String get reviewOpeningOwed;
+
+  /// No description provided for @reviewReturnCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of returns'**
+  String get reviewReturnCost;
+
+  /// No description provided for @reviewCostIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some costs are unknown.'**
+  String get reviewCostIncomplete;
+
+  /// No description provided for @reviewChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking records…'**
+  String get reviewChecking;
+
+  /// No description provided for @reviewNoIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found in the records.'**
+  String get reviewNoIssues;
+
+  /// No description provided for @reviewIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record needs checking} other{{count} records need checking}}'**
+  String reviewIssues(int count);
+
+  /// No description provided for @palistaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Palista'**
+  String get palistaTitle;
+
+  /// No description provided for @palistaTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} owed · {count} customers'**
+  String palistaTileSubtitle(String amount, int count);
+
+  /// No description provided for @custSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, nickname or phone'**
+  String get custSearch;
+
+  /// No description provided for @custFilterOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'With debt'**
+  String get custFilterOwing;
+
+  /// No description provided for @custFilterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid up'**
+  String get custFilterPaid;
+
+  /// No description provided for @custFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get custFilterAll;
+
+  /// No description provided for @custFilterArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get custFilterArchived;
+
+  /// No description provided for @custAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get custAdd;
+
+  /// No description provided for @custEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers here yet'**
+  String get custEmpty;
+
+  /// No description provided for @custOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {amount}'**
+  String custOwes(String amount);
+
+  /// No description provided for @custPaidUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid up'**
+  String get custPaidUp;
+
+  /// No description provided for @custOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due date'**
+  String get custOverdue;
+
+  /// No description provided for @custOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over credit limit'**
+  String get custOverLimit;
+
+  /// No description provided for @custActionView.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get custActionView;
+
+  /// No description provided for @custActionRepay.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive payment'**
+  String get custActionRepay;
+
+  /// No description provided for @custActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get custActionEdit;
+
+  /// No description provided for @custActionArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get custActionArchive;
+
+  /// No description provided for @custActionReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back to list'**
+  String get custActionReactivate;
+
+  /// No description provided for @custMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get custMoreActions;
+
+  /// No description provided for @custFormTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get custFormTitleNew;
+
+  /// No description provided for @custFormTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get custFormTitleEdit;
+
+  /// No description provided for @custName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get custName;
+
+  /// No description provided for @custAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname (optional)'**
+  String get custAlias;
+
+  /// No description provided for @custPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get custPhone;
+
+  /// No description provided for @custNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Private notes (optional)'**
+  String get custNotes;
+
+  /// No description provided for @custLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit (optional)'**
+  String get custLimit;
+
+  /// No description provided for @custLimitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank = no limit. ₱0 = no new credit.'**
+  String get custLimitHelp;
+
+  /// No description provided for @custTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual time to pay'**
+  String get custTerm;
+
+  /// No description provided for @custTermNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get custTermNone;
+
+  /// No description provided for @custTermDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String custTermDays(int days);
+
+  /// No description provided for @custDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another customer has this name. Add a nickname so you can tell them apart.'**
+  String get custDuplicate;
+
+  /// No description provided for @custSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get custSave;
+
+  /// No description provided for @custOwnerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner mode is not a lock: anyone holding the phone can turn it on (a PIN comes later).'**
+  String get custOwnerNote;
+
+  /// No description provided for @custArchiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {name}? The history is kept and you can bring them back.'**
+  String custArchiveConfirm(String name);
+
+  /// No description provided for @custBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining debt'**
+  String get custBalance;
+
+  /// No description provided for @custLimitShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit: {amount}'**
+  String custLimitShown(String amount);
+
+  /// No description provided for @custNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit limit'**
+  String get custNoLimit;
+
+  /// No description provided for @custTermShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual time to pay: {days} days'**
+  String custTermShown(int days);
+
+  /// No description provided for @custOpenItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Still unpaid'**
+  String get custOpenItems;
+
+  /// No description provided for @custHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get custHistory;
+
+  /// No description provided for @custPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get custPeriodAll;
+
+  /// No description provided for @custPeriod30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get custPeriod30;
+
+  /// No description provided for @custBalanceBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt before this: {amount}'**
+  String custBalanceBefore(String amount);
+
+  /// No description provided for @custRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt {amount}'**
+  String custRunning(String amount);
+
+  /// No description provided for @custDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String custDue(String date);
+
+  /// No description provided for @custOriginalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From the old notebook, {date}'**
+  String custOriginalDate(String date);
+
+  /// No description provided for @custTotalCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on credit'**
+  String get custTotalCredit;
+
+  /// No description provided for @custTotalOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening debt'**
+  String get custTotalOpening;
+
+  /// No description provided for @custTotalRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get custTotalRepaid;
+
+  /// No description provided for @custTotalRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Money given back'**
+  String get custTotalRefunded;
+
+  /// No description provided for @custTotalCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrections'**
+  String get custTotalCorrections;
+
+  /// No description provided for @custTotalCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by returns'**
+  String get custTotalCancelled;
+
+  /// No description provided for @evtSaleCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale #{receipt}'**
+  String evtSaleCredit(String receipt);
+
+  /// No description provided for @evtOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening debt'**
+  String get evtOpening;
+
+  /// No description provided for @evtCorrectionUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction (added)'**
+  String get evtCorrectionUp;
+
+  /// No description provided for @evtCorrectionDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction (reduced)'**
+  String get evtCorrectionDown;
+
+  /// No description provided for @evtCorrectionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction undone'**
+  String get evtCorrectionUndo;
+
+  /// No description provided for @evtRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment ({method})'**
+  String evtRepayment(String method);
+
+  /// No description provided for @evtRepaymentUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment undone'**
+  String get evtRepaymentUndo;
+
+  /// No description provided for @evtSaleCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale #{receipt} cancelled'**
+  String evtSaleCancel(String receipt);
+
+  /// No description provided for @evtUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get evtUndone;
+
+  /// No description provided for @evtUndoRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this payment'**
+  String get evtUndoRepayment;
+
+  /// No description provided for @evtUndoCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this correction'**
+  String get evtUndoCorrection;
+
+  /// No description provided for @oblSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt #{receipt}'**
+  String oblSale(String receipt);
+
+  /// No description provided for @oblCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get oblCorrection;
+
+  /// No description provided for @oblRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} left'**
+  String oblRemaining(String left, String total);
+
+  /// No description provided for @repayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive payment'**
+  String get repayTitle;
+
+  /// No description provided for @repayAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid on the debt'**
+  String get repayAmount;
+
+  /// No description provided for @repayFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole debt'**
+  String get repayFull;
+
+  /// No description provided for @repayCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get repayCashReceived;
+
+  /// No description provided for @repayChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change: {amount}'**
+  String repayChange(String amount);
+
+  /// No description provided for @repayPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off (oldest first)'**
+  String get repayPreview;
+
+  /// No description provided for @repayAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining debt after: {amount}'**
+  String repayAfter(String amount);
+
+  /// No description provided for @repayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive payment'**
+  String get repayConfirm;
+
+  /// No description provided for @repayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {amount} ({method}). Remaining debt {left}.'**
+  String repayDone(String amount, String method, String left);
+
+  /// No description provided for @repayNotReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Not an official receipt.'**
+  String get repayNotReceipt;
+
+  /// No description provided for @repayDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get repayDoneButton;
+
+  /// No description provided for @openingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt from your old notebook. It is not a sale and moves no cash or stock.'**
+  String get openingHelp;
+
+  /// No description provided for @openingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount owed'**
+  String get openingAmount;
+
+  /// No description provided for @openingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date in the old notebook (optional)'**
+  String get openingDate;
+
+  /// No description provided for @openingNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get openingNoDate;
+
+  /// No description provided for @openingPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get openingPickDate;
+
+  /// No description provided for @openingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get openingNote;
+
+  /// No description provided for @openingOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This is over the credit limit. New credit stays blocked until the debt is lower.'**
+  String get openingOverLimit;
+
+  /// No description provided for @correctTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the debt'**
+  String get correctTitle;
+
+  /// No description provided for @correctUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get correctUp;
+
+  /// No description provided for @correctDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce'**
+  String get correctDown;
+
+  /// No description provided for @correctAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get correctAmount;
+
+  /// No description provided for @correctReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get correctReason;
+
+  /// No description provided for @correctWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for payments or returned goods: use Receive payment or Return.'**
+  String get correctWarning;
+
+  /// No description provided for @correctSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save correction'**
+  String get correctSave;
+
+  /// No description provided for @undoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoTitle;
+
+  /// No description provided for @undoMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I gave back {amount} ({method})'**
+  String undoMoneyBack(String amount, String method);
+
+  /// No description provided for @undoDebtBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The debt goes back up by {amount}.'**
+  String undoDebtBack(String amount);
+
+  /// No description provided for @undoConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoConfirm;
+
+  /// No description provided for @creditPay.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get creditPay;
+
+  /// No description provided for @creditCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get creditCustomer;
+
+  /// No description provided for @creditPickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find customer'**
+  String get creditPickCustomer;
+
+  /// No description provided for @creditChangeCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change customer'**
+  String get creditChangeCustomer;
+
+  /// No description provided for @creditQuickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}” as a new customer'**
+  String creditQuickAdd(String name);
+
+  /// No description provided for @creditCurrentDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Current debt: {amount}'**
+  String creditCurrentDebt(String amount);
+
+  /// No description provided for @creditPaidNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now (optional)'**
+  String get creditPaidNow;
+
+  /// No description provided for @creditDepositNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle deposit {amount} must be paid now.'**
+  String creditDepositNote(String amount);
+
+  /// No description provided for @creditNewDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'New debt: {amount}'**
+  String creditNewDebt(String amount);
+
+  /// No description provided for @creditResulting.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debt after: {amount}'**
+  String creditResulting(String amount);
+
+  /// No description provided for @creditDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get creditDue;
+
+  /// No description provided for @creditConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on {name}\'s credit'**
+  String creditConfirm(String name);
+
+  /// No description provided for @creditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded. {name} now owes {amount}.'**
+  String creditDone(String name, String amount);
+
+  /// No description provided for @settleCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get settleCredit;
+
+  /// No description provided for @settlePartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get settlePartly;
+
+  /// No description provided for @settleSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get settleSettled;
+
+  /// No description provided for @salesFilterCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get salesFilterCredit;
+
+  /// No description provided for @saleDetailCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer: {name}'**
+  String saleDetailCustomer(String name);
+
+  /// No description provided for @saleDetailCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit {credit} · {left} left'**
+  String saleDetailCredit(String credit, String left);
+
+  /// No description provided for @returnCreditCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt cancelled (not refunded): {amount}'**
+  String returnCreditCancel(String amount);
+
+  /// No description provided for @returnCreditRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Give back {amount} ({method})'**
+  String returnCreditRefund(String amount, String method);
+
+  /// No description provided for @returnBlockedNoncash.
+  ///
+  /// In en, this message translates to:
+  /// **'A debt correction is applied to this sale. Undo that correction in Palista first.'**
+  String get returnBlockedNoncash;
+
+  /// No description provided for @reviewPalista.
+  ///
+  /// In en, this message translates to:
+  /// **'Palista (customer credit)'**
+  String get reviewPalista;
+
+  /// No description provided for @reviewCreditSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales on credit (revenue)'**
+  String get reviewCreditSales;
+
+  /// No description provided for @reviewNewDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'New debt from sales'**
+  String get reviewNewDebt;
+
+  /// No description provided for @reviewCollectionsCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments, cash'**
+  String get reviewCollectionsCash;
+
+  /// No description provided for @reviewCollectionsGcash.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments, GCash'**
+  String get reviewCollectionsGcash;
+
+  /// No description provided for @reviewRepayRefundCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments given back, cash'**
+  String get reviewRepayRefundCash;
+
+  /// No description provided for @reviewRepayRefundGcash.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments given back, GCash'**
+  String get reviewRepayRefundGcash;
+
+  /// No description provided for @reviewCreditCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt cancelled by returns'**
+  String get reviewCreditCancelled;
+
+  /// No description provided for @reviewOpeningDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening debt (not a sale)'**
+  String get reviewOpeningDebt;
+
+  /// No description provided for @reviewCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt corrections (no cash)'**
+  String get reviewCorrections;
+
+  /// No description provided for @reviewReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Total owed by customers (end of day)'**
+  String get reviewReceivables;
+
+  /// No description provided for @credErrNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the customer\'s name.'**
+  String get credErrNameRequired;
+
+  /// No description provided for @credErrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That text is too long.'**
+  String get credErrTooLong;
+
+  /// No description provided for @credErrAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount more than ₱0.'**
+  String get credErrAmount;
+
+  /// No description provided for @credErrTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That amount is too large.'**
+  String get credErrTooLarge;
+
+  /// No description provided for @credErrLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The credit limit is not valid.'**
+  String get credErrLimit;
+
+  /// No description provided for @credErrTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time to pay between 1 and 365 days.'**
+  String get credErrTerm;
+
+  /// No description provided for @credErrDate.
+  ///
+  /// In en, this message translates to:
+  /// **'That date is not valid.'**
+  String get credErrDate;
+
+  /// No description provided for @credErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer was not found.'**
+  String get credErrNotFound;
+
+  /// No description provided for @credErrArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is archived. Bring them back to the list first.'**
+  String get credErrArchived;
+
+  /// No description provided for @credErrBalanceNotZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a customer with no debt can be archived.'**
+  String get credErrBalanceNotZero;
+
+  /// No description provided for @credErrOpeningExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer\'s opening debt was already recorded. Use Correct the debt instead.'**
+  String get credErrOpeningExists;
+
+  /// No description provided for @credErrNothingToCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to put on credit. Use Cash or GCash.'**
+  String get credErrNothingToCredit;
+
+  /// No description provided for @credErrDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'The bottle deposit must be paid now, not on credit.'**
+  String get credErrDeposit;
+
+  /// No description provided for @credErrLimitExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This goes over the customer\'s credit limit. Lower the amount or collect a payment first.'**
+  String get credErrLimitExceeded;
+
+  /// No description provided for @credErrExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the customer owes.'**
+  String get credErrExceedsBalance;
+
+  /// No description provided for @credErrPreviewChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The debt changed. Check the new breakdown and confirm again.'**
+  String get credErrPreviewChanged;
+
+  /// No description provided for @credErrPaymentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received is less than the amount.'**
+  String get credErrPaymentShort;
+
+  /// No description provided for @credErrGcash.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that the GCash transfer arrived.'**
+  String get credErrGcash;
+
+  /// No description provided for @credErrConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm first.'**
+  String get credErrConfirm;
+
+  /// No description provided for @credErrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the reason.'**
+  String get credErrReason;
+
+  /// No description provided for @credErrObligationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment went to a sale that was returned. It cannot be undone.'**
+  String get credErrObligationCancelled;
+
+  /// No description provided for @credErrRepaymentRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of this payment was already given back. It cannot be undone.'**
+  String get credErrRepaymentRefunded;
+
+  /// No description provided for @credErrAlreadyUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already undone.'**
+  String get credErrAlreadyUndone;
+
+  /// No description provided for @credErrNoncash.
+  ///
+  /// In en, this message translates to:
+  /// **'A debt correction is applied to this sale. Undo that correction in Palista first.'**
+  String get credErrNoncash;
+
+  /// No description provided for @credErrConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already saved with different details. Start again.'**
+  String get credErrConflict;
+
+  /// No description provided for @debtOpeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening debt'**
+  String get debtOpeningTitle;
+
+  /// No description provided for @debtOpeningConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked this amount against the old notebook'**
+  String get debtOpeningConfirm;
+
+  /// No description provided for @debtOpeningSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Record opening debt'**
+  String get debtOpeningSave;
+
+  /// No description provided for @custActionOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening debt'**
+  String get custActionOpening;
+
+  /// No description provided for @custActionCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the debt'**
+  String get custActionCorrect;
+
+  /// No description provided for @creditNoCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer found'**
+  String get creditNoCustomers;
+
+  /// No description provided for @creditLimitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Can still borrow {amount}'**
+  String creditLimitLeft(String amount);
+
+  /// No description provided for @creditBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'No new credit for this customer'**
+  String get creditBlocked;
 }
 
 class _AppLocalizationsDelegate

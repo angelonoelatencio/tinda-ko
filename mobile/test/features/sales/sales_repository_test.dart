@@ -179,7 +179,9 @@ void main() {
           'sale_payment',
         ]);
         expect(
-          entries.skip(before).every((e) => e.payloadVersion == 5),
+          entries
+              .skip(before)
+              .every((e) => e.payloadVersion == OutboxWriter.payloadVersion),
           isTrue,
         );
         final salePayload = jsonDecode(

@@ -57,7 +57,6 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
   final _scroll = ScrollController();
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _aliases = TextEditingController(text: widget.existing?.alias);
-  late final _sku = TextEditingController(text: widget.existing?.sku);
   late String? _categoryId = widget.existing?.categoryId;
   late BaseUnit _baseUnit = widget.existing?.baseUnit ?? BaseUnit.piece;
   late final List<_VariantDraft> _variants = [
@@ -102,7 +101,7 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
 
   @override
   void dispose() {
-    for (final c in [_name, _aliases, _sku]) {
+    for (final c in [_name, _aliases]) {
       c.dispose();
     }
     for (final v in _variants) {
@@ -115,7 +114,6 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
   String _snapshot() => [
     _name.text,
     _aliases.text,
-    _sku.text,
     _categoryId,
     _baseUnit.code,
     _kind.code,
@@ -165,13 +163,6 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
             : l10n.photoUnavailable,
       );
     }
-  }
-
-  Future<void> _suggestSku() async {
-    final sku = await ref
-        .read(productRepositoryProvider)
-        .suggestSku(_name.text);
-    if (mounted) setState(() => _sku.text = sku);
   }
 
   Future<void> _addCategory() async {
@@ -244,7 +235,6 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
   ProductInput _input() => ProductInput(
     name: _name.text,
     alias: _aliases.text,
-    sku: _sku.text,
     categoryId: _categoryId,
     baseUnit: _merch ? _baseUnit : BaseUnit.piece,
     kind: _kind,
@@ -454,28 +444,6 @@ class _ProductFormDrawerState extends ConsumerState<ProductFormDrawer> {
                       ),
                   ],
                   const SizedBox(height: 12),
-                  TextFormField(
-                    key: const Key('field-sku'),
-                    controller: _sku,
-                    textCapitalization: TextCapitalization.characters,
-                    maxLength: ProductNormalizer.maxSkuLength,
-                    decoration: InputDecoration(
-                      labelText: l10n.fieldSku,
-                      helperText: l10n.skuHelp,
-                      helperMaxLines: 3,
-                    ),
-                    validator: (v) =>
-                        (v ?? '').trim().isEmpty ? l10n.errBlankSku : null,
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const Key('generate-sku'),
-                      onPressed: _suggestSku,
-                      icon: const Icon(Icons.auto_fix_high),
-                      label: Text(l10n.generateSku),
-                    ),
-                  ),
                   DropdownButtonFormField<String?>(
                     key: const Key('field-category'),
                     initialValue: validCategory ? _categoryId : null,

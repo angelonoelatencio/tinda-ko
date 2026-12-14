@@ -3,9 +3,16 @@
 An offline-first Android app for Filipino sari-sari stores, designed for store
 attendants aged 50+: large text, big buttons and Filipino labels.
 
-> **Day 4 build (offline point of sale; not yet committed).** It works offline
+> **Day 5 build (Palista and Pautang; not yet committed).** It works offline
 > on one phone. It includes:
 >
+> - **Palista (customer credit, Day 5)**: a customer list with search and
+>   filters, credit sales ("Utang") with an optional payment now, credit
+>   limits and usual time to pay, debt payments in cash or confirmed GCash
+>   with change (oldest debt first), and per-customer history with a running
+>   balance. Owner mode adds opening debt from the old notebook,
+>   corrections and undo. A returned credit sale gives back only the money
+>   actually paid and cancels the unpaid debt;
 > - **Magbenta (point of sale)**: continuous full-screen scan-to-cart (each
 >   item beeps once; a held item is not added twice), search and favorites,
 >   a cart that survives restarts, services and add-ons, refundable bottle
@@ -13,18 +20,24 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 >   store receipt summary (not an official BIR receipt);
 > - **Mga Benta (sales)**: history by receipt, item, date and payment,
 >   daily totals (net sales, cash and GCash, deposits held), deposit
->   refunds and full sale reversals;
+>   refunds, full sale reversals (**Bawiin**) and, when stock has moved
+>   since, a full **Ibalik ang Binili** (Return Sale) with an explicit
+>   back-to-stock choice; a read-only **Suriin ang mga Benta** (Review
+>   Sales) by day; and, in owner mode, **Panimulang Deposito** (bottle
+>   deposits customers paid before TindaKo) with refunds and corrections;
 > - **Imbentaryo (inventory)**: opening stock, stock in by barcode scan or
 >   list, stock counts, adjustments (damaged, expired and more), repacking
 >   bulk into packs, empty-bottle exchange, service supplies, low-stock
 >   status, stock history with undo, and an owner-mode inventory value with
->   weighted average cost;
+>   weighted average cost; an **I-set ang Stock** queue of tracked
+>   products that cannot be sold yet (also reachable from the POS);
 > - a big **Scan Barcode** button on Home: full-screen offline camera scanning with a
 >   beep for a known item, a double beep for an unknown one, and registering
 >   or linking new barcodes (sound, volume, vibration and test sounds in Settings);
 > - the price lookup;
 > - product, service and category management: sizes, prices, costs, photos,
->   units, add-ons, packaging charges and bottle deposits;
+>   units, add-ons, packaging charges and bottle deposits; product codes
+>   (`TK-000001`) are generated automatically and shown only to the owner;
 > - a price preview;
 > - favorites;
 > - Cash In / Cash Out fee settings;
@@ -35,8 +48,8 @@ attendants aged 50+: large text, big buttons and Filipino labels.
 >
 > It has **no backend, no cloud sync and no login**, and it never connects to
 > GCash: a GCash payment is recorded only after the attendant checks the
-> GCash app. Palista (credit, Day 5) and GCash cash-in/out transactions
-> (Day 6) are not built.
+> GCash app. There is no wallet or balance management, and GCash
+> cash-in/out transactions (Day 6) are not built.
 
 ## Repository layout
 
@@ -105,7 +118,7 @@ flutter run            # debug build -> demo database with sample products
 cd mobile
 dart format lib test integration_test
 flutter analyze
-flutter test --timeout 90s                    # includes the catalog, inventory and sales performance checks
+flutter test --timeout 90s                    # includes the catalog, inventory, sales and palista performance checks
 flutter test --exclude-tags performance     # skip it
 flutter test integration_test -d <device-id>   # needs an emulator or phone
 ```
@@ -144,14 +157,16 @@ is no cloud sync.
   was not backed up.
 - Make backups in **Settings → Backup → Make a backup**. The phone asks where
   to save the `.zip` file; keep a copy **off the phone** (for example on a
-  computer). The file is **not encrypted** and contains private store data.
+  computer). The file is **not encrypted** and contains private store data,
+  including customer names, phones, notes and what each customer owes.
 - **Restore from backup** replaces all data in the app with the backup, after
   a confirmation and an automatic safety copy of the current data (the last
   two are kept inside app storage). Only backups of the same store and the
   same profile (demo or real) can be restored.
 - App updates install over the existing data. The database is migrated in
-  place (schema v1 → v2 → v3 → v4 → v5) without dropping anything; existing
-  products start as "not counted yet" (no stock is invented); see
+  place (schema v1 → … → v8) without dropping anything; existing
+  products start as "not counted yet" (no stock is invented), and the
+  Day 5 upgrade creates no customers or debts; see
   [docs/architecture.md](docs/architecture.md).
 - If `adb install` reports a signature mismatch, **do not uninstall** to work
   around it without first making and copying a backup.

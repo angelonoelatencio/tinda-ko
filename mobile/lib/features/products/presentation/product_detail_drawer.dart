@@ -70,7 +70,12 @@ class ProductDetailDrawer extends ConsumerWidget {
           ].join(' · '),
         ),
         _Field(label: l10n.fieldAlias, value: p.alias ?? '—'),
-        _Field(label: l10n.fieldSku, value: p.sku),
+        // Automatic product code: owner details only, read-only.
+        if (owner)
+          KeyedSubtree(
+            key: const Key('product-code'),
+            child: _Field(label: l10n.fieldProductCode, value: p.sku),
+          ),
         _Field(
           label: l10n.fieldCategory,
           value: p.categoryName ?? l10n.uncategorized,

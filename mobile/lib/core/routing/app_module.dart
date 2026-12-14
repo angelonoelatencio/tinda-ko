@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// Home screen modules. All but [credit] are available; the rest open a
-/// clearly labeled coming-soon page.
+/// Home screen modules. All are available since Day 5 (Palista); an
+/// unavailable module opens a clearly labeled coming-soon page.
 enum AppModule {
   sell('sell', Icons.point_of_sale, available: true),
   prices('prices', Icons.sell, available: true),
   favorites('favorites', Icons.star, available: true),
-  credit('credit', Icons.menu_book, available: false),
+  credit('credit', Icons.menu_book, available: true),
   products('products', Icons.inventory_2, available: true),
   inventory('inventory', Icons.inventory, available: true),
   sales('sales', Icons.bar_chart, available: true);

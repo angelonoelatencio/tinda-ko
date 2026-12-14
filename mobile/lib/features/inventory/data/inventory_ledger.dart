@@ -843,6 +843,55 @@ class InventoryLedger {
     );
   }
 
+  /// Stock of a compensating sale return (Day 4.1), posted inside the
+  /// caller's sales transaction. Restocked lines add back exactly what the
+  /// original movement took (quantity, known value, unknown quantity), so
+  /// the pool's weighted average combines the original cost with today's
+  /// balance; later movements are never overwritten. Issue lines leave at
+  /// the current average. One movement per line, in order.
+  Future<PostResult> postSaleReturnStock({
+    required String operationId,
+    required String saleDocumentId,
+    required List<ReturnStockLine> lines,
+    required String businessDate,
+  }) {
+    _checkBatch(lines.length);
+    for (final l in lines) {
+      if (l.quantity <= 0 ||
+          l.restockValue < 0 ||
+          l.restockUnknown < 0 ||
+          l.restockUnknown > l.quantity) {
+        throw const InventoryException(InventoryError.invalidQuantity);
+      }
+    }
+    return _post(
+      operationId: operationId,
+      type: InventoryDocType.saleReturn,
+      payload: {
+        'sale': saleDocumentId,
+        'lines': [for (final l in lines) l.toJson()],
+      },
+      itemIds: lines.map((l) => l.itemId).toSet(),
+      businessDate: businessDate,
+      build: (d) {
+        for (final l in lines) {
+          d.add(
+            l.itemId,
+            l.restock
+                ? StockDelta(
+                    quantity: l.quantity,
+                    unknown: l.restockUnknown,
+                    value: l.restockValue,
+                  )
+                : issueDelta(d.pool(l.itemId).state, l.quantity),
+            variantId: l.variantId,
+            sourcePerUnit: l.sourcePerUnit,
+          );
+        }
+      },
+    );
+  }
+
   /// Undoes [documentId] exactly with a new reversal document. Refused for
   /// openings and reversals, twice for the same document, and when any
   /// affected pool has moved since (use an adjustment instead).

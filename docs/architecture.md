@@ -1,4 +1,4 @@
-# TindaKo — Architecture (Day 4)
+# TindaKo — Architecture (Day 5)
 
 TindaKo is an **offline-only Android app**. There is no backend, network
 client, cloud SDK or Docker, and the main manifest declares **no permissions**
@@ -27,6 +27,19 @@ and favorites, a persisted cart, cash and manually confirmed GCash
 payments, refundable bottle deposits, receipt summaries, sales history,
 daily totals and full reversals (schema **v6**; see
 [Point of sale](#point-of-sale-day-4)).
+
+Day 4.1 stabilizes the POS for store use: full-sale **compensating
+returns**, **opening bottle deposits** from before the app, a read-only
+day review, a **stock setup queue**, sighting-gap detection for continuous
+scanning and **automatic product codes** (schema **v7**, outbox payload
+**v6**; see [Point of sale, Day 4.1](#point-of-sale-day-41)).
+
+Day 5 adds the offline **palista** (customer credit): customers, credit
+sales with an optional payment now, repayments, opening debt, corrections
+and undo on an append-only debt ledger, and safe cancellation of credit
+sales (schema **v8**, outbox payload **v7**; see
+[Palista, Day 5](#palista-day-5)). There is still no wallet, no GCash
+API and no Day 6 cash-in/out.
 
 ## Layers
 
@@ -194,6 +207,71 @@ runs in tests, `SalesRepository.reconcile()` and backup validation.
 Snapshot: `drift_schemas/drift_schema_v6.json`; generated helpers in
 `test/generated_migrations/schema_v6.dart`.
 
+### Schema v7 (diff from v6; Day 4.1)
+
+Five **new** tables and three tables rebuilt to widen CHECKs and add a
+nullable `return_id`. Nothing is seeded: no opening deposits are invented.
+
+| Table | Change |
+|---|---|
+| `inventory_documents` | **rebuilt**: `doc_type` also allows `sale_return` |
+| `sale_payments` | **rebuilt**: kind `sale_return` (negative), new `return_id` FK; CHECK `(kind = 'sale_return') = (return_id IS NOT NULL)` |
+| `deposit_events` | **rebuilt**: kind `sale_returned` (negative), new `return_id` FK with the same pairing CHECK |
+| `sale_returns` | **new**, one per sale (unique `sale_id`), `operation_id` + `payload_hash`, reason, returned merchandise / service / charge / deposit / total, original `payment_method`, `original = recovered + unrecovered` cost (CHECK), `cost_incomplete`, business date (Manila), stock document |
+| `sale_return_lines` | **new**, one per original sale movement (unique `movement_id`): disposition `restock` / `not_recoverable` / `empties_back`, quantities, value and unknown-cost quantity, the compensating movement |
+| `deposit_opening_batches` | **new**, at most one per store: cohort count, totals, notes |
+| `deposit_opening_cohorts` | **new**: empty-bottle pool, label snapshot, rate, opening containers, reference, notes |
+| `deposit_opening_events` | **new**, signed and append-only: `opening`, `adjustment` (reason), `refund` (method, stock document), `refund_undo` (`reverses_event_id`, unique); amount = containers × rate |
+
+A sale is never both reversed and returned. One unique index cannot span
+two tables, so the guard is transactional (one `WriteLock`, one
+transaction, both tables re-checked) and is also a rule in
+`salesInconsistencySql`, which now checks returns (payment, header, lines
+per movement, no deposit left owed) and opening cohorts (never below zero,
+one opening event, rates, undo matches its refund).
+
+The return-line FKs to `inventory_movements` are single-column because
+movements have no `(id, store_id)` unique key.
+
+Snapshot: `drift_schemas/drift_schema_v7.json`; helpers in
+`test/generated_migrations/schema_v7.dart`. v1–v6 snapshots are unchanged.
+
+### Schema v8 (diff from v7; Day 5)
+
+Six **new** tables and three tables rebuilt with `TableMigration` (rows and
+IDs copied). Nothing is seeded: the upgrade creates no customer or debt.
+
+| Table | Change |
+|---|---|
+| `sales` | **rebuilt**: `payment_method` also allows `credit`; new `customer_id` (composite FK to `customers`) and `credit_centavos` (default 0). CHECKs: `credit_centavos <= total − deposit` (deposits are paid now), `(credit > 0) = (customer_id IS NOT NULL)`, `(payment_method = 'credit') = (credit > 0 AND credit = total)` |
+| `sale_reversals`, `sale_returns` | **rebuilt**: method also allows `credit`; new `paid_refund_centavos`, `repayment_refund_centavos`, `credit_cancelled_centavos` (default 0; old rows get paid refund = total) |
+| `customers` | **new**: name (1–80), optional alias / phone / notes, `credit_limit_centavos` (null = none, 0 = no new credit), `term_days` (1–365), cached `balance_centavos ≥ 0`, `version`, `archived_at_utc` tombstone |
+| `customer_debt_events` | **new**, signed, append-only, one per operation: `operation_id` + `payload_hash` unique per store, store-wide `sequence`, kind (`sale_credit`, `opening`, `correction_up`, `correction_down`, `correction_undo`, `repayment`, `repayment_undo`, `sale_cancel`), reason, `reverses_event_id` (unique), business date |
+| `customer_debt_obligations` | **new**, immutable: one per positive origin (sale / opening / correction), amount, business date, optional original and due dates; at most one per sale and one opening per customer |
+| `customer_repayments` | **new**: amount applied, method, tendered and change (cash), reference (GCash) |
+| `customer_debt_allocations` | **new**, append-only: event → obligation amounts; an undo adds negative rows with `reverses_allocation_id` (unique) |
+| `customer_repayment_refunds` | **new**: money given back from a repayment, kind `undo` or `sale_cancel`, method, the reversal/return it belongs to |
+
+`salesInconsistencySql` now also checks:
+- the sale payment rule with credit (`total = paid now + credit`);
+- the reversal and return breakdowns;
+- every credit sale has its obligation, and a cancelled one has nothing
+  left owed;
+- each customer's cache equals Σ events and Σ outstanding, and is never
+  negative;
+- allocations never exceed an obligation or an event;
+- undo pairs match;
+- repayment refunds never exceed the repayment.
+
+Snapshot: `drift_schemas/drift_schema_v8.json`; helpers in
+`test/generated_migrations/schema_v8.dart`. The v1–v7 snapshots are
+unchanged.
+
+Index names are matched by an anchored prefix (`ix_<p>` / `ux_<p>`). A
+`contains` match made the v6 `_refunds_` prefix also catch
+`ix_repayment_refunds_*` before the table existed; this was found by the
+migration tests and fixed.
+
 ### Migration policy
 
 - `onUpgrade` validates the range, turns foreign keys **off**, runs each step in
@@ -220,7 +298,21 @@ Snapshot: `drift_schemas/drift_schema_v6.json`; generated helpers in
   seven sales tables and their indexes are created. Tested: v1–v5 → v6
   equals a fresh v6; a realistic v5 ledger and outbox are kept; a failing
   step rolls back to v5, including the rebuilt table.
-- A database **newer** than the app (`user_version > 6`) is refused with
+- v6 → v7: `inventory_documents`, `sale_payments` and `deposit_events` are
+  rebuilt with `TableMigration` (rows and IDs copied; `return_id` NULL),
+  then the five Day 4.1 tables and their indexes are created. Tested: v1–v6
+  → v7 equals a fresh v7; a populated v6 store (sale with deposit, refund,
+  reversal, payments, events, draft, outbox v4/v5 rows) is kept byte for
+  byte apart from the new column, with the ledger checks still clean; a
+  failing step rolls back to v6.
+- v7 → v8: `sales`, `sale_reversals` and `sale_returns` are rebuilt (old
+  sales get `credit_centavos = 0` and keep their method; old cancellations
+  get `paid_refund_centavos = total`), then the six palista tables and their
+  indexes are created. Tested: v1–v7 → v8 equals a fresh v8; a populated
+  v7 store (sales, GCash service sale returned, opening deposits, pending
+  outbox) is kept with no invented debt and clean ledger checks; a failing
+  step rolls back to v7; a v9 file is refused untouched.
+- A database **newer** than the app (`user_version > 8`) is refused with
   `UnsupportedSchemaException`; the file is not touched.
 - There is **no destructive fallback** (never drop and recreate).
 
@@ -594,8 +686,9 @@ cannot be undone from Inventory history (`ownedBySales`).
 
 **Continuous scanning.** `ScanCoordinator.rearmContinuous()` resumes
 scanning at once but ignores the accepted code while it stays in view. It
-counts again after a frame without it, or after an explicit rearm or +1.
-Other codes are accepted immediately; no timer is involved.
+counts again once it has left the view (Day 4.1: after 1.5 s without a
+sighting, since Android sends no empty frames; see below), or after an
+explicit rearm or +1. Other codes are accepted immediately.
 `ScanResolver.accept` adds the item only if the lookup is still current.
 `toneOf` may return null, so items that need choices beep only once added.
 The dashboard and inventory scanners do not use these options and behave
@@ -608,6 +701,164 @@ blocks Bayaran until accepted. No stock is reserved.
 
 **Business date** is fixed at UTC+8 (Asia/Manila, no DST), whatever the
 phone's time zone.
+
+## Point of sale, Day 4.1
+
+**Exact reversal vs return.** *Bawiin* (`reverseSale`) undoes a sale
+exactly and is allowed only while none of its stock pools has moved since.
+*Ibalik ang Binili* (`SalesRepository.returnSale(ReturnCommand)`) is the
+compensating return for when they have. Both use one cancellation
+entitlement: a sale is reversed **or** returned, never both. The return
+drawer shows Bawiin first when it is still possible.
+
+A return:
+
+- refunds the **whole sale total** (goods, services, charges and deposits)
+  with the **original method**, dated today in Manila (the original day keeps
+  its sale; the return day's net sales go down);
+- needs a reason (1–200 characters) and confirmations: goods received or
+  confirmed unusable, money given back, and, when bottles are involved,
+  deposits reviewed;
+- asks, per **stock pool**, whether stock goes back (*Maibabalik sa Stock*)
+  or not (*Hindi na Maibabalik sa Stock*). Supply pools never restock.
+  Restock puts back the **exact** quantity, value and unknown-cost quantity
+  the sale took (`InventoryLedger.postSaleReturnStock`), never today's price
+  or average;
+- gives back empties the customer left (issued at the current average) and
+  cancels the deposit still owed (`sale_returned` events);
+- is refused while a deposit refund of the sale is in effect, or when the
+  empties to give back are not in stock (`ReturnPlan.block`).
+
+Everything is one `WriteLock` + one transaction, idempotent by
+`operation_id` + payload hash, and rolls back as a whole (tested at six
+stages). `returnPlan(saleId)` reads what the drawer needs without writing.
+
+**Opening deposits** (`DepositOpeningRepository`, owner mode, Sales →
+Panimulang Deposito). Bottle deposits customers paid before TindaKo are
+entered **once per store** as rate cohorts (empty-bottle pool, rate, count,
+optional reference). Posting moves **no** cash, revenue or stock. Each cohort
+has an append-only trail: signed adjustments with a reason (outstanding never
+below zero), refunds (cash or GCash; the empties go into the pool at unknown
+cost) and undo of a refund (only while that pool has not moved since).
+Example: 12 × ₱5 = ₱60 owed; 3 returned → ₱15 paid out, +3 empties, ₱45
+left (*Natitirang Deposito*).
+
+**Daily totals and review.** `DailyTotals` adds returns (count, revenue,
+recovered and unrecovered cost, incomplete cost), deposits cancelled by
+returns, opening refunds by method (net of undo), opening adjustments, and
+the liabilities still owed at the end of the day (sale-linked and opening,
+separately). `cashMovementCentavos` is the day's net cash movement, **not**
+a drawer count (opening cash and expenses are later scope). *Suriin ang mga
+Benta* (`/sales/review`) shows these by day, read-only, with the result of
+the sales and stock ledger checks. It never repairs anything.
+
+**Stock setup queue.** `InventoryRepository.setupQueue()` lists tracked
+products that cannot be sold yet: no pool, not counted, switched off, or
+counted at zero. A shared pool is one row. *I-set ang Stock*
+(`/inventory/setup`, from Imbentaryo and from the POS when a line needs
+setup) reuses the Day 3 drawers: the pool form (own or shared stock, chosen
+explicitly), then the opening count. After setup the scanned item is shown
+as ready; it is added only when the seller taps Add. The cart is kept.
+
+**Continuous scanning on phones.** mobile_scanner 7.5.0 on Android never
+reports a frame with no barcode (`MobileScanner.kt` returns early when the
+list is empty), so "left the view" cannot rely on empty frames. A held code
+is re-reported about every 250 ms (`DetectionSpeed.normal`), so
+`ScanCoordinator` treats a code as gone after **1.5 s without a sighting**
+(`absenceGap`, injected clock). Empty frames and frames with other codes
+still count where a platform sends them. Time alone never adds anything: a
+new sighting is needed. **+1 pa** and **I-scan ulit** remain the explicit
+way to add the same item again, and the added panel says so.
+
+**Product codes.** `DriftProductRepository.createProduct` assigns the next
+`TK-000001`-style code inside the create transaction when none is given:
+the highest numeric `TK-` code ever used by the store (deleted products
+included) plus one, skipping codes still taken. It is not a row count, so
+deletes never cause reuse; a rolled-back create uses no number. Every
+registration flow goes through it. Codes never change on edit, are not
+entered by hand, are searchable, and are shown read-only to the owner as
+*Code ng Paninda / Product Code*. UUIDs stay the identity.
+
+## Palista, Day 5
+
+**Code**: `lib/features/credit/`.
+- `domain/credit_models.dart`: errors, limits, FIFO and limit math,
+  `CreditInput`.
+- `domain/customer_records.dart`: views and commands.
+- `data/customer_ledger.dart`: lock-free writer used inside transactions.
+- `data/customer_repository.dart`: customers, statements and postings
+  under the app-wide `WriteLock`.
+- `presentation/`: the palista screen, the customer form, detail and debt
+  drawers, and the checkout panel.
+
+**Ledger.** Every change to a debt is one signed event.
+- A positive origin creates one immutable obligation.
+- A reduction (repayment, downward correction, sale cancellation) is
+  allocated oldest first: by obligation business date, then sequence.
+- `balance = Σ events = Σ (obligation − allocations) ≥ 0`. The cached
+  `customers.balance_centavos` is updated in the same transaction.
+- Nothing is edited or deleted. An undo is a compensating event with
+  negative allocations.
+
+**Postings.** Each posting is one Drift transaction under the `WriteLock`,
+idempotent by `(store_id, operation_id)` plus a SHA-256 payload hash (a
+replay returns the first result).
+- **Credit checkout** is part of `SalesRepository.checkout`. It is
+  validated before any write: active customer; paid now ≥ deposit; paid
+  now < total; limit `balance + credit ≤ limit`. A payment row is written
+  only for money actually received. Revenue is recognized once, at the
+  sale.
+- **Repayment.** The attendant's FIFO preview is sent as `expected`. If
+  the allocation under the lock differs, it is refused with
+  `previewChanged`, and the drawer shows the new breakdown. Never more than
+  the balance.
+- **Undo of a repayment** refunds by its method. It is refused if an
+  allocated obligation was cancelled, if part was already refunded, or if
+  it was already undone.
+- **Corrections**: up = a new obligation; down = a noncash allocation
+  (undoable). Owner mode only, reason required.
+- **Credit-sale reversal/return** checks
+  `total = P (paid now) + R (repaid) + C (noncash) + D (still owed)`:
+  - P is refunded by the sale method through the existing payment row;
+  - R is refunded per repayment and method in
+    `customer_repayment_refunds`;
+  - D is cancelled with a `sale_cancel` event;
+  - refused while C > 0.
+
+**Reporting.** `DailyTotals`:
+- adds credit-sale revenue, credit issued, opening debt, corrections, debt
+  cancelled, collections and repayment refunds by method, and receivables
+  outstanding at the end of the day;
+- cash and GCash movement include collections minus repayment refunds.
+  Credit itself is never money.
+
+Sale summaries derive a settlement (`paid`, `credit`, `partlyPaid`,
+`settled`) from the obligation; it is never stored.
+
+**Outbox (payload v7).** New entity types:
+- customer
+- customer_debt_event
+- customer_debt_obligation
+- customer_repayment
+- customer_debt_allocation
+- customer_repayment_refund
+
+A credit sale records the sale rows, then the debt event and the
+obligation. A repayment records the event, the repayment and the
+allocations. The cached `customers.balance_centavos` is not synced (it is
+derived from the events, like inventory balances). The demo store writes
+none.
+
+**Privacy.** Customer names, phones and notes are never logged and never
+printed on the sale receipt. Backups contain them unencrypted.
+
+**UI rules.**
+- The list is the landing page; row actions are in a three-dot menu.
+- Create, edit and details are drawers.
+- Owner mode shows limits, opening debt, corrections and undo (a display
+  preference, not security).
+- At 320 dp with large text the Cash / GCash / Utang choices stack
+  vertically.
 
 ## Photos
 
@@ -652,8 +903,12 @@ From v6, the sales ledger is checked as well (`salesInconsistencySql`).
 A sale must equal its lines and have exactly one matching sale payment. A
 reversed sale needs its reversal payment. Each deposit line's liability
 must equal its events and never go negative. Refunds must use their
-line's rate. The seven sales tables are in the store-scope check. Older
-backups are migrated to v6 in staging before any of these checks run.
+line's rate. The seven sales tables are in the store-scope check.
+From v7 the five Day 4.1 tables are store-scoped too, and the same SQL
+refuses a sale both reversed and returned, a return whose payment, header
+or lines disagree, a returned sale that still owes deposits, and an
+opening cohort that went below zero or whose events disagree. Older
+backups are migrated to v7 in staging before any of these checks run.
 
 **Restore swap**: the owner confirms (shows store, date and product count, and
 warns that everything is replaced) → a verified safety backup of the current
@@ -688,15 +943,22 @@ deposit_rule, favorite, financial_service, fee_tier, and from Day 3
 inventory_item, inventory_variant_map, inventory_container_link,
 inventory_supply_link, inventory_document, inventory_movement, and from
 Day 4 sale, sale_line, deposit_event, sale_payment, deposit_refund,
-sale_reversal).
+sale_reversal, and from Day 4.1 sale_return, sale_return_line,
+deposit_opening_batch, deposit_opening_cohort, deposit_opening_event, and
+from Day 5 customer, customer_debt_event, customer_debt_obligation,
+customer_repayment, customer_debt_allocation, customer_repayment_refund).
 Entries get a monotonic `sequence`; creates are recorded parent-first and
 deletes children-first, so a future server can apply them in order. Deletes
 are tombstones. An inventory document is recorded before its movements.
 Cached balances are **not** synced; they are derived from movements.
-Payloads carry `payload_version` 5 from Day 4 (4 from Day 3; older entries
-keep the version they were written with, byte for byte). A sale is
-recorded as: stock document, movements, sale, lines (parents before
-add-ons), deposit events, payment. Drafts write nothing. There is no retry worker,
+Payloads carry `payload_version` 7 from Day 5 (6 from Day 4.1, 5 from Day
+4, 4 from Day 3; older entries keep the version they were written with,
+byte for byte).
+A sale is recorded as: stock document, movements, sale, lines (parents
+before add-ons), deposit events, payment. A return is recorded as: stock
+document, movements, return, return lines, deposit events, payment.
+Product codes (`TK-000001`) are not sync identifiers: rows are identified
+by their UUIDs. Drafts write nothing. There is no retry worker,
 transport or acknowledgement.
 
 ### Future protocol (to design with the backend; not built)

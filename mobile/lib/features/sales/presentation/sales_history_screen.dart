@@ -1,14 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/domain/app_preferences.dart';
+import '../../settings/presentation/settings_providers.dart';
 import '../domain/sale_models.dart';
 import '../domain/sale_records.dart';
 import 'deposit_refund_drawer.dart';
 import 'sale_detail_drawer.dart';
+import 'sale_return_drawer.dart';
 import 'sale_reversal_drawer.dart';
 import 'sales_format.dart';
 import 'sales_providers.dart';
@@ -22,7 +27,7 @@ class SalesHistoryScreen extends ConsumerStatefulWidget {
   ConsumerState<SalesHistoryScreen> createState() => _SalesHistoryScreenState();
 }
 
-enum _RowAction { details, refund, reverse }
+enum _RowAction { details, refund, reverse, returnSale }
 
 class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
   final _search = TextEditingController();
@@ -41,6 +46,7 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
     String? query,
     String? Function()? date,
     PaymentMethod? Function()? method,
+    bool? creditOnly,
   }) => ref
       .read(saleFilterProvider.notifier)
       .set(
@@ -48,6 +54,7 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
           query: query ?? _f.query,
           date: date == null ? _f.date : date(),
           method: method == null ? _f.method : method(),
+          creditOnly: creditOnly ?? _f.creditOnly,
         ),
       );
 
@@ -87,6 +94,12 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
           builder: (_) =>
               SaleReversalDrawer(saleId: s.id, title: l10n.salesReverse),
         );
+      case _RowAction.returnSale:
+        await showSideDrawer<bool>(
+          context,
+          dismissible: false,
+          builder: (_) => SaleReturnDrawer(saleId: s.id),
+        );
     }
   }
 
@@ -98,7 +111,24 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
     final today = ref.watch(salesTodayProvider);
     final sales = ref.watch(salesListProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.moduleSales)),
+      appBar: AppBar(
+        title: Text(l10n.moduleSales),
+        actions: [
+          IconButton(
+            key: const Key('sales-review'),
+            tooltip: l10n.reviewTitle,
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed: () => context.push(AppRoutes.salesReview),
+          ),
+          if (ref.watch(currentPreferencesProvider).mode == DisplayMode.owner)
+            IconButton(
+              key: const Key('sales-opening-deposits'),
+              tooltip: l10n.openingTitle,
+              icon: const Icon(Icons.inventory_outlined),
+              onPressed: () => context.push(AppRoutes.openingDeposits),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: CustomScrollView(
           key: const Key('sales-list'),
@@ -155,16 +185,25 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                       ChoiceChip(
                         key: const Key('sales-filter-all-methods'),
                         label: Text(l10n.salesAll),
-                        selected: f.method == null,
-                        onSelected: (_) => _set(method: () => null),
+                        selected: f.method == null && !f.creditOnly,
+                        onSelected: (_) =>
+                            _set(method: () => null, creditOnly: false),
                       ),
                       for (final m in PaymentMethod.values)
                         ChoiceChip(
                           key: Key('sales-filter-${m.code}'),
                           label: Text(paymentLabel(l10n, m)),
-                          selected: f.method == m,
-                          onSelected: (_) => _set(method: () => m),
+                          selected: f.method == m && !f.creditOnly,
+                          onSelected: (_) =>
+                              _set(method: () => m, creditOnly: false),
                         ),
+                      ChoiceChip(
+                        key: const Key('sales-filter-credit'),
+                        label: Text(l10n.salesFilterCredit),
+                        selected: f.creditOnly,
+                        onSelected: (_) =>
+                            _set(method: () => null, creditOnly: true),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -222,14 +261,19 @@ class _SaleRow extends StatelessWidget {
           '${receiptLabel(sale.receiptNumber)} · ${peso(sale.totalCentavos)}',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
-            decoration: sale.reversed ? TextDecoration.lineThrough : null,
+            decoration: sale.reversed || sale.returned
+                ? TextDecoration.lineThrough
+                : null,
           ),
         ),
         subtitle: Text(
           '${manilaTime(sale.postedAtUtc)} · '
-          '${paymentLabel(l10n, sale.method)} · ${sale.firstItem}'
+          '${settlementLabel(l10n, sale.settlement) ?? methodLabel(l10n, sale.method)}'
+          '${sale.customerName == null ? '' : ' · ${sale.customerName}'}'
+          ' · ${sale.firstItem}'
           '${sale.lineCount > 1 ? ' +${sale.lineCount - 1}' : ''}'
-          '${sale.reversed ? ' · ${l10n.salesReversed}' : ''}',
+          '${sale.reversed ? ' · ${l10n.salesReversed}' : ''}'
+          '${sale.returned ? ' · ${l10n.salesReturned}' : ''}',
         ),
         onTap: () => onAction(_RowAction.details),
         trailing: PopupMenuButton<_RowAction>(
@@ -247,7 +291,7 @@ class _SaleRow extends StatelessWidget {
                 title: Text(l10n.salesViewDetails),
               ),
             ),
-            if (!sale.reversed) ...[
+            if (!sale.reversed && !sale.returned) ...[
               PopupMenuItem(
                 key: const Key('sale-action-refund'),
                 value: _RowAction.refund,
@@ -264,6 +308,15 @@ class _SaleRow extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.undo),
                   title: Text(l10n.salesReverse),
+                ),
+              ),
+              PopupMenuItem(
+                key: const Key('sale-action-return'),
+                value: _RowAction.returnSale,
+                height: 56,
+                child: ListTile(
+                  leading: const Icon(Icons.assignment_return),
+                  title: Text(l10n.returnTitle),
                 ),
               ),
             ],
@@ -322,10 +375,16 @@ class _DailyTotalsCard extends ConsumerWidget {
               key: const Key('sales-daily-net'),
               strong: true,
             ),
-            if (t.reversedRevenueCentavos > 0) ...[
+            if (t.reversedRevenueCentavos > 0 || t.returnedRevenueCentavos > 0)
               line(l10n.salesGross, t.grossRevenueCentavos),
+            if (t.reversedRevenueCentavos > 0)
               line(l10n.salesReversals, -t.reversedRevenueCentavos),
-            ],
+            if (t.returnedRevenueCentavos > 0)
+              line(
+                l10n.salesReturns,
+                -t.returnedRevenueCentavos,
+                key: const Key('sales-daily-returns'),
+              ),
             line(
               l10n.salesCashNet,
               t.cashNetCentavos,

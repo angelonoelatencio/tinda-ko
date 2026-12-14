@@ -50,6 +50,17 @@ class UnsupportedSchemaException implements Exception {
     SalePayments,
     DepositEvents,
     SaleDrafts,
+    SaleReturns,
+    SaleReturnLines,
+    DepositOpeningBatches,
+    DepositOpeningCohorts,
+    DepositOpeningEvents,
+    Customers,
+    CustomerDebtEvents,
+    CustomerDebtObligations,
+    CustomerRepayments,
+    CustomerDebtAllocations,
+    CustomerRepaymentRefunds,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -57,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Current schema. Bump only together with an explicit step in [migration]
   /// and a `drift_schemas/drift_schema_vN.json` export.
-  static const currentSchemaVersion = 6;
+  static const currentSchemaVersion = 8;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -80,6 +91,8 @@ class AppDatabase extends _$AppDatabase {
         if (from < 4) await _migrateV3ToV4(m);
         if (from < 5) await _migrateV4ToV5(m);
         if (from < 6) await _migrateV5ToV6(m);
+        if (from < 7) await _migrateV6ToV7(m);
+        if (from < 8) await _migrateV7ToV8(m);
       });
       final violations = await customSelect('PRAGMA foreign_key_check').get();
       if (violations.isNotEmpty) {
@@ -372,11 +385,117 @@ class AppDatabase extends _$AppDatabase {
       await m.createTable(table);
     }
     for (final index in allSchemaEntities.whereType<Index>()) {
-      if (_v6IndexPrefixes.any(index.entityName.contains)) {
+      if (_matches(index.entityName, _v6IndexPrefixes)) {
         await m.createIndex(index);
       }
     }
   }
+
+  /// v6 → v7 (Day 4.1): compensating sale returns and opening bottle
+  /// deposits. Three CHECKs widen (inventory `doc_type`, payment and
+  /// deposit event `kind`) and payments and deposit events gain a nullable
+  /// `return_id`; SQLite cannot alter a CHECK, so those tables are rebuilt
+  /// with Drift's copy-and-rename (same rows, IDs and indexes). The five
+  /// new tables are created empty: no return or opening liability is
+  /// invented. Pending outbox rows are not touched.
+  Future<void> _migrateV6ToV7(Migrator m) async {
+    await m.alterTable(TableMigration(inventoryDocuments));
+    await m.alterTable(
+      TableMigration(salePayments, newColumns: [salePayments.returnId]),
+    );
+    await m.alterTable(
+      TableMigration(depositEvents, newColumns: [depositEvents.returnId]),
+    );
+    for (final table in <TableInfo>[
+      saleReturns,
+      saleReturnLines,
+      depositOpeningBatches,
+      depositOpeningCohorts,
+      depositOpeningEvents,
+    ]) {
+      await m.createTable(table);
+    }
+    for (final index in allSchemaEntities.whereType<Index>()) {
+      if (_matches(index.entityName, _v7IndexPrefixes)) {
+        await m.createIndex(index);
+      }
+    }
+  }
+
+  /// v7 → v8 (Day 5): customers and the palista debt ledger.
+  ///
+  /// New tables only, plus rebuilds of `sales` (customer and financed
+  /// amount, wider method CHECK), `sale_reversals` and `sale_returns`
+  /// (cancellation breakdown). Every row and ID is kept. Old sales get
+  /// `credit_centavos = 0` and no customer, so no debt is invented; old
+  /// cancellations refunded the whole total, which is backfilled as
+  /// `paid_refund_centavos`. No outbox rows: no record changes meaning.
+  Future<void> _migrateV7ToV8(Migrator m) async {
+    for (final table in <TableInfo>[
+      customers,
+      customerDebtEvents,
+      customerDebtObligations,
+      customerRepayments,
+      customerDebtAllocations,
+      customerRepaymentRefunds,
+    ]) {
+      await m.createTable(table);
+    }
+    await m.alterTable(
+      TableMigration(
+        sales,
+        newColumns: [sales.customerId, sales.creditCentavos],
+      ),
+    );
+    await m.alterTable(
+      TableMigration(
+        saleReversals,
+        newColumns: [
+          saleReversals.paidRefundCentavos,
+          saleReversals.repaymentRefundCentavos,
+          saleReversals.creditCancelledCentavos,
+        ],
+      ),
+    );
+    await m.alterTable(
+      TableMigration(
+        saleReturns,
+        newColumns: [
+          saleReturns.paidRefundCentavos,
+          saleReturns.repaymentRefundCentavos,
+          saleReturns.creditCancelledCentavos,
+        ],
+      ),
+    );
+    await customStatement(
+      'UPDATE sale_reversals SET paid_refund_centavos = total_centavos',
+    );
+    await customStatement(
+      'UPDATE sale_returns SET paid_refund_centavos = total_centavos',
+    );
+    for (final index in allSchemaEntities.whereType<Index>()) {
+      if (_matches(index.entityName, _v8IndexPrefixes)) {
+        await m.createIndex(index);
+      }
+    }
+  }
+
+  /// True when [name] is `ix_<prefix>…` or `ux_<prefix>…`. Anchored, so a
+  /// later index such as `ix_repayment_refunds_sale` never matches the v6
+  /// prefix `_refunds_` (each step creates only its own indexes).
+  static bool _matches(String name, List<String> prefixes) =>
+      prefixes.any((p) => name.startsWith('ix$p') || name.startsWith('ux$p'));
+
+  static const _v8IndexPrefixes = [
+    '_customers_',
+    '_debt_events_',
+    '_obligations_',
+    '_repayments_',
+    '_allocations_',
+    '_repayment_refunds_',
+  ];
+
+  static const _v7IndexPrefixes = ['_returns_', '_return_lines_', '_opening_'];
 
   static const _v6IndexPrefixes = [
     '_sales_',

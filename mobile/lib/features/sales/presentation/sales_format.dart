@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money/centavos.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../credit/domain/credit_models.dart';
 import '../domain/sale_models.dart';
 
 String peso(int centavos) => Centavos.formatPeso(centavos);
@@ -11,8 +12,52 @@ String paymentLabel(AppLocalizations l10n, PaymentMethod m) => switch (m) {
   PaymentMethod.gcash => l10n.payGcash,
 };
 
+/// The method of money taken at checkout; "Utang" when nothing was paid.
+String methodLabel(AppLocalizations l10n, PaymentMethod? m) =>
+    m == null ? l10n.creditPay : paymentLabel(l10n, m);
+
+/// "Utang" / "Bahagyang Bayad" / "Bayad Na" for credit sales; null for a
+/// sale paid at the counter (old sales keep their old look).
+String? settlementLabel(AppLocalizations l10n, SaleSettlement s) => switch (s) {
+  SaleSettlement.paid => null,
+  SaleSettlement.credit => l10n.settleCredit,
+  SaleSettlement.partlyPaid => l10n.settlePartly,
+  SaleSettlement.settled => l10n.settleSettled,
+};
+
+/// Plain-language text for any palista error.
+String creditErrorText(AppLocalizations l10n, CreditError code) =>
+    switch (code) {
+      CreditError.nameRequired => l10n.credErrNameRequired,
+      CreditError.textTooLong => l10n.credErrTooLong,
+      CreditError.invalidAmount => l10n.credErrAmount,
+      CreditError.amountTooLarge => l10n.credErrTooLarge,
+      CreditError.invalidLimit => l10n.credErrLimit,
+      CreditError.invalidTerm => l10n.credErrTerm,
+      CreditError.invalidDate => l10n.credErrDate,
+      CreditError.notFound => l10n.credErrNotFound,
+      CreditError.customerArchived => l10n.credErrArchived,
+      CreditError.balanceNotZero => l10n.credErrBalanceNotZero,
+      CreditError.openingExists => l10n.credErrOpeningExists,
+      CreditError.nothingToCredit => l10n.credErrNothingToCredit,
+      CreditError.depositMustBePaid => l10n.credErrDeposit,
+      CreditError.creditLimitExceeded => l10n.credErrLimitExceeded,
+      CreditError.exceedsBalance => l10n.credErrExceedsBalance,
+      CreditError.previewChanged => l10n.credErrPreviewChanged,
+      CreditError.paymentInsufficient => l10n.credErrPaymentShort,
+      CreditError.gcashNotConfirmed => l10n.credErrGcash,
+      CreditError.confirmationRequired => l10n.credErrConfirm,
+      CreditError.reasonRequired => l10n.credErrReason,
+      CreditError.obligationCancelled => l10n.credErrObligationCancelled,
+      CreditError.repaymentRefunded => l10n.credErrRepaymentRefunded,
+      CreditError.alreadyUndone => l10n.credErrAlreadyUndone,
+      CreditError.noncashBlocksCancel => l10n.credErrNoncash,
+      CreditError.operationConflict => l10n.credErrConflict,
+    };
+
 /// Plain-language text for any error from the sales ledger.
 String saleErrorText(AppLocalizations l10n, Object error) {
+  if (error is CreditException) return creditErrorText(l10n, error.code);
   if (error is! SaleException) return l10n.saleErrGeneric;
   final name = error.itemName ?? '';
   return switch (error.code) {
@@ -44,6 +89,12 @@ String saleErrorText(AppLocalizations l10n, Object error) {
     SaleError.confirmationRequired => l10n.saleErrConfirm,
     SaleError.reasonRequired => l10n.saleErrReason,
     SaleError.textTooLong => l10n.saleErrTooLong,
+    SaleError.alreadyReturned => l10n.saleErrAlreadyReturned,
+    SaleError.dispositionRequired => l10n.saleErrDisposition(name),
+    SaleError.cannotRestock => l10n.saleErrCannotRestock(name),
+    SaleError.returnUnsupported => l10n.saleErrReturnUnsupported,
+    SaleError.openingExists => l10n.saleErrOpeningExists,
+    SaleError.liabilityNegative => l10n.saleErrLiabilityNegative,
   };
 }
 

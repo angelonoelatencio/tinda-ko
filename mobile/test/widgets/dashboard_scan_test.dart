@@ -176,7 +176,8 @@ void main() {
       findsOneWidget,
     );
     await typeKey(tester, 'field-name', 'Kape 3in1');
-    await typeKey(tester, 'field-sku', 'KAPE-31');
+    // The product code is assigned automatically; there is no field.
+    expect(find.byKey(const Key('field-sku')), findsNothing);
     await typeKey(tester, 'variant-0-label', '1 sachet');
     await typeKey(tester, 'variant-0-qty', '1');
     await typeKey(tester, 'variant-0-price', '8');

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -23,9 +24,8 @@ void main() {
     expect(find.text('Magandang araw!'), findsOneWidget);
     expect(find.text('Offline mode — naka-save sa phone'), findsOneWidget);
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
-    // The unavailable module is labeled as such, not by color alone.
-    // (Day 4: Magbenta and Mga Benta are available; only Palista is not.)
-    expect(find.text('Hindi pa available'), findsOneWidget);
+    // Day 5: every module is available (Palista included).
+    expect(find.text('Hindi pa available'), findsNothing);
   });
 
   testWidgets('Sell and Sales tiles open the POS and the sales list', (
@@ -89,24 +89,32 @@ void main() {
     expect(find.text('Dagdag Paninda'), findsOneWidget);
   });
 
-  testWidgets('unavailable modules show a coming-soon page with back button', (
+  testWidgets('Palista tile opens the customer list (Day 5)', (tester) async {
+    await pumpTindaKo(tester);
+
+    await scrollTo(tester, find.text('Palista'), 'home-list');
+    expect(find.text('Hindi pa available'), findsNothing);
+    await tester.tap(find.text('Palista'));
+    await settle(tester);
+
+    expect(find.byKey(const Key('palista-list')), findsOneWidget);
+    expect(find.byKey(const Key('palista-add')), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.byKey(const Key('home-list')), findsOneWidget);
+  });
+
+  testWidgets('the coming-soon page still works for a future module', (
     tester,
   ) async {
     await pumpTindaKo(tester);
-
-    for (final label in ['Palista']) {
-      await scrollTo(tester, find.text(label), 'home-list');
-      await tester.tap(find.text(label));
-      await settle(tester);
-
-      expect(find.text('Hindi pa available'), findsOneWidget, reason: label);
-      expect(find.textContaining('hindi pa magagamit'), findsOneWidget);
-      // No numbers or totals are shown on placeholder pages.
-      expect(find.textContaining('₱'), findsNothing);
-
-      await tester.tap(find.widgetWithText(FilledButton, 'Bumalik'));
-      await settle(tester);
-      expect(find.byKey(const Key('home-list')), findsOneWidget);
-    }
+    final context = tester.element(find.byKey(const Key('home-list')));
+    GoRouter.of(context).push('/coming-soon/credit');
+    await settle(tester);
+    expect(find.textContaining('hindi pa magagamit'), findsOneWidget);
+    expect(find.textContaining('₱'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Bumalik'));
+    await settle(tester);
+    expect(find.byKey(const Key('home-list')), findsOneWidget);
   });
 }

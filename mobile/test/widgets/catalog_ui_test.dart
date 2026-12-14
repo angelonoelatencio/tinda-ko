@@ -157,7 +157,8 @@ void main() {
 
     await selectKind(tester, 'Serbisyo');
     await typeKey(tester, 'field-name', 'Printing');
-    await typeKey(tester, 'field-sku', 'PRINT-1');
+    // The product code is assigned automatically; there is no field.
+    expect(find.byKey(const Key('field-sku')), findsNothing);
     expect(find.byKey(const Key('field-base-unit')), findsNothing);
 
     await typeKey(tester, 'variant-0-label', 'B&W');
@@ -200,7 +201,8 @@ void main() {
     await settle(tester);
     await selectKind(tester, 'Dagdag Bayad');
     await typeKey(tester, 'field-name', 'Plato');
-    await typeKey(tester, 'field-sku', 'PLATO-1');
+    // The product code is assigned automatically; there is no field.
+    expect(find.byKey(const Key('field-sku')), findsNothing);
     await typeKey(tester, 'variant-0-label', 'Plato');
     await typeKey(tester, 'variant-0-price', '2');
     await tapKey(tester, 'form-save');

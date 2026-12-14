@@ -757,6 +757,8 @@ class InventoryDocuments extends Table {
       // deposit refund. Both are undone only through the sales ledger.
       'sale',
       'deposit_refund',
+      // v7 (Day 4.1): stock back from a compensating sale return.
+      'sale_return',
     ]),
   )();
 
@@ -960,9 +962,20 @@ class Sales extends Table {
   IntColumn get totalCentavos =>
       integer().check(totalCentavos.isBiggerOrEqualValue(0))();
 
-  /// `cash` or `gcash` (one payment method per sale).
+  /// `cash` or `gcash` (one payment method per sale). v8: for a credit sale
+  /// the method of the initial payment, or `credit` when nothing was paid
+  /// (not a money method: there is no payment row).
   TextColumn get paymentMethod =>
-      text().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+      text().check(paymentMethod.isIn(const ['cash', 'gcash', 'credit']))();
+
+  /// v8: the customer who owes [creditCentavos] (credit sales only).
+  TextColumn get customerId => text().nullable()();
+
+  /// v8: the financed part of the total (0 for a paid sale). Deposits are
+  /// never financed.
+  IntColumn get creditCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(creditCentavos.isBiggerOrEqualValue(0))();
   IntColumn get lineCount => integer().check(lineCount.isBiggerThanValue(0))();
 
   /// Known cost of the stock issued (weighted average at posting).
@@ -990,6 +1003,12 @@ class Sales extends Table {
         'REFERENCES inventory_documents (id, store_id)',
     'CHECK (total_centavos = merchandise_centavos + service_centavos '
         '+ charge_centavos + deposit_centavos)',
+    // v8 credit sales.
+    'FOREIGN KEY (customer_id, store_id) REFERENCES customers (id, store_id)',
+    'CHECK (credit_centavos <= total_centavos - deposit_centavos)',
+    'CHECK ((credit_centavos > 0) = (customer_id IS NOT NULL))',
+    "CHECK ((payment_method = 'credit') = "
+        '(credit_centavos > 0 AND credit_centavos = total_centavos))',
   ];
 }
 
@@ -1181,7 +1200,20 @@ class SaleReversals extends Table {
   IntColumn get totalCentavos =>
       integer().check(totalCentavos.isBiggerOrEqualValue(0))();
   TextColumn get paymentMethod =>
-      text().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+      text().check(paymentMethod.isIn(const ['cash', 'gcash', 'credit']))();
+
+  /// v8 cancellation breakdown (total = paid + repayments + cancelled):
+  /// the initial payment refunded by the original method, repayments
+  /// allocated to the sale refunded by theirs, and debt cancelled.
+  IntColumn get paidRefundCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(paidRefundCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get repaymentRefundCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(repaymentRefundCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get creditCancelledCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(creditCancelledCentavos.isBiggerOrEqualValue(0))();
   TextColumn get businessDate => text().withLength(min: 10, max: 10)();
   IntColumn get postedAtUtc => integer()();
   TextColumn get inventoryDocumentId => text().nullable()();
@@ -1225,10 +1257,15 @@ class SalePayments extends Table {
       'deposit_refund',
       'sale_reversal',
       'refund_reversal',
+      // v7: money given back by a compensating return.
+      'sale_return',
     ]),
   )();
   TextColumn get refundId => text().nullable()();
   TextColumn get reversalId => text().nullable()();
+
+  /// The compensating return this money belongs to (v7).
+  TextColumn get returnId => text().nullable()();
   TextColumn get method => text().check(method.isIn(const ['cash', 'gcash']))();
   IntColumn get tenderedCentavos =>
       integer().nullable().check(tenderedCentavos.isBiggerOrEqualValue(0))();
@@ -1251,7 +1288,9 @@ class SalePayments extends Table {
         'REFERENCES deposit_refunds (id, store_id)',
     'FOREIGN KEY (reversal_id, store_id) '
         'REFERENCES sale_reversals (id, store_id)',
+    'FOREIGN KEY (return_id, store_id) REFERENCES sale_returns (id, store_id)',
     "CHECK ((kind IN ('sale', 'refund_reversal')) = (net_centavos >= 0))",
+    "CHECK ((kind = 'sale_return') = (return_id IS NOT NULL))",
     "CHECK (method <> 'gcash' OR (tendered_centavos IS NULL "
         'AND change_centavos IS NULL))',
     'CHECK (tendered_centavos IS NULL OR change_centavos IS NULL '
@@ -1281,10 +1320,15 @@ class DepositEvents extends Table {
       'refunded',
       'refund_reversed',
       'sale_reversed',
+      // v7: liability cancelled by a compensating return.
+      'sale_returned',
     ]),
   )();
   TextColumn get refundId => text().nullable()();
   TextColumn get reversalId => text().nullable()();
+
+  /// The compensating return that cancelled this liability (v7).
+  TextColumn get returnId => text().nullable()();
   IntColumn get containers => integer()();
   IntColumn get amountCentavos => integer()();
   TextColumn get businessDate => text().withLength(min: 10, max: 10)();
@@ -1303,8 +1347,10 @@ class DepositEvents extends Table {
         'REFERENCES sale_reversals (id, store_id)',
     "CHECK ((kind IN ('collected', 'refund_reversed')) "
         '= (containers > 0 AND amount_centavos > 0))',
-    "CHECK ((kind IN ('refunded', 'sale_reversed')) "
+    'FOREIGN KEY (return_id, store_id) REFERENCES sale_returns (id, store_id)',
+    "CHECK ((kind IN ('refunded', 'sale_reversed', 'sale_returned')) "
         '= (containers < 0 AND amount_centavos < 0))',
+    "CHECK ((kind = 'sale_returned') = (return_id IS NOT NULL))",
   ];
 }
 
@@ -1339,5 +1385,661 @@ class SaleDrafts extends Table {
   @override
   List<String> get customConstraints => [
     'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+  ];
+}
+
+/// A compensating return of a whole sale (v7, Day 4.1), used when the
+/// exact reversal is unsafe because stock moved after the sale. Dated on
+/// its own business date; the original sale is never changed. At most one
+/// per sale, and never together with an exact reversal (enforced in the
+/// posting transaction and by `salesInconsistencySql`).
+@DataClassName('SaleReturnRow')
+@TableIndex(name: 'ix_returns_store_date', columns: {#storeId, #businessDate})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_returns_operation '
+  'ON sale_returns (store_id, operation_id)',
+)
+@TableIndex.sql('CREATE UNIQUE INDEX ux_returns_sale ON sale_returns (sale_id)')
+class SaleReturns extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+  TextColumn get saleId => text()();
+  TextColumn get reason => text().withLength(min: 1, max: 200)();
+
+  /// Amounts given back (the original sale's, positive).
+  IntColumn get merchandiseCentavos =>
+      integer().check(merchandiseCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get serviceCentavos =>
+      integer().check(serviceCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get chargeCentavos =>
+      integer().check(chargeCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get depositCentavos =>
+      integer().check(depositCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get totalCentavos =>
+      integer().check(totalCentavos.isBiggerOrEqualValue(0))();
+
+  /// The original sale's method (no fallback to another method).
+  TextColumn get paymentMethod =>
+      text().check(paymentMethod.isIn(const ['cash', 'gcash', 'credit']))();
+
+  /// v8 cancellation breakdown (total = paid + repayments + cancelled):
+  /// the initial payment refunded by the original method, repayments
+  /// allocated to the sale refunded by theirs, and debt cancelled.
+  IntColumn get paidRefundCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(paidRefundCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get repaymentRefundCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(repaymentRefundCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get creditCancelledCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(creditCancelledCentavos.isBiggerOrEqualValue(0))();
+
+  /// Known cost the sale issued, back in stock, and lost (not recoverable).
+  IntColumn get originalCostCentavos =>
+      integer().check(originalCostCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get recoveredCostCentavos =>
+      integer().check(recoveredCostCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get unrecoveredCostCentavos =>
+      integer().check(unrecoveredCostCentavos.isBiggerOrEqualValue(0))();
+
+  /// True when part of the cost is unknown (never treated as zero).
+  BoolColumn get costIncomplete => boolean()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  TextColumn get inventoryDocumentId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (inventory_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'CHECK (total_centavos = merchandise_centavos + service_centavos '
+        '+ charge_centavos + deposit_centavos)',
+    'CHECK (original_cost_centavos = recovered_cost_centavos '
+        '+ unrecovered_cost_centavos)',
+  ];
+}
+
+/// What happened to one stock movement of the returned sale (v7). One row
+/// per original movement (unique), so no pool is restocked twice.
+///
+/// - `restock`: back on the shelf at the original issued value and
+///   unknown-cost quantity (stock deltas = original).
+/// - `not_recoverable`: damaged, consumed or a supply; no stock change, the
+///   original cost is kept as unrecovered.
+/// - `empties_back`: empty bottles accepted at the sale handed back to the
+///   customer, issued now at the current average.
+@DataClassName('SaleReturnLineRow')
+@TableIndex(name: 'ix_return_lines_return', columns: {#returnId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_return_lines_movement '
+  'ON sale_return_lines (movement_id)',
+)
+class SaleReturnLines extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get returnId => text()();
+  IntColumn get lineNo => integer().check(lineNo.isBiggerOrEqualValue(1))();
+
+  /// The original sale movement.
+  TextColumn get movementId => text()();
+  TextColumn get itemId => text()();
+  TextColumn get disposition => text().check(
+    disposition.isIn(const ['restock', 'not_recoverable', 'empties_back']),
+  )();
+
+  /// Base units of the original movement (positive).
+  IntColumn get quantity => integer().check(quantity.isBiggerThanValue(0))();
+  IntColumn get originalValueCentavos =>
+      integer().check(originalValueCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get originalUnknownQuantity =>
+      integer().check(originalUnknownQuantity.isBiggerOrEqualValue(0))();
+
+  /// Signed stock change made by the return for this movement.
+  IntColumn get stockQuantityDelta => integer()();
+  IntColumn get stockValueDelta => integer()();
+  IntColumn get stockUnknownDelta => integer()();
+  IntColumn get unrecoveredValueCentavos =>
+      integer().check(unrecoveredValueCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get unrecoveredUnknownQuantity =>
+      integer().check(unrecoveredUnknownQuantity.isBiggerOrEqualValue(0))();
+
+  /// The return document's movement, when stock changed.
+  TextColumn get returnMovementId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (return_id, store_id) REFERENCES sale_returns (id, store_id)',
+    'FOREIGN KEY (movement_id) REFERENCES inventory_movements (id)',
+    'FOREIGN KEY (item_id, store_id) REFERENCES inventory_items (id, store_id)',
+    'FOREIGN KEY (return_movement_id) REFERENCES inventory_movements (id)',
+    "CHECK (disposition <> 'restock' OR (stock_quantity_delta = quantity "
+        'AND stock_value_delta = original_value_centavos '
+        'AND stock_unknown_delta = original_unknown_quantity '
+        'AND unrecovered_value_centavos = 0 '
+        'AND unrecovered_unknown_quantity = 0))',
+    "CHECK (disposition <> 'not_recoverable' OR (stock_quantity_delta = 0 "
+        'AND stock_value_delta = 0 AND stock_unknown_delta = 0 '
+        'AND unrecovered_value_centavos = original_value_centavos '
+        'AND unrecovered_unknown_quantity = original_unknown_quantity))',
+    "CHECK (disposition <> 'empties_back' OR (stock_quantity_delta = "
+        '-quantity AND stock_value_delta <= 0 AND stock_unknown_delta <= 0 '
+        'AND unrecovered_value_centavos = 0 '
+        'AND unrecovered_unknown_quantity = 0))',
+    'CHECK ((stock_quantity_delta = 0) = (return_movement_id IS NULL))',
+  ];
+}
+
+/// The store's one-time opening of bottle deposits already with customers
+/// before TindaKo (v7). No sale, cash or stock: only the liability.
+@DataClassName('DepositOpeningBatchRow')
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_opening_batches_store '
+  'ON deposit_opening_batches (store_id)',
+)
+class DepositOpeningBatches extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+
+  /// Effective Manila business date of the opening.
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  IntColumn get cohortCount =>
+      integer().check(cohortCount.isBiggerThanValue(0))();
+  IntColumn get totalContainers =>
+      integer().check(totalContainers.isBiggerThanValue(0))();
+  IntColumn get totalCentavos =>
+      integer().check(totalCentavos.isBiggerThanValue(0))();
+  TextColumn get notes => text().withLength(max: 500).nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+}
+
+/// One rate cohort of the opening (v7): bottles of one empty-bottle pool
+/// at one original rate. Immutable; changes are opening events.
+@DataClassName('DepositOpeningCohortRow')
+@TableIndex(name: 'ix_opening_cohorts_batch', columns: {#batchId})
+class DepositOpeningCohorts extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get batchId => text()();
+  IntColumn get cohortNo => integer().check(cohortNo.isBiggerOrEqualValue(1))();
+  TextColumn get containerItemId => text()();
+  TextColumn get containerLabel => text().withLength(min: 1, max: 80)();
+  IntColumn get rateCentavos =>
+      integer().check(rateCentavos.isBiggerThanValue(0))();
+  IntColumn get openingContainers =>
+      integer().check(openingContainers.isBiggerThanValue(0))();
+
+  /// Optional customer name or reference (not verified).
+  TextColumn get reference => text().withLength(max: 60).nullable()();
+  TextColumn get notes => text().withLength(max: 200).nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+    {batchId, cohortNo},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (batch_id, store_id) '
+        'REFERENCES deposit_opening_batches (id, store_id)',
+    'FOREIGN KEY (container_item_id, store_id) '
+        'REFERENCES inventory_items (id, store_id)',
+  ];
+}
+
+/// Opening-deposit liability log (v7), signed per cohort. `opening` and
+/// `refund_undo` raise what the store owes; `refund` lowers it and pays
+/// money out; `adjustment` is an audited correction either way. Money
+/// moves only for `refund` (out) and `refund_undo` (back in).
+@DataClassName('DepositOpeningEventRow')
+@TableIndex(name: 'ix_opening_events_cohort', columns: {#cohortId})
+@TableIndex(
+  name: 'ix_opening_events_store_date',
+  columns: {#storeId, #businessDate},
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_opening_events_operation '
+  'ON deposit_opening_events (store_id, operation_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_opening_events_reverses '
+  'ON deposit_opening_events (reverses_event_id) '
+  'WHERE reverses_event_id IS NOT NULL',
+)
+class DepositOpeningEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get cohortId => text()();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+  TextColumn get kind => text().check(
+    kind.isIn(const ['opening', 'adjustment', 'refund', 'refund_undo']),
+  )();
+  IntColumn get containers => integer()();
+
+  /// The cohort's original rate (snapshot).
+  IntColumn get rateCentavos =>
+      integer().check(rateCentavos.isBiggerThanValue(0))();
+  IntColumn get amountCentavos => integer()();
+
+  /// Cash or GCash for refunds and their undo; NULL otherwise.
+  TextColumn get paymentMethod =>
+      text().nullable().check(paymentMethod.isIn(const ['cash', 'gcash']))();
+  TextColumn get reason => text().withLength(max: 200).nullable()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+
+  /// Empties received (refund) or sent back out (undo).
+  TextColumn get inventoryDocumentId => text().nullable()();
+
+  /// The refund this event undoes (`refund_undo` only).
+  TextColumn get reversesEventId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (cohort_id, store_id) '
+        'REFERENCES deposit_opening_cohorts (id, store_id)',
+    'FOREIGN KEY (inventory_document_id, store_id) '
+        'REFERENCES inventory_documents (id, store_id)',
+    'FOREIGN KEY (reverses_event_id, store_id) '
+        'REFERENCES deposit_opening_events (id, store_id)',
+    'CHECK (containers <> 0)',
+    'CHECK (amount_centavos = containers * rate_centavos)',
+    "CHECK (kind <> 'opening' OR (containers > 0 AND payment_method IS NULL "
+        'AND inventory_document_id IS NULL AND reverses_event_id IS NULL))',
+    "CHECK (kind <> 'adjustment' OR (reason IS NOT NULL "
+        'AND payment_method IS NULL AND inventory_document_id IS NULL '
+        'AND reverses_event_id IS NULL))',
+    "CHECK (kind <> 'refund' OR (containers < 0 AND payment_method IS NOT "
+        'NULL AND inventory_document_id IS NOT NULL '
+        'AND reverses_event_id IS NULL))',
+    "CHECK (kind <> 'refund_undo' OR (containers > 0 AND payment_method IS "
+        'NOT NULL AND inventory_document_id IS NOT NULL '
+        'AND reverses_event_id IS NOT NULL AND reason IS NOT NULL))',
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// v8 (Day 5): palista / customer credit
+// ---------------------------------------------------------------------------
+
+/// A customer who may buy on credit (v8). Only the name is required; no
+/// government ID, address or contact permission. Never hard-deleted:
+/// [archivedAtUtc] is the tombstone, allowed only at a zero balance.
+@DataClassName('CustomerRow')
+@TableIndex(name: 'ix_customers_store_search', columns: {#storeId, #searchText})
+@TableIndex(
+  name: 'ix_customers_store_balance',
+  columns: {#storeId, #balanceCentavos},
+)
+class Customers extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get displayName => text().withLength(min: 1, max: 80)();
+
+  /// Folded name, alias and phone for search (derived).
+  TextColumn get searchText => text()();
+  TextColumn get alias => text().withLength(max: 60).nullable()();
+  TextColumn get phone => text().withLength(max: 20).nullable()();
+
+  /// Private owner notes: never on a receipt or statement summary.
+  TextColumn get notes => text().withLength(max: 200).nullable()();
+
+  /// NULL = no limit; 0 = no new credit.
+  IntColumn get creditLimitCentavos =>
+      integer().nullable().check(creditLimitCentavos.isBiggerOrEqualValue(0))();
+
+  /// Default days until a credit sale is due (NULL = no due date).
+  IntColumn get termDays =>
+      integer().nullable().check(termDays.isBetweenValues(1, 365))();
+
+  /// Cached Σ debt events, kept in the posting transaction and checked by
+  /// `salesInconsistencySql`. Never negative.
+  IntColumn get balanceCentavos => integer()
+      .withDefault(const Constant(0))
+      .check(balanceCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get version => integer()
+      .withDefault(const Constant(1))
+      .check(version.isBiggerOrEqualValue(1))();
+  IntColumn get createdAtUtc => integer()();
+  IntColumn get updatedAtUtc => integer()();
+  IntColumn get archivedAtUtc => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+}
+
+/// One signed change of a customer's debt (v8), append-only. Positive:
+/// sale credit, opening debt, upward correction, undo of a reduction.
+/// Negative: repayment, downward correction, cancelled credit sale. One
+/// event per operation; [sequence] is the store-wide posting order.
+@DataClassName('CustomerDebtEventRow')
+@TableIndex(name: 'ix_debt_events_customer', columns: {#customerId, #sequence})
+@TableIndex(
+  name: 'ix_debt_events_store_date',
+  columns: {#storeId, #businessDate},
+)
+@TableIndex(name: 'ix_debt_events_sale', columns: {#saleId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_debt_events_operation '
+  'ON customer_debt_events (store_id, operation_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_debt_events_sequence '
+  'ON customer_debt_events (store_id, sequence)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_debt_events_reverses '
+  'ON customer_debt_events (reverses_event_id) '
+  'WHERE reverses_event_id IS NOT NULL',
+)
+class CustomerDebtEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get customerId => text()();
+  TextColumn get operationId => text()();
+  TextColumn get payloadHash => text()();
+  IntColumn get sequence => integer().check(sequence.isBiggerOrEqualValue(1))();
+  TextColumn get kind => text().check(
+    kind.isIn(const [
+      'sale_credit',
+      'opening',
+      'correction_up',
+      'correction_down',
+      'correction_undo',
+      'repayment',
+      'repayment_undo',
+      'sale_cancel',
+    ]),
+  )();
+  IntColumn get amountCentavos => integer()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+  TextColumn get reason => text().withLength(max: 200).nullable()();
+  TextColumn get saleId => text().nullable()();
+  TextColumn get reversalId => text().nullable()();
+  TextColumn get returnId => text().nullable()();
+
+  /// The event this one undoes (`*_undo` only).
+  TextColumn get reversesEventId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (customer_id, store_id) REFERENCES customers (id, store_id)',
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (reversal_id, store_id) '
+        'REFERENCES sale_reversals (id, store_id)',
+    'FOREIGN KEY (return_id, store_id) REFERENCES sale_returns (id, store_id)',
+    'FOREIGN KEY (reverses_event_id, store_id) '
+        'REFERENCES customer_debt_events (id, store_id)',
+    "CHECK ((kind IN ('sale_credit', 'opening', 'correction_up', "
+        "'correction_undo', 'repayment_undo')) = (amount_centavos > 0))",
+    'CHECK (amount_centavos <> 0)',
+    "CHECK ((kind IN ('sale_credit', 'sale_cancel')) = (sale_id IS NOT NULL))",
+    "CHECK ((kind = 'sale_cancel') = "
+        '((reversal_id IS NOT NULL) OR (return_id IS NOT NULL)))',
+    'CHECK (reversal_id IS NULL OR return_id IS NULL)',
+    "CHECK ((kind IN ('correction_undo', 'repayment_undo')) = "
+        '(reverses_event_id IS NOT NULL))',
+    "CHECK (kind NOT IN ('correction_up', 'correction_down', "
+        "'correction_undo', 'repayment_undo') OR reason IS NOT NULL)",
+  ];
+}
+
+/// What one positive origin event created (v8): an immutable amount owed,
+/// reduced only through allocations. FIFO order: [businessDate], then
+/// [sequence].
+@DataClassName('CustomerDebtObligationRow')
+@TableIndex(
+  name: 'ix_obligations_customer',
+  columns: {#customerId, #businessDate, #sequence},
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_obligations_event '
+  'ON customer_debt_obligations (event_id)',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_obligations_sale '
+  'ON customer_debt_obligations (sale_id) WHERE sale_id IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_obligations_opening '
+  "ON customer_debt_obligations (customer_id) WHERE kind = 'opening'",
+)
+class CustomerDebtObligations extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get customerId => text()();
+
+  /// The positive event that created it.
+  TextColumn get eventId => text()();
+  TextColumn get kind =>
+      text().check(kind.isIn(const ['sale', 'opening', 'correction']))();
+  TextColumn get saleId => text().nullable()();
+  IntColumn get amountCentavos =>
+      integer().check(amountCentavos.isBiggerThanValue(0))();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+
+  /// Opening debt only: the date in the old notebook (metadata).
+  TextColumn get originalDate =>
+      text().withLength(min: 10, max: 10).nullable()();
+  TextColumn get dueDate => text().withLength(min: 10, max: 10).nullable()();
+  IntColumn get sequence => integer().check(sequence.isBiggerOrEqualValue(1))();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (customer_id, store_id) REFERENCES customers (id, store_id)',
+    'FOREIGN KEY (event_id, store_id) '
+        'REFERENCES customer_debt_events (id, store_id)',
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    "CHECK ((kind = 'sale') = (sale_id IS NOT NULL))",
+    "CHECK (kind = 'opening' OR original_date IS NULL)",
+  ];
+}
+
+/// Money a customer paid on their debt (v8): one tender, never revenue.
+@DataClassName('CustomerRepaymentRow')
+@TableIndex(name: 'ix_repayments_customer', columns: {#customerId})
+@TableIndex(
+  name: 'ix_repayments_store_date',
+  columns: {#storeId, #businessDate},
+)
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_repayments_event ON customer_repayments (event_id)',
+)
+class CustomerRepayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get deviceId => text().references(Devices, #id)();
+  TextColumn get customerId => text()();
+
+  /// The `repayment` debt event (operation ID and hash live there).
+  TextColumn get eventId => text()();
+  TextColumn get method => text().check(method.isIn(const ['cash', 'gcash']))();
+  IntColumn get amountCentavos =>
+      integer().check(amountCentavos.isBiggerThanValue(0))();
+  IntColumn get tenderedCentavos =>
+      integer().nullable().check(tenderedCentavos.isBiggerOrEqualValue(0))();
+  IntColumn get changeCentavos =>
+      integer().nullable().check(changeCentavos.isBiggerOrEqualValue(0))();
+  TextColumn get reference => text().withLength(max: 40).nullable()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (customer_id, store_id) REFERENCES customers (id, store_id)',
+    'FOREIGN KEY (event_id, store_id) '
+        'REFERENCES customer_debt_events (id, store_id)',
+    "CHECK (method <> 'gcash' OR (tendered_centavos IS NULL "
+        'AND change_centavos IS NULL))',
+    "CHECK (method <> 'cash' OR (tendered_centavos IS NOT NULL "
+        'AND change_centavos IS NOT NULL '
+        'AND tendered_centavos - change_centavos = amount_centavos))',
+  ];
+}
+
+/// How one reduction (repayment, downward correction, cancellation) was
+/// applied to one obligation (v8). Append-only: an undo adds a negative
+/// row that references the original ([reversesAllocationId]).
+@DataClassName('CustomerDebtAllocationRow')
+@TableIndex(name: 'ix_allocations_obligation', columns: {#obligationId})
+@TableIndex(name: 'ix_allocations_event', columns: {#eventId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX ux_allocations_reverses '
+  'ON customer_debt_allocations (reverses_allocation_id) '
+  'WHERE reverses_allocation_id IS NOT NULL',
+)
+class CustomerDebtAllocations extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get customerId => text()();
+  TextColumn get obligationId => text()();
+
+  /// The reducing event (or the undo event for a negative row).
+  TextColumn get eventId => text()();
+  IntColumn get lineNo => integer().check(lineNo.isBiggerOrEqualValue(1))();
+  IntColumn get amountCentavos => integer()();
+  TextColumn get reversesAllocationId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {id, storeId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (customer_id, store_id) REFERENCES customers (id, store_id)',
+    'FOREIGN KEY (obligation_id, store_id) '
+        'REFERENCES customer_debt_obligations (id, store_id)',
+    'FOREIGN KEY (event_id, store_id) '
+        'REFERENCES customer_debt_events (id, store_id)',
+    'FOREIGN KEY (reverses_allocation_id, store_id) '
+        'REFERENCES customer_debt_allocations (id, store_id)',
+    'CHECK (amount_centavos <> 0)',
+    'CHECK ((amount_centavos < 0) = (reverses_allocation_id IS NOT NULL))',
+  ];
+}
+
+/// Money given back from a repayment (v8), by its original method:
+/// `undo` (the whole repayment, with its undo event) or `sale_cancel` (the
+/// part allocated to a reversed/returned credit sale).
+@DataClassName('CustomerRepaymentRefundRow')
+@TableIndex(name: 'ix_repayment_refunds_repayment', columns: {#repaymentId})
+@TableIndex(
+  name: 'ix_repayment_refunds_store_date',
+  columns: {#storeId, #businessDate},
+)
+@TableIndex(name: 'ix_repayment_refunds_sale', columns: {#saleId})
+class CustomerRepaymentRefunds extends Table {
+  TextColumn get id => text()();
+  TextColumn get storeId => text().references(Stores, #id)();
+  TextColumn get repaymentId => text()();
+  TextColumn get kind =>
+      text().check(kind.isIn(const ['undo', 'sale_cancel']))();
+  TextColumn get method => text().check(method.isIn(const ['cash', 'gcash']))();
+  IntColumn get amountCentavos =>
+      integer().check(amountCentavos.isBiggerThanValue(0))();
+
+  /// The `repayment_undo` event (`undo` only).
+  TextColumn get eventId => text().nullable()();
+  TextColumn get saleId => text().nullable()();
+  TextColumn get reversalId => text().nullable()();
+  TextColumn get returnId => text().nullable()();
+  TextColumn get businessDate => text().withLength(min: 10, max: 10)();
+  IntColumn get postedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'FOREIGN KEY (repayment_id, store_id) '
+        'REFERENCES customer_repayments (id, store_id)',
+    'FOREIGN KEY (event_id, store_id) '
+        'REFERENCES customer_debt_events (id, store_id)',
+    'FOREIGN KEY (sale_id, store_id) REFERENCES sales (id, store_id)',
+    'FOREIGN KEY (reversal_id, store_id) '
+        'REFERENCES sale_reversals (id, store_id)',
+    'FOREIGN KEY (return_id, store_id) REFERENCES sale_returns (id, store_id)',
+    "CHECK ((kind = 'undo') = (event_id IS NOT NULL))",
+    "CHECK ((kind = 'sale_cancel') = (sale_id IS NOT NULL))",
+    "CHECK (kind <> 'sale_cancel' OR "
+        '((reversal_id IS NULL) <> (return_id IS NULL)))',
+    "CHECK (kind = 'sale_cancel' OR "
+        '(reversal_id IS NULL AND return_id IS NULL))',
   ];
 }

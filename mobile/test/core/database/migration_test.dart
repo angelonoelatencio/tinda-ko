@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:tindako/core/database/app_database.dart';
 import 'package:tindako/core/database/standard_units.dart';
+import 'package:tindako/features/sales/data/sales_integrity.dart';
 
 import '../../generated_migrations/schema.dart';
 
@@ -34,16 +35,16 @@ void main() {
   group('schema verifier', () {
     final verifier = SchemaVerifier(GeneratedHelper());
 
-    for (final from in [1, 2, 3, 4, 5]) {
-      test('v$from → v6 produces exactly the fresh v6 schema', () async {
+    for (final from in [1, 2, 3, 4, 5, 6, 7]) {
+      test('v$from → v8 produces exactly the fresh v8 schema', () async {
         final schema = await verifier.schemaAt(from);
         final db = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(db, 6);
+        await verifier.migrateAndValidate(db, 8);
         await db.close();
       });
     }
 
-    test('fresh install creates v6 directly', () async {
+    test('fresh install creates v8 directly', () async {
       final db = AppDatabase(NativeDatabase.memory());
       final v = await db.customSelect('PRAGMA user_version').getSingle();
       expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
@@ -531,6 +532,338 @@ INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_
         isNot(contains("'sale'")),
         reason: 'the rebuilt table is rolled back too',
       );
+      check.close();
+    });
+
+    const v6Store = '22222222-2222-4222-8222-222222222222';
+    const v6Fixture =
+        '''
+INSERT INTO stores (id, name, is_demo, created_at_utc, version) VALUES ('$v6Store', 'Tindahan', 0, 1, 1);
+INSERT INTO devices (id, store_id, created_at_utc) VALUES ('d1', '$v6Store', 1);
+INSERT INTO products (id, store_id, name, sku, base_unit, created_at_utc, updated_at_utc, version, search_text, kind, stock_policy)
+  VALUES ('p1', '$v6Store', 'Softdrink', 'SD-1', 'piece', 1, 1, 1, 'softdrink', 'merchandise', 'tracked');
+INSERT INTO product_variants (id, store_id, product_id, label, base_quantity, selling_price_centavos, created_at_utc, updated_at_utc, version)
+  VALUES ('v1', '$v6Store', 'p1', '1 bote', 1, 1500, 1, 1, 1);
+INSERT INTO inventory_items (id, store_id, item_kind, product_id, dimension, initialized_at_utc, created_at_utc, updated_at_utc, version)
+  VALUES ('i1', '$v6Store', 'product', 'p1', 'count', 2, 1, 2, 2);
+INSERT INTO inventory_items (id, store_id, item_kind, label, dimension, initialized_at_utc, created_at_utc, updated_at_utc, version)
+  VALUES ('i2', '$v6Store', 'container', 'Bote 8oz', 'count', 2, 1, 2, 2);
+INSERT INTO inventory_documents (id, store_id, device_id, operation_id, payload_hash, doc_type, sequence, posted_at_utc)
+  VALUES ('doc1', '$v6Store', 'd1', 'op1', 'h1', 'opening', 1, 2),
+         ('doc2', '$v6Store', 'd1', 'sale/op2', 'h2', 'sale', 2, 3),
+         ('doc3', '$v6Store', 'd1', 'refund/op3', 'h3', 'deposit_refund', 3, 4);
+INSERT INTO inventory_documents (id, store_id, device_id, operation_id, payload_hash, doc_type, reverses_document_id, sequence, posted_at_utc)
+  VALUES ('doc4', '$v6Store', 'd1', 'reverse-refund/op4', 'h4', 'reversal', 'doc3', 4, 5);
+INSERT INTO inventory_movements (id, store_id, document_id, item_id, line_no, quantity_delta, unknown_cost_delta, value_delta, quantity_after, unknown_after, value_after, sequence, posted_at_utc)
+  VALUES ('m1', '$v6Store', 'doc1', 'i1', 1, 24, 0, 24000, 24, 0, 24000, 1, 2),
+         ('m2', '$v6Store', 'doc2', 'i1', 1, -2, 0, -2000, 22, 0, 22000, 2, 3),
+         ('m3', '$v6Store', 'doc3', 'i2', 1, 1, 1, 0, 1, 1, 0, 3, 4),
+         ('m4', '$v6Store', 'doc4', 'i2', 1, -1, -1, 0, 0, 0, 0, 4, 5);
+INSERT INTO inventory_balances (item_id, store_id, quantity, unknown_cost_quantity, value_centavos, last_sequence, updated_at_utc, version)
+  VALUES ('i1', '$v6Store', 22, 0, 22000, 2, 3, 3), ('i2', '$v6Store', 0, 0, 0, 4, 5, 3);
+INSERT INTO sales (id, store_id, device_id, operation_id, payload_hash, receipt_number, business_date, posted_at_utc, merchandise_centavos, service_centavos, charge_centavos, deposit_centavos, total_centavos, payment_method, line_count, cost_known_centavos, cost_incomplete, inventory_document_id)
+  VALUES ('s1', '$v6Store', 'd1', 'op2', 'hs', 1, '2026-12-01', 3, 3000, 0, 0, 1000, 4000, 'cash', 1, 2000, 0, 'doc2');
+INSERT INTO sale_lines (id, store_id, sale_id, line_no, role, variant_id, product_id, product_name, variant_label, sku, kind, quantity, unit_price_centavos, amount_centavos, container_item_id, container_label, deposit_rate_centavos, containers_required, empties_accepted, containers_charged, deposit_centavos, cost_known_centavos, cost_recorded)
+  VALUES ('l1', '$v6Store', 's1', 1, 'item', 'v1', 'p1', 'Softdrink', '1 bote', 'SD-1', 'merchandise', 2, 1500, 3000, 'i2', 'Bote 8oz', 500, 2, 0, 2, 1000, 2000, 1);
+INSERT INTO deposit_refunds (id, store_id, device_id, operation_id, payload_hash, sale_id, sale_line_id, containers, rate_centavos, amount_centavos, payment_method, business_date, posted_at_utc, inventory_document_id)
+  VALUES ('rf1', '$v6Store', 'd1', 'op3', 'hr', 's1', 'l1', 1, 500, 500, 'cash', '2026-12-02', 4, 'doc3');
+INSERT INTO sale_reversals (id, store_id, device_id, operation_id, payload_hash, refund_id, reason, merchandise_centavos, service_centavos, charge_centavos, deposit_centavos, total_centavos, payment_method, business_date, posted_at_utc, inventory_document_id)
+  VALUES ('rv1', '$v6Store', 'd1', 'op4', 'hv', 'rf1', 'Mali', 0, 0, 0, 500, 500, 'cash', '2026-12-02', 5, 'doc4');
+INSERT INTO sale_payments (id, store_id, sale_id, kind, refund_id, reversal_id, method, tendered_centavos, change_centavos, net_centavos, business_date, posted_at_utc)
+  VALUES ('py1', '$v6Store', 's1', 'sale', NULL, NULL, 'cash', 5000, 1000, 4000, '2026-12-01', 3),
+         ('py2', '$v6Store', 's1', 'deposit_refund', 'rf1', NULL, 'cash', NULL, NULL, -500, '2026-12-02', 4),
+         ('py3', '$v6Store', 's1', 'refund_reversal', NULL, 'rv1', 'cash', NULL, NULL, 500, '2026-12-02', 5);
+INSERT INTO deposit_events (id, store_id, sale_id, sale_line_id, kind, refund_id, reversal_id, containers, amount_centavos, business_date, posted_at_utc)
+  VALUES ('e1', '$v6Store', 's1', 'l1', 'collected', NULL, NULL, 2, 1000, '2026-12-01', 3),
+         ('e2', '$v6Store', 's1', 'l1', 'refunded', 'rf1', NULL, -1, -500, '2026-12-02', 4),
+         ('e3', '$v6Store', 's1', 'l1', 'refund_reversed', NULL, 'rv1', 1, 500, '2026-12-02', 5);
+INSERT INTO sale_drafts (id, store_id, operation_id, status, lines_json, created_at_utc, updated_at_utc)
+  VALUES ('dr1', '$v6Store', 'op9', 'open', '[{"v":"v1","q":1}]', 6, 6);
+INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, sequence)
+  VALUES ('o1', '$v6Store', 'd1', 'sale', 's1', 'create', '{"id":"s1","totalCentavos":4000}', 5, 3, 1),
+         ('o2', '$v6Store', 'd1', 'inventory_document', 'doc1', 'create', '{"id":"doc1"}', 4, 2, 2);
+''';
+    const v6Tables = [
+      'inventory_documents',
+      'inventory_movements',
+      'inventory_balances',
+      'sales',
+      'sale_lines',
+      'deposit_refunds',
+      'sale_reversals',
+      'sale_payments',
+      'deposit_events',
+      'sale_drafts',
+      'sync_outbox',
+    ];
+
+    test(
+      'a v6 store keeps every sale, refund, draft and pending outbox entry',
+      () async {
+        final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(6);
+        schema.rawDatabase.execute(v6Fixture);
+        final before = {
+          for (final t in v6Tables)
+            t: schema.rawDatabase
+                .select('SELECT * FROM $t ORDER BY rowid')
+                .map((r) => Map<String, Object?>.from(r))
+                .toList(),
+        };
+        final db = AppDatabase(schema.newConnection());
+        for (final t in v6Tables) {
+          final after = [
+            for (final r in await _rows(db, 'SELECT * FROM $t ORDER BY rowid'))
+              Map<String, Object?>.from(r)
+                ..remove('return_id')
+                ..remove('customer_id')
+                ..remove('credit_centavos')
+                ..remove('paid_refund_centavos')
+                ..remove('repayment_refund_centavos')
+                ..remove('credit_cancelled_centavos'),
+          ];
+          expect(after, before[t], reason: '$t is copied unchanged');
+        }
+        final ret = await _rows(
+          db,
+          'SELECT return_id FROM sale_payments UNION ALL '
+          'SELECT return_id FROM deposit_events',
+        );
+        expect(ret.every((r) => r['return_id'] == null), isTrue);
+        final v = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(v.read<int>('user_version'), AppDatabase.currentSchemaVersion);
+        for (final t in [
+          'sale_returns',
+          'sale_return_lines',
+          'deposit_opening_batches',
+          'deposit_opening_cohorts',
+          'deposit_opening_events',
+        ]) {
+          expect(await _rows(db, 'SELECT * FROM $t'), isEmpty, reason: t);
+        }
+        expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+        expect(await _rows(db, salesInconsistencySql), isEmpty);
+        // The widened CHECKs accept the new kinds.
+        await db.customStatement(
+          "INSERT INTO inventory_documents (id, store_id, device_id, "
+          "operation_id, payload_hash, doc_type, sequence, posted_at_utc) "
+          "VALUES ('doc5', '$v6Store', 'd1', 'return/x', 'h', 'sale_return', "
+          '5, 6)',
+        );
+        await db.close();
+      },
+    );
+
+    test('a failing v6 → v7 upgrade rolls back and keeps v6', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(6);
+      schema.rawDatabase.execute(v6Fixture);
+      final file = File('${dir.path}/v6.sqlite');
+      schema.rawDatabase
+        ..execute('CREATE TABLE deposit_opening_events (x INTEGER)')
+        ..execute("VACUUM INTO '${file.path.replaceAll(r'\', '/')}'");
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 6);
+      expect(
+        check
+            .select(
+              "SELECT COUNT(*) FROM sqlite_master WHERE name = 'sale_returns'",
+            )
+            .single
+            .values
+            .single,
+        0,
+        reason: 'partial v7 changes must not remain',
+      );
+      for (final t in [
+        'sale_payments',
+        'deposit_events',
+        'inventory_documents',
+      ]) {
+        expect(
+          check
+              .select("SELECT sql FROM sqlite_master WHERE name = '$t'")
+              .single
+              .values
+              .single
+              .toString(),
+          isNot(contains('return')),
+          reason: '$t rebuild is rolled back too',
+        );
+      }
+      expect(
+        check.select('SELECT COUNT(*) FROM sale_payments').single.values.single,
+        3,
+      );
+      check.close();
+    });
+
+    // v7 (Day 4.1): v6 data plus a compensating return and opening deposits.
+    const v7Extra =
+        '''
+INSERT INTO sales (id, store_id, device_id, operation_id, payload_hash, receipt_number, business_date, posted_at_utc, merchandise_centavos, service_centavos, charge_centavos, deposit_centavos, total_centavos, payment_method, line_count, cost_known_centavos, cost_incomplete, inventory_document_id)
+  VALUES ('s2', '$v6Store', 'd1', 'op5', 'hs2', 2, '2026-12-03', 7, 0, 2000, 0, 0, 2000, 'gcash', 1, 0, 1, NULL);
+INSERT INTO sale_lines (id, store_id, sale_id, line_no, role, variant_id, product_id, product_name, variant_label, sku, kind, quantity, unit_price_centavos, amount_centavos, cost_known_centavos, cost_recorded)
+  VALUES ('l2', '$v6Store', 's2', 1, 'item', 'v1', 'p1', 'Print', '1 page', 'SD-1', 'service', 1, 2000, 2000, 0, 0);
+INSERT INTO sale_returns (id, store_id, device_id, operation_id, payload_hash, sale_id, reason, merchandise_centavos, service_centavos, charge_centavos, deposit_centavos, total_centavos, payment_method, original_cost_centavos, recovered_cost_centavos, unrecovered_cost_centavos, cost_incomplete, business_date, posted_at_utc)
+  VALUES ('rt1', '$v6Store', 'd1', 'op6', 'ht', 's2', 'Mali', 0, 2000, 0, 0, 2000, 'gcash', 0, 0, 0, 1, '2026-12-04', 8);
+INSERT INTO sale_payments (id, store_id, sale_id, kind, return_id, method, net_centavos, business_date, posted_at_utc)
+  VALUES ('py4', '$v6Store', 's2', 'sale', NULL, 'gcash', 2000, '2026-12-03', 7),
+         ('py5', '$v6Store', 's2', 'sale_return', 'rt1', 'gcash', -2000, '2026-12-04', 8);
+INSERT INTO deposit_opening_batches (id, store_id, device_id, operation_id, payload_hash, business_date, posted_at_utc, cohort_count, total_containers, total_centavos)
+  VALUES ('ob1', '$v6Store', 'd1', 'op7', 'hb', '2026-12-01', 2, 1, 3, 1500);
+INSERT INTO deposit_opening_cohorts (id, store_id, batch_id, cohort_no, container_item_id, container_label, rate_centavos, opening_containers)
+  VALUES ('oc1', '$v6Store', 'ob1', 1, 'i2', 'Bote 8oz', 500, 3);
+INSERT INTO deposit_opening_events (id, store_id, device_id, cohort_id, operation_id, payload_hash, kind, containers, rate_centavos, amount_centavos, business_date, posted_at_utc)
+  VALUES ('oe1', '$v6Store', 'd1', 'oc1', 'op7/1', 'hb', 'opening', 3, 500, 1500, '2026-12-01', 2);
+INSERT INTO sync_outbox (operation_id, store_id, device_id, entity_type, entity_id, operation_type, payload_json, payload_version, created_at_utc, sequence)
+  VALUES ('o3', '$v6Store', 'd1', 'sale_return', 'rt1', 'create', '{"id":"rt1"}', 6, 8, 3);
+''';
+    const v7Tables = [
+      ...v6Tables,
+      'sale_returns',
+      'deposit_opening_batches',
+      'deposit_opening_cohorts',
+      'deposit_opening_events',
+    ];
+
+    test('a v7 store keeps every sale, return, opening deposit and pending '
+        'outbox entry, and gets no invented debt', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(7);
+      schema.rawDatabase
+        ..execute(v6Fixture)
+        ..execute(v7Extra);
+      final before = {
+        for (final t in v7Tables)
+          t: schema.rawDatabase
+              .select('SELECT * FROM $t ORDER BY rowid')
+              .map((r) => Map<String, Object?>.from(r))
+              .toList(),
+      };
+      final db = AppDatabase(schema.newConnection());
+      for (final t in v7Tables) {
+        final after = [
+          for (final r in await _rows(db, 'SELECT * FROM $t ORDER BY rowid'))
+            Map<String, Object?>.from(r)
+              ..remove('customer_id')
+              ..remove('credit_centavos')
+              ..remove('paid_refund_centavos')
+              ..remove('repayment_refund_centavos')
+              ..remove('credit_cancelled_centavos'),
+        ];
+        expect(after, before[t], reason: '$t is copied unchanged');
+      }
+      expect(
+        await _rows(
+          db,
+          'SELECT id, customer_id, credit_centavos FROM sales ORDER BY id',
+        ),
+        [
+          {'id': 's1', 'customer_id': null, 'credit_centavos': 0},
+          {'id': 's2', 'customer_id': null, 'credit_centavos': 0},
+        ],
+      );
+      expect(
+        await _rows(
+          db,
+          'SELECT paid_refund_centavos AS p, repayment_refund_centavos AS r, '
+          'credit_cancelled_centavos AS c FROM sale_returns UNION ALL '
+          'SELECT paid_refund_centavos, repayment_refund_centavos, '
+          'credit_cancelled_centavos FROM sale_reversals',
+        ),
+        [
+          {'p': 2000, 'r': 0, 'c': 0},
+          {'p': 500, 'r': 0, 'c': 0},
+        ],
+        reason: 'old cancellations refunded their whole total',
+      );
+      for (final t in [
+        'customers',
+        'customer_debt_events',
+        'customer_debt_obligations',
+        'customer_repayments',
+        'customer_debt_allocations',
+        'customer_repayment_refunds',
+      ]) {
+        expect(await _rows(db, 'SELECT * FROM $t'), isEmpty, reason: t);
+      }
+      expect(await _rows(db, 'PRAGMA foreign_key_check'), isEmpty);
+      expect(await _rows(db, 'PRAGMA integrity_check'), [
+        {'integrity_check': 'ok'},
+      ]);
+      expect(await _rows(db, salesInconsistencySql), isEmpty);
+      // The rebuilt sales table enforces the credit rules.
+      await expectLater(
+        db.customStatement(
+          "UPDATE sales SET credit_centavos = 100 WHERE id = 's2'",
+        ),
+        throwsA(anything),
+        reason: 'credit needs a customer',
+      );
+      await db.close();
+    });
+
+    test('a failing v7 → v8 upgrade rolls back and keeps v7', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(7);
+      schema.rawDatabase
+        ..execute(v6Fixture)
+        ..execute(v7Extra);
+      final file = File('${dir.path}/v7.sqlite');
+      schema.rawDatabase
+        // Collides with the last step (index creation), after the rebuilds.
+        ..execute('CREATE TABLE zz (a INTEGER)')
+        ..execute('CREATE INDEX ix_repayment_refunds_sale ON zz (a)')
+        ..execute("VACUUM INTO '${file.path.replaceAll(r'\', '/')}'");
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 7);
+      expect(
+        check
+            .select(
+              "SELECT COUNT(*) FROM sqlite_master WHERE name = 'customers'",
+            )
+            .single
+            .values
+            .single,
+        0,
+        reason: 'partial v8 changes must not remain',
+      );
+      for (final t in ['sales', 'sale_reversals', 'sale_returns']) {
+        expect(
+          check
+              .select("SELECT sql FROM sqlite_master WHERE name = '$t'")
+              .single
+              .values
+              .single
+              .toString(),
+          isNot(contains('credit')),
+          reason: '$t rebuild is rolled back too',
+        );
+      }
+      expect(
+        check.select('SELECT COUNT(*) FROM sale_payments').single.values.single,
+        5,
+      );
+      check.close();
+    });
+
+    test('a newer v9 file is refused and left untouched', () async {
+      final file = File('${dir.path}/v9.sqlite');
+      final raw = sqlite.sqlite3.open(file.path)
+        ..execute('CREATE TABLE x (y INTEGER)')
+        ..execute('PRAGMA user_version = 9');
+      raw.close();
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(
+        db.customSelect('SELECT 1').get(),
+        throwsA(isA<UnsupportedSchemaException>()),
+      );
+      await db.close();
+      final check = sqlite.sqlite3.open(file.path);
+      expect(check.select('PRAGMA user_version').single.values.single, 9);
       check.close();
     });
   });

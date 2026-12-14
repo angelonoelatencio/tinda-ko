@@ -100,7 +100,8 @@ void main() {
 
     expect(find.byType(Drawer), findsOneWidget);
     expect(find.text('Detalye ng paninda'), findsOneWidget);
-    expect(find.text('OIL-001'), findsOneWidget);
+    // Day 4.1: the product code is owner-only; simple mode hides it.
+    expect(find.text('OIL-001'), findsNothing);
     expect(find.text('mililitro'), findsOneWidget);
     // The drawer list is lazy; at least the visible rows show no barcode.
     expect(find.text('Barcode: Walang barcode'), findsWidgets);

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tindako/core/database/app_database.dart';
 import 'package:tindako/core/identity/local_identity.dart';
@@ -24,6 +25,18 @@ const _lists = [
   'reversal-form',
   'scan-panel',
   'pos-search-results',
+  'return-form',
+  'opening-list',
+  'opening-form',
+  'opening-action-form',
+  'review-list',
+  'pool-form',
+  'setup-list',
+  'palista-list',
+  'customer-form',
+  'customer-detail',
+  'debt-form',
+  'repay-done',
 ];
 
 Future<Finder> reveal(WidgetTester tester, Finder f) async {
@@ -88,12 +101,14 @@ class PosHarness {
 Future<PosHarness> openPos(
   WidgetTester tester, {
   AppLanguage language = AppLanguage.english,
+  DisplayMode? mode,
 }) async {
   final camera = FakeCamera();
   final feedback = RecordingScanFeedback();
   final app = await pumpTindaKo(
     tester,
     language: language,
+    mode: mode,
     scanFeedback: feedback,
     overrides: [barcodeCameraFactoryProvider.overrideWithValue(() => camera)],
   );
@@ -393,6 +408,194 @@ void main() {
     await tapKey(tester, 'checkout-complete');
     expect(find.text('Tapos ang benta'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('I-set ang Stock from the scan: pool, count, then explicit add', (
+    tester,
+  ) async {
+    final p = await openPos(tester);
+    final gatas = await p.f.item(
+      'TK Gatas',
+      price: 4000,
+      policy: StockPolicy.tracked,
+      barcode: 'TK-GATAS',
+    );
+    await openScanner(tester);
+    await p.frame(tester, 'TK-GATAS');
+    expect(find.byKey(const Key('pos-panel-blocked')), findsOneWidget);
+    await tapKey(tester, 'pos-scan-setup');
+    // The pool form opens on this product; own stock, chosen by the seller.
+    expect(find.byKey(const Key('pool-form')), findsOneWidget);
+    expect(find.byKey(Key('pool-size-${gatas.v}')), findsOneWidget);
+    await tapKey(tester, 'inv-save');
+    // Then its first count.
+    await typeKey(tester, 'inv-qty', '6');
+    await typeKey(tester, 'inv-cost', '180');
+    await tapKey(tester, 'inv-save');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await settle(tester);
+    // Ready, but never added by itself: the seller taps Add.
+    expect(find.byKey(const Key('pos-panel-ready')), findsOneWidget);
+    expect(find.byKey(const Key('pos-total')), findsNothing);
+    await tapKey(tester, 'pos-scan-add');
+    await tapKey(tester, 'pos-scan-done');
+    expect(textOf(tester, 'pos-total'), '₱40.00');
+    expect(await p.f.inv.setupFor(gatas.v), isNull);
+    expect(await p.f.inv.reconcile(), isEmpty);
+  });
+
+  testWidgets('setup queue at 320 dp and 200% text (Filipino)', (tester) async {
+    useNarrowPhone(tester);
+    final p = await openPos(tester, language: AppLanguage.filipino);
+    await p.f.item('TK Gatas', policy: StockPolicy.tracked);
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    router.push('/inventory/setup');
+    await settle(tester);
+    expect(find.text('I-set ang Stock'), findsWidgets);
+    expect(
+      await reveal(tester, find.textContaining('Wala pang stock')),
+      findsOneWidget,
+    );
+    await tapKey(tester, 'setup-menu-0');
+    expect(find.byKey(const Key('setup-action-run')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  group('Day 4.1 corrections and review', () {
+    Future<String> variant(PosHarness p, String code) async =>
+        (await p.db.select(p.db.productVariants).get())
+            .firstWhere((v) => v.barcode == code)
+            .id;
+
+    testWidgets('Return Sale: reversal offered first, disposition required', (
+      tester,
+    ) async {
+      final p = await openPos(tester, mode: DisplayMode.owner);
+      final sard = await variant(p, 'TK-SARD');
+      await p.f.sell([p.f.line(sard, q: 2)], tendered: 5000);
+      await settle(tester);
+      await tapKey(tester, 'pos-history');
+      await tapKey(tester, 'sale-row-menu-1');
+      await tapKey(tester, 'sale-action-return');
+      // Nothing moved since: the exact reversal is explained first.
+      expect(find.byKey(const Key('return-reverse-hint')), findsOneWidget);
+      expect(textOf(tester, 'return-money-text'), 'Give back ₱50.00 by Cash.');
+      await typeKey(tester, 'return-reason', 'Expired');
+      await tapKey(tester, 'return-goods');
+      await tapKey(tester, 'return-money');
+      // No choice of stock yet: cannot save.
+      final save = await reveal(tester, find.byKey(const Key('return-save')));
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      final pool = (await p.f.sales.returnPlan(
+        (await p.db.select(p.db.sales).getSingle()).id,
+      )).stock.single.itemId;
+      await tapKey(tester, 'return-restock-$pool');
+      await tapKey(tester, 'return-save');
+      expect(find.byKey(const Key('return-form')), findsNothing);
+      expect(textOf(tester, 'sales-daily-returns'), '-₱50.00');
+      expect(find.textContaining('Returned'), findsWidgets);
+      // A returned sale offers no more corrections.
+      await tapKey(tester, 'sale-row-menu-1');
+      expect(find.byKey(const Key('sale-action-return')), findsNothing);
+      expect(find.byKey(const Key('sale-action-reverse')), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await settle(tester);
+      await tapKey(tester, 'sale-row-1');
+      expect(find.byKey(const Key('sale-detail-returned')), findsOneWidget);
+      expect(find.byKey(const Key('sale-detail-return-cost')), findsOneWidget);
+      expect(await p.f.sales.reconcile(), isEmpty);
+    });
+
+    testWidgets('opening deposits: enter, refund, review (owner)', (
+      tester,
+    ) async {
+      await openPos(tester, mode: DisplayMode.owner);
+      await tapKey(tester, 'pos-history');
+      await tapKey(tester, 'sales-opening-deposits');
+      expect(find.byKey(const Key('opening-empty')), findsOneWidget);
+      await tapKey(tester, 'opening-new');
+      await tester.tap(find.byKey(const Key('opening-pool-0')));
+      await settle(tester);
+      await tester.tap(find.text('Bote').last);
+      await settle(tester);
+      await typeKey(tester, 'opening-rate-0', '5');
+      await typeKey(tester, 'opening-count-0', '12');
+      expect(textOf(tester, 'opening-total'), 'Total owed: ₱60.00');
+      await tapKey(tester, 'opening-confirm');
+      await tapKey(tester, 'opening-save');
+      expect(
+        textOf(tester, 'opening-outstanding-1'),
+        'Remaining Deposit: 12 · ₱60.00',
+      );
+      expect(find.byKey(const Key('opening-new')), findsNothing);
+
+      await tapKey(tester, 'opening-menu-1');
+      await tapKey(tester, 'opening-action-refund');
+      await typeKey(tester, 'opening-refund-count', '3');
+      expect(textOf(tester, 'opening-refund-amount'), 'Pay back ₱15.00');
+      await tapKey(tester, 'opening-refund-bottles');
+      await tapKey(tester, 'opening-refund-money');
+      await tapKey(tester, 'opening-action-save');
+      expect(
+        textOf(tester, 'opening-outstanding-1'),
+        'Remaining Deposit: 9 · ₱45.00',
+      );
+
+      // Read-only review: opening money is not sales.
+      await tester.pageBack();
+      await settle(tester);
+      await tapKey(tester, 'sales-review');
+      expect(textOf(tester, 'review-net'), '₱0.00');
+      expect(textOf(tester, 'review-cash-movement'), '-₱15.00');
+      await reveal(tester, find.byKey(const Key('review-owed-opening')));
+      expect(textOf(tester, 'review-owed-opening'), '₱45.00');
+      await reveal(tester, find.byKey(const Key('review-checks-text')));
+      expect(
+        textOf(tester, 'review-checks-text'),
+        'No problems found in the records.',
+      );
+    });
+
+    testWidgets('simple mode hides opening deposits', (tester) async {
+      await openPos(tester, mode: DisplayMode.simple);
+      await tapKey(tester, 'pos-history');
+      expect(find.byKey(const Key('sales-review')), findsOneWidget);
+      expect(find.byKey(const Key('sales-opening-deposits')), findsNothing);
+    });
+
+    testWidgets('Filipino review and return at 320 dp, 200% text', (
+      tester,
+    ) async {
+      useNarrowPhone(tester);
+      final p = await openPos(
+        tester,
+        language: AppLanguage.filipino,
+        mode: DisplayMode.owner,
+      );
+      await p.f.sell([p.f.line(await variant(p, 'TK-SARD'))], tendered: 2500);
+      await settle(tester);
+      await tapKey(tester, 'pos-history');
+      await tapKey(tester, 'sale-row-menu-1');
+      await tapKey(tester, 'sale-action-return');
+      expect(find.text('Ibalik ang Binili'), findsWidgets);
+      expect(
+        await reveal(tester, find.text('Maibabalik sa Stock')),
+        findsOneWidget,
+      );
+      expect(find.text('Hindi na Maibabalik sa Stock'), findsOneWidget);
+      await tester.tap(find.byTooltip('Isara').last);
+      await settle(tester);
+      await tapKey(tester, 'sales-review');
+      expect(find.text('Suriin ang mga Benta'), findsOneWidget);
+      expect(
+        await reveal(tester, find.byKey(const Key('review-checks'))),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }
 

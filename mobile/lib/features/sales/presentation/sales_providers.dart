@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/providers.dart';
+import '../../inventory/presentation/inventory_providers.dart';
+import '../data/deposit_opening_repository.dart';
 import '../data/sales_catalog.dart';
 import '../data/sales_repository.dart';
 import '../domain/sale_models.dart';
@@ -301,3 +303,35 @@ final stockHintsProvider = FutureProvider.autoDispose
       final list = ids.isEmpty ? const <String>[] : ids.split(',');
       return ref.watch(salesRepositoryProvider).catalog.stockHints(list);
     });
+
+// ----------------------------------------------------------------------
+// Day 4.1: opening deposits and the read-only sales review
+// ----------------------------------------------------------------------
+
+final depositOpeningRepositoryProvider = Provider<DepositOpeningRepository>(
+  (ref) => DepositOpeningRepository(
+    ref.watch(databaseProvider),
+    ref.watch(localIdentityProvider),
+    lock: ref.watch(writeLockProvider),
+  ),
+);
+
+final openingCohortsProvider =
+    StreamProvider.autoDispose<List<OpeningCohortView>>(
+      (ref) => ref.watch(depositOpeningRepositoryProvider).watchCohorts(),
+    );
+
+final openingEventsProvider = StreamProvider.autoDispose
+    .family<List<OpeningEventView>, String>(
+      (ref, cohortId) =>
+          ref.watch(depositOpeningRepositoryProvider).watchEvents(cohortId),
+    );
+
+/// IDs of records that break a sales or stock rule (read-only checks).
+final salesIssuesProvider = FutureProvider.autoDispose<List<String>>((
+  ref,
+) async {
+  final sales = await ref.watch(salesRepositoryProvider).reconcile();
+  final stock = await ref.watch(inventoryRepositoryProvider).reconcile();
+  return [...sales, ...stock];
+});

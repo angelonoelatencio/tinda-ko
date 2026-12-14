@@ -557,10 +557,13 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
     try {
       await _db.transaction(() async {
         await _checkCategory(input.categoryId);
-        await _checkSkuFree(input.sku, exceptProductId: null);
+        final sku = input.sku.isEmpty ? await _nextProductCode() : input.sku;
+        await _checkSkuFree(sku, exceptProductId: null);
         await _checkBarcodesFree(input.variants);
         await _checkPricingUnits(input.variants);
-        await _db.into(_db.products).insert(productRow);
+        await _db
+            .into(_db.products)
+            .insert(productRow.copyWith(sku: Value(sku)));
         await _sync.record(
           entityType: SyncEntityType.product,
           entityId: productId,
@@ -625,7 +628,6 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
           }
         }
         await _checkCategory(clean.categoryId);
-        await _checkSkuFree(clean.sku, exceptProductId: productId);
         await _checkBarcodesFree(clean.variants);
         await _checkPricingUnits(clean.variants);
         if ((existing.kind != clean.kind.code ||
@@ -646,7 +648,6 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
         final productChanged =
             existing.name != clean.name ||
             existing.alias != clean.alias ||
-            existing.sku != clean.sku ||
             existing.categoryId != clean.categoryId ||
             existing.baseUnit != clean.baseUnit.code ||
             existing.kind != clean.kind.code ||
@@ -659,7 +660,6 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             ProductsCompanion(
               name: Value(clean.name),
               alias: Value(clean.alias),
-              sku: Value(clean.sku),
               categoryId: Value(clean.categoryId),
               baseUnit: Value(clean.baseUnit.code),
               kind: Value(clean.kind.code),
@@ -829,8 +829,9 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
     if (name.length > ProductNormalizer.maxNameLength) {
       throw const ProductException(ProductErrorCode.nameTooLong);
     }
+    // Empty = assign the next automatic code (create) or keep the
+    // current one (update). Sellers never type a code.
     final sku = ProductNormalizer.sku(p.sku);
-    if (sku.isEmpty) throw const ProductException(ProductErrorCode.blankSku);
     if (sku.length > ProductNormalizer.maxSkuLength) {
       throw const ProductException(ProductErrorCode.skuTooLong);
     }
@@ -1035,6 +1036,36 @@ ORDER BY lower(p.name), p.id, v.base_quantity, v.id
             .getSingleOrNull();
     if (c == null) {
       throw const ProductException(ProductErrorCode.invalidCategory);
+    }
+  }
+
+  /// The next automatic product code (`TK-000001`, …) for this store,
+  /// chosen inside the create transaction under the write lock.
+  ///
+  /// It continues after the highest `TK-` code ever assigned in the store,
+  /// deleted products included, so a code is never reused; any code still
+  /// taken (for example a hand-typed one) is skipped. The unique
+  /// `(store_id, sku)` index is the final guard. Codes are labels for
+  /// people only: the product UUID stays the identity, also for any future
+  /// multi-device sync, where codes from two phones may need a prefix.
+  Future<String> _nextProductCode() async {
+    final row = await _db
+        .customSelect(
+          'SELECT COALESCE(MAX(CAST(SUBSTR(sku, 4) AS INTEGER)), 0) AS n '
+          "FROM products WHERE store_id = ? AND sku GLOB 'TK-[0-9]*' "
+          "AND SUBSTR(sku, 4) NOT GLOB '*[^0-9]*' AND LENGTH(sku) <= 12",
+          variables: [Variable.withString(_identity.storeId)],
+          readsFrom: {_db.products},
+        )
+        .getSingle();
+    for (var n = row.read<int>('n') + 1; ; n++) {
+      final code = ProductNormalizer.productCode(n);
+      final taken =
+          await (_db.select(_db.products)..where(
+                (p) => p.storeId.equals(_identity.storeId) & p.sku.equals(code),
+              ))
+              .getSingleOrNull();
+      if (taken == null) return code;
     }
   }
 

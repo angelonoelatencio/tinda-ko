@@ -8,6 +8,7 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/module_tile.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../credit/presentation/credit_providers.dart';
 import '../../inventory/presentation/inventory_providers.dart';
 import '../../products/presentation/product_providers.dart';
 import '../../sales/presentation/sales_format.dart';
@@ -33,6 +34,13 @@ class HomeScreen extends ConsumerWidget {
     final salesStatus = today == null || today.saleCount == 0
         ? null
         : l10n.homeTodaySales(peso(today.netRevenueCentavos));
+    final palista = ref.watch(palistaTotalsProvider).value;
+    final palistaStatus = palista == null || palista.owing == 0
+        ? null
+        : l10n.palistaTileSubtitle(
+            peso(palista.outstandingCentavos),
+            palista.owing,
+          );
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
     void openSettings() => context.push(AppRoutes.settings);
 
@@ -102,18 +110,23 @@ class HomeScreen extends ConsumerWidget {
                         ? switch (module) {
                             AppModule.inventory => inventoryStatus,
                             AppModule.sales => salesStatus,
+                            AppModule.credit => palistaStatus,
                             _ => null,
                           }
                         : l10n.notYetAvailableShort,
-                    onTap: () => context.push(switch (module) {
-                      AppModule.prices => AppRoutes.prices,
-                      AppModule.favorites => AppRoutes.favorites,
-                      AppModule.products => AppRoutes.products,
-                      AppModule.inventory => AppRoutes.inventory,
-                      AppModule.sell => AppRoutes.sell,
-                      AppModule.sales => AppRoutes.sales,
-                      _ => AppRoutes.comingSoon(module),
-                    }),
+                    onTap: () => context.push(
+                      !module.available
+                          ? AppRoutes.comingSoon(module)
+                          : switch (module) {
+                              AppModule.prices => AppRoutes.prices,
+                              AppModule.favorites => AppRoutes.favorites,
+                              AppModule.products => AppRoutes.products,
+                              AppModule.inventory => AppRoutes.inventory,
+                              AppModule.sell => AppRoutes.sell,
+                              AppModule.sales => AppRoutes.sales,
+                              AppModule.credit => AppRoutes.palista,
+                            },
+                    ),
                   ),
               ],
             ),

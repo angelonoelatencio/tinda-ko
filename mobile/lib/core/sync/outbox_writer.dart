@@ -44,6 +44,23 @@ abstract final class SyncEntityType {
   static const saleReversal = 'sale_reversal';
   static const salePayment = 'sale_payment';
   static const depositEvent = 'deposit_event';
+
+  // v7 (Day 4.1, payload v6): compensating returns and opening deposits.
+  static const saleReturn = 'sale_return';
+  static const saleReturnLine = 'sale_return_line';
+  static const depositOpeningBatch = 'deposit_opening_batch';
+  static const depositOpeningCohort = 'deposit_opening_cohort';
+  static const depositOpeningEvent = 'deposit_opening_event';
+
+  // v8 (Day 5, payload v7): palista. Dependency order inside one posting:
+  // customer (create/update), then the sale (if any), the debt event, its
+  // obligation, the repayment, allocations and repayment refunds.
+  static const customer = 'customer';
+  static const customerDebtEvent = 'customer_debt_event';
+  static const customerDebtObligation = 'customer_debt_obligation';
+  static const customerRepayment = 'customer_repayment';
+  static const customerDebtAllocation = 'customer_debt_allocation';
+  static const customerRepaymentRefund = 'customer_repayment_refund';
 }
 
 /// Operation types recorded in the outbox.
@@ -79,10 +96,16 @@ class OutboxWriter {
   /// variant cost fields; v3 adds product kind/stock policy/charge class and
   /// the v3 catalog entities; v4 adds the inventory entity types (rows as
   /// Drift JSON, camelCase); v5 adds the point-of-sale entity types and the
-  /// `sale` and `deposit_refund` inventory document types. Earlier fields keep
+  /// `sale` and `deposit_refund` inventory document types; v6 (Day 4.1) adds
+  /// sale returns, opening deposits, the `sale_return` document type, payment
+  /// kind `sale_return`, deposit event kind `sale_returned` and the
+  /// `returnId` field of payments and deposit events; v7 (Day 5) adds the
+  /// palista entity types, sale fields `customerId`/`creditCentavos` and
+  /// method `credit`, and the cancellation breakdown fields of reversals
+  /// and returns. Earlier fields keep
   /// their meaning, and pending entries keep the version they were written
   /// with (never rewritten).
-  static const payloadVersion = 5;
+  static const payloadVersion = 7;
 
   Future<void> enqueue(
     AppDatabase db, {

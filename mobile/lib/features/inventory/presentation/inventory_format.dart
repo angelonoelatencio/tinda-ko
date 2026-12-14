@@ -63,6 +63,7 @@ String docTypeLabel(AppLocalizations l10n, InventoryDocType t) => switch (t) {
   InventoryDocType.costCorrection => l10n.invDocCostCorrection,
   InventoryDocType.sale => l10n.invDocSale,
   InventoryDocType.depositRefund => l10n.invDocDepositRefund,
+  InventoryDocType.saleReturn => l10n.invDocSaleReturn,
   InventoryDocType.reversal => l10n.invDocReversal,
 };
 

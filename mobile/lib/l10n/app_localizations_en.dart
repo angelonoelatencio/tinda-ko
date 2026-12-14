@@ -275,13 +275,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAliases => 'Other names (separate with commas)';
 
   @override
-  String get skuHelp =>
-      'Short code for this product. It must be unique and is never reused.';
-
-  @override
-  String get generateSku => 'Make a SKU';
-
-  @override
   String legacyCategoryNote(String name) {
     return 'Old category: \"$name\". Please choose a category.';
   }
@@ -2609,7 +2602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleErrReversalUnsafe =>
-      'Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.';
+      'Stock moved after this sale, so it can no longer be reversed exactly. Use Return Sale instead.';
 
   @override
   String get saleErrHasRefunds =>
@@ -2639,4 +2632,853 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posSearchInstead => 'Search item instead';
+
+  @override
+  String get fieldProductCode => 'Product Code';
+
+  @override
+  String get invDocSaleReturn => 'Sale return';
+
+  @override
+  String get saleErrAlreadyReturned => 'This sale was already returned.';
+
+  @override
+  String saleErrDisposition(String name) {
+    return 'Choose if $name goes back to stock or not.';
+  }
+
+  @override
+  String saleErrCannotRestock(String name) {
+    return '$name is a supply that was used up. It cannot go back to stock.';
+  }
+
+  @override
+  String get saleErrReturnUnsupported =>
+      'Not enough empty bottles in stock to give back to the customer. Count the empties first, or ask the owner.';
+
+  @override
+  String get saleErrOpeningExists =>
+      'The opening deposits were already entered. Use a correction instead.';
+
+  @override
+  String get saleErrLiabilityNegative =>
+      'That would make the bottles owed less than zero.';
+
+  @override
+  String get posScanSameHint =>
+      'Same item again? Move the barcode away for a moment, or tap +1 more.';
+
+  @override
+  String get invSetupTitle => 'Set Up Stock';
+
+  @override
+  String get invSetupAction => 'Set Up Stock';
+
+  @override
+  String get invSetupEmpty => 'All tracked products are ready to sell.';
+
+  @override
+  String get invSetupNoPool => 'No stock yet: choose own or shared stock';
+
+  @override
+  String get invSetupNotCounted => 'Not counted yet: enter the opening stock';
+
+  @override
+  String get invSetupInactive => 'Stock is turned off';
+
+  @override
+  String get invSetupZero => 'Out of stock: stock in when it arrives';
+
+  @override
+  String get invSetupTurnOn => 'Turn stock back on';
+
+  @override
+  String get returnTitle => 'Return Sale';
+
+  @override
+  String get returnReason => 'Reason for Return';
+
+  @override
+  String get returnRestock => 'Back to Stock';
+
+  @override
+  String get returnNotRecoverable => 'Cannot Go Back to Stock';
+
+  @override
+  String get returnMoneyGiven => 'Money Returned to the customer';
+
+  @override
+  String get returnGoodsHandled =>
+      'Items received back (or confirmed unusable)';
+
+  @override
+  String get returnDepositsReviewed =>
+      'I checked the bottles and deposits above';
+
+  @override
+  String get returnTryReverse =>
+      'Was this sale entered by mistake? Undo it exactly instead.';
+
+  @override
+  String returnMoneyBack(String amount, String method) {
+    return 'Give back $amount by $method.';
+  }
+
+  @override
+  String returnEmptiesBack(int count, String name) {
+    return 'Give back $count empty $name the customer left.';
+  }
+
+  @override
+  String returnDepositIncluded(String amount) {
+    return 'The bottle deposit of $amount is included and cancelled.';
+  }
+
+  @override
+  String get returnBlockedRefunds =>
+      'Undo the bottle refunds of this sale first.';
+
+  @override
+  String returnBlockedEmpties(String name) {
+    return 'Not enough empty $name in stock to give back.';
+  }
+
+  @override
+  String returnDetail(String amount, String method, String reason) {
+    return 'Returned: $amount by $method · $reason';
+  }
+
+  @override
+  String returnCostLine(String recovered, String lost) {
+    return 'Cost back in stock $recovered · lost $lost';
+  }
+
+  @override
+  String get salesReturned => 'Returned';
+
+  @override
+  String get salesReturns => 'Returns';
+
+  @override
+  String get openingTitle => 'Opening Deposits';
+
+  @override
+  String get openingEmpty => 'No opening bottle deposits yet.';
+
+  @override
+  String get openingHint =>
+      'Bottle deposits customers paid before TindaKo. Not a sale: no cash or stock moves.';
+
+  @override
+  String get openingContainer => 'Empty bottle';
+
+  @override
+  String get openingRate => 'Deposit per bottle';
+
+  @override
+  String get openingCount => 'Number of bottles';
+
+  @override
+  String get openingReference => 'Note or customer (optional)';
+
+  @override
+  String get openingAddRow => 'Add another rate';
+
+  @override
+  String get openingRemoveRow => 'Remove';
+
+  @override
+  String openingTotal(String amount) {
+    return 'Total owed: $amount';
+  }
+
+  @override
+  String get openingConfirm =>
+      'The counts are right. This is entered once only.';
+
+  @override
+  String get openingSave => 'Save Opening Deposits';
+
+  @override
+  String get openingErrRows => 'Complete every row: bottle, deposit and count.';
+
+  @override
+  String get openingNoContainers =>
+      'Add an empty-bottle stock item in Inventory first.';
+
+  @override
+  String openingOutstanding(int count, String amount) {
+    return 'Remaining Deposit: $count · $amount';
+  }
+
+  @override
+  String get openingAdjust => 'Correct the count';
+
+  @override
+  String get openingLess => 'Fewer';
+
+  @override
+  String get openingMore => 'More';
+
+  @override
+  String get openingRefundCount => 'Bottles brought back';
+
+  @override
+  String openingRefundAmount(String amount) {
+    return 'Pay back $amount';
+  }
+
+  @override
+  String get openingMoneyGiven => 'Money given to the customer';
+
+  @override
+  String get openingUndoBottles => 'The bottles went back to the customer';
+
+  @override
+  String get reviewTitle => 'Review Sales';
+
+  @override
+  String get reviewSales => 'Sales';
+
+  @override
+  String reviewReversals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count undone sales',
+      one: '1 undone sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewMoney => 'Money';
+
+  @override
+  String get reviewOpeningRefunds => 'Opening deposits paid back';
+
+  @override
+  String get reviewCashMovement => 'Net cash movement (not a drawer count)';
+
+  @override
+  String get reviewDeposits => 'Bottle deposits';
+
+  @override
+  String get reviewDepositsIn => 'Deposits collected';
+
+  @override
+  String reviewOpeningRefundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opening refunds',
+      one: '1 opening refund',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewSaleDepositsOwed => 'Still owed (sales)';
+
+  @override
+  String get reviewOpeningOwed => 'Still owed (opening)';
+
+  @override
+  String get reviewReturnCost => 'Cost of returns';
+
+  @override
+  String get reviewCostIncomplete => 'Some costs are unknown.';
+
+  @override
+  String get reviewChecking => 'Checking records…';
+
+  @override
+  String get reviewNoIssues => 'No problems found in the records.';
+
+  @override
+  String reviewIssues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records need checking',
+      one: '1 record needs checking',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get palistaTitle => 'Palista';
+
+  @override
+  String palistaTileSubtitle(String amount, int count) {
+    return '$amount owed · $count customers';
+  }
+
+  @override
+  String get custSearch => 'Search name, nickname or phone';
+
+  @override
+  String get custFilterOwing => 'With debt';
+
+  @override
+  String get custFilterPaid => 'Paid up';
+
+  @override
+  String get custFilterAll => 'All';
+
+  @override
+  String get custFilterArchived => 'Archived';
+
+  @override
+  String get custAdd => 'New customer';
+
+  @override
+  String get custEmpty => 'No customers here yet';
+
+  @override
+  String custOwes(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String get custPaidUp => 'Paid up';
+
+  @override
+  String get custOverdue => 'Past due date';
+
+  @override
+  String get custOverLimit => 'Over credit limit';
+
+  @override
+  String get custActionView => 'View details';
+
+  @override
+  String get custActionRepay => 'Receive payment';
+
+  @override
+  String get custActionEdit => 'Edit';
+
+  @override
+  String get custActionArchive => 'Archive';
+
+  @override
+  String get custActionReactivate => 'Bring back to list';
+
+  @override
+  String get custMoreActions => 'More actions';
+
+  @override
+  String get custFormTitleNew => 'New customer';
+
+  @override
+  String get custFormTitleEdit => 'Edit customer';
+
+  @override
+  String get custName => 'Name';
+
+  @override
+  String get custAlias => 'Nickname (optional)';
+
+  @override
+  String get custPhone => 'Phone (optional)';
+
+  @override
+  String get custNotes => 'Private notes (optional)';
+
+  @override
+  String get custLimit => 'Credit limit (optional)';
+
+  @override
+  String get custLimitHelp => 'Blank = no limit. ₱0 = no new credit.';
+
+  @override
+  String get custTerm => 'Usual time to pay';
+
+  @override
+  String get custTermNone => 'No due date';
+
+  @override
+  String custTermDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get custDuplicate =>
+      'Another customer has this name. Add a nickname so you can tell them apart.';
+
+  @override
+  String get custSave => 'Save';
+
+  @override
+  String get custOwnerNote =>
+      'Owner mode is not a lock: anyone holding the phone can turn it on (a PIN comes later).';
+
+  @override
+  String custArchiveConfirm(String name) {
+    return 'Archive $name? The history is kept and you can bring them back.';
+  }
+
+  @override
+  String get custBalance => 'Remaining debt';
+
+  @override
+  String custLimitShown(String amount) {
+    return 'Credit limit: $amount';
+  }
+
+  @override
+  String get custNoLimit => 'No credit limit';
+
+  @override
+  String custTermShown(int days) {
+    return 'Usual time to pay: $days days';
+  }
+
+  @override
+  String get custOpenItems => 'Still unpaid';
+
+  @override
+  String get custHistory => 'History';
+
+  @override
+  String get custPeriodAll => 'All';
+
+  @override
+  String get custPeriod30 => 'Last 30 days';
+
+  @override
+  String custBalanceBefore(String amount) {
+    return 'Debt before this: $amount';
+  }
+
+  @override
+  String custRunning(String amount) {
+    return 'Debt $amount';
+  }
+
+  @override
+  String custDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String custOriginalDate(String date) {
+    return 'From the old notebook, $date';
+  }
+
+  @override
+  String get custTotalCredit => 'Bought on credit';
+
+  @override
+  String get custTotalOpening => 'Opening debt';
+
+  @override
+  String get custTotalRepaid => 'Payments';
+
+  @override
+  String get custTotalRefunded => 'Money given back';
+
+  @override
+  String get custTotalCorrections => 'Corrections';
+
+  @override
+  String get custTotalCancelled => 'Cancelled by returns';
+
+  @override
+  String evtSaleCredit(String receipt) {
+    return 'Credit sale #$receipt';
+  }
+
+  @override
+  String get evtOpening => 'Opening debt';
+
+  @override
+  String get evtCorrectionUp => 'Correction (added)';
+
+  @override
+  String get evtCorrectionDown => 'Correction (reduced)';
+
+  @override
+  String get evtCorrectionUndo => 'Correction undone';
+
+  @override
+  String evtRepayment(String method) {
+    return 'Payment ($method)';
+  }
+
+  @override
+  String get evtRepaymentUndo => 'Payment undone';
+
+  @override
+  String evtSaleCancel(String receipt) {
+    return 'Sale #$receipt cancelled';
+  }
+
+  @override
+  String get evtUndone => 'Undone';
+
+  @override
+  String get evtUndoRepayment => 'Undo this payment';
+
+  @override
+  String get evtUndoCorrection => 'Undo this correction';
+
+  @override
+  String oblSale(String receipt) {
+    return 'Receipt #$receipt';
+  }
+
+  @override
+  String get oblCorrection => 'Correction';
+
+  @override
+  String oblRemaining(String left, String total) {
+    return '$left of $total left';
+  }
+
+  @override
+  String get repayTitle => 'Receive payment';
+
+  @override
+  String get repayAmount => 'Amount paid on the debt';
+
+  @override
+  String get repayFull => 'Whole debt';
+
+  @override
+  String get repayCashReceived => 'Cash received';
+
+  @override
+  String repayChange(String amount) {
+    return 'Change: $amount';
+  }
+
+  @override
+  String get repayPreview => 'Paid off (oldest first)';
+
+  @override
+  String repayAfter(String amount) {
+    return 'Remaining debt after: $amount';
+  }
+
+  @override
+  String get repayConfirm => 'Receive payment';
+
+  @override
+  String repayDone(String amount, String method, String left) {
+    return 'Received $amount ($method). Remaining debt $left.';
+  }
+
+  @override
+  String get repayNotReceipt => 'Not an official receipt.';
+
+  @override
+  String get repayDoneButton => 'Done';
+
+  @override
+  String get openingHelp =>
+      'Debt from your old notebook. It is not a sale and moves no cash or stock.';
+
+  @override
+  String get openingAmount => 'Amount owed';
+
+  @override
+  String get openingDate => 'Date in the old notebook (optional)';
+
+  @override
+  String get openingNoDate => 'No date';
+
+  @override
+  String get openingPickDate => 'Choose date';
+
+  @override
+  String get openingNote => 'Note (optional)';
+
+  @override
+  String get openingOverLimit =>
+      'This is over the credit limit. New credit stays blocked until the debt is lower.';
+
+  @override
+  String get correctTitle => 'Correct the debt';
+
+  @override
+  String get correctUp => 'Add';
+
+  @override
+  String get correctDown => 'Reduce';
+
+  @override
+  String get correctAmount => 'Amount';
+
+  @override
+  String get correctReason => 'Reason (required)';
+
+  @override
+  String get correctWarning =>
+      'Not for payments or returned goods: use Receive payment or Return.';
+
+  @override
+  String get correctSave => 'Save correction';
+
+  @override
+  String get undoTitle => 'Undo';
+
+  @override
+  String undoMoneyBack(String amount, String method) {
+    return 'I gave back $amount ($method)';
+  }
+
+  @override
+  String undoDebtBack(String amount) {
+    return 'The debt goes back up by $amount.';
+  }
+
+  @override
+  String get undoConfirm => 'Undo';
+
+  @override
+  String get creditPay => 'On credit';
+
+  @override
+  String get creditCustomer => 'Customer';
+
+  @override
+  String get creditPickCustomer => 'Find customer';
+
+  @override
+  String get creditChangeCustomer => 'Change customer';
+
+  @override
+  String creditQuickAdd(String name) {
+    return 'Add “$name” as a new customer';
+  }
+
+  @override
+  String creditCurrentDebt(String amount) {
+    return 'Current debt: $amount';
+  }
+
+  @override
+  String get creditPaidNow => 'Paid now (optional)';
+
+  @override
+  String creditDepositNote(String amount) {
+    return 'Bottle deposit $amount must be paid now.';
+  }
+
+  @override
+  String creditNewDebt(String amount) {
+    return 'New debt: $amount';
+  }
+
+  @override
+  String creditResulting(String amount) {
+    return 'Total debt after: $amount';
+  }
+
+  @override
+  String get creditDue => 'Due date';
+
+  @override
+  String creditConfirm(String name) {
+    return 'Put on $name\'s credit';
+  }
+
+  @override
+  String creditDone(String name, String amount) {
+    return 'Recorded. $name now owes $amount.';
+  }
+
+  @override
+  String get settleCredit => 'On credit';
+
+  @override
+  String get settlePartly => 'Partly paid';
+
+  @override
+  String get settleSettled => 'Paid';
+
+  @override
+  String get salesFilterCredit => 'On credit';
+
+  @override
+  String saleDetailCustomer(String name) {
+    return 'Customer: $name';
+  }
+
+  @override
+  String saleDetailCredit(String credit, String left) {
+    return 'On credit $credit · $left left';
+  }
+
+  @override
+  String returnCreditCancel(String amount) {
+    return 'Debt cancelled (not refunded): $amount';
+  }
+
+  @override
+  String returnCreditRefund(String amount, String method) {
+    return 'Give back $amount ($method)';
+  }
+
+  @override
+  String get returnBlockedNoncash =>
+      'A debt correction is applied to this sale. Undo that correction in Palista first.';
+
+  @override
+  String get reviewPalista => 'Palista (customer credit)';
+
+  @override
+  String get reviewCreditSales => 'Sales on credit (revenue)';
+
+  @override
+  String get reviewNewDebt => 'New debt from sales';
+
+  @override
+  String get reviewCollectionsCash => 'Debt payments, cash';
+
+  @override
+  String get reviewCollectionsGcash => 'Debt payments, GCash';
+
+  @override
+  String get reviewRepayRefundCash => 'Payments given back, cash';
+
+  @override
+  String get reviewRepayRefundGcash => 'Payments given back, GCash';
+
+  @override
+  String get reviewCreditCancelled => 'Debt cancelled by returns';
+
+  @override
+  String get reviewOpeningDebt => 'Opening debt (not a sale)';
+
+  @override
+  String get reviewCorrections => 'Debt corrections (no cash)';
+
+  @override
+  String get reviewReceivables => 'Total owed by customers (end of day)';
+
+  @override
+  String get credErrNameRequired => 'Type the customer\'s name.';
+
+  @override
+  String get credErrTooLong => 'That text is too long.';
+
+  @override
+  String get credErrAmount => 'Type an amount more than ₱0.';
+
+  @override
+  String get credErrTooLarge => 'That amount is too large.';
+
+  @override
+  String get credErrLimit => 'The credit limit is not valid.';
+
+  @override
+  String get credErrTerm => 'Choose a time to pay between 1 and 365 days.';
+
+  @override
+  String get credErrDate => 'That date is not valid.';
+
+  @override
+  String get credErrNotFound => 'This customer was not found.';
+
+  @override
+  String get credErrArchived =>
+      'This customer is archived. Bring them back to the list first.';
+
+  @override
+  String get credErrBalanceNotZero =>
+      'Only a customer with no debt can be archived.';
+
+  @override
+  String get credErrOpeningExists =>
+      'This customer\'s opening debt was already recorded. Use Correct the debt instead.';
+
+  @override
+  String get credErrNothingToCredit =>
+      'Nothing left to put on credit. Use Cash or GCash.';
+
+  @override
+  String get credErrDeposit =>
+      'The bottle deposit must be paid now, not on credit.';
+
+  @override
+  String get credErrLimitExceeded =>
+      'This goes over the customer\'s credit limit. Lower the amount or collect a payment first.';
+
+  @override
+  String get credErrExceedsBalance => 'That is more than the customer owes.';
+
+  @override
+  String get credErrPreviewChanged =>
+      'The debt changed. Check the new breakdown and confirm again.';
+
+  @override
+  String get credErrPaymentShort => 'Cash received is less than the amount.';
+
+  @override
+  String get credErrGcash => 'Confirm that the GCash transfer arrived.';
+
+  @override
+  String get credErrConfirm => 'Please confirm first.';
+
+  @override
+  String get credErrReason => 'Type the reason.';
+
+  @override
+  String get credErrObligationCancelled =>
+      'This payment went to a sale that was returned. It cannot be undone.';
+
+  @override
+  String get credErrRepaymentRefunded =>
+      'Part of this payment was already given back. It cannot be undone.';
+
+  @override
+  String get credErrAlreadyUndone => 'This was already undone.';
+
+  @override
+  String get credErrNoncash =>
+      'A debt correction is applied to this sale. Undo that correction in Palista first.';
+
+  @override
+  String get credErrConflict =>
+      'This was already saved with different details. Start again.';
+
+  @override
+  String get debtOpeningTitle => 'Opening debt';
+
+  @override
+  String get debtOpeningConfirm =>
+      'I checked this amount against the old notebook';
+
+  @override
+  String get debtOpeningSave => 'Record opening debt';
+
+  @override
+  String get custActionOpening => 'Opening debt';
+
+  @override
+  String get custActionCorrect => 'Correct the debt';
+
+  @override
+  String get creditNoCustomers => 'No customer found';
+
+  @override
+  String creditLimitLeft(String amount) {
+    return 'Can still borrow $amount';
+  }
+
+  @override
+  String get creditBlocked => 'No new credit for this customer';
 }

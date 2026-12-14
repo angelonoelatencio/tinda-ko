@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/money/centavos.dart';
 import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../credit/presentation/credit_checkout_panel.dart';
+import '../../credit/presentation/credit_providers.dart';
 import '../data/sales_repository.dart';
+import '../../credit/domain/credit_models.dart';
 import '../domain/payment.dart';
 import '../domain/sale_models.dart';
 import '../domain/sale_records.dart';
@@ -12,7 +15,10 @@ import 'sale_detail_drawer.dart';
 import 'sales_format.dart';
 import 'sales_providers.dart';
 
-/// Bayaran: one payment method, then one atomic posting. Returns the
+/// How the customer settles: paid now (cash/GCash) or "Utang" (Day 5).
+enum _Mode { cash, gcash, credit }
+
+/// Bayaran: one payment method (or Utang), then one atomic posting. Returns the
 /// result; null when closed. A refused posting changes nothing.
 Future<SaleResult?> showCheckoutDrawer(BuildContext context) =>
     showSideDrawer<SaleResult>(
@@ -29,7 +35,8 @@ class CheckoutDrawer extends ConsumerStatefulWidget {
 }
 
 class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
-  var _method = PaymentMethod.cash;
+  var _mode = _Mode.cash;
+  final _credit = CreditDraft();
   final _cash = TextEditingController();
   final _reference = TextEditingController();
   var _gcashConfirmed = false;
@@ -41,10 +48,14 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
   void dispose() {
     _cash.dispose();
     _reference.dispose();
+    _credit.dispose();
     super.dispose();
   }
 
   int? get _tendered => Centavos.tryParsePeso(_cash.text);
+
+  PaymentMethod get _method =>
+      _mode == _Mode.gcash ? PaymentMethod.gcash : PaymentMethod.cash;
 
   PaymentInput get _input => switch (_method) {
     PaymentMethod.cash => CashInput(_tendered ?? -1),
@@ -57,11 +68,31 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
   Future<void> _complete(CartState cart) async {
     final l10n = AppLocalizations.of(context);
     final total = cart.totalCentavos;
-    try {
-      // Checks the payment before posting (same rules as the ledger).
-      SettledPayment.settle(total, _input, zeroConfirmed: _zeroConfirmed);
-    } on SaleException catch (e) {
-      return setState(() => _error = saleErrorText(l10n, e));
+    CreditInput? credit;
+    if (_mode == _Mode.credit) {
+      final id = _credit.customerId;
+      final customer = id == null
+          ? null
+          : await ref.read(customerRepositoryProvider).getCustomer(id);
+      credit = _credit.input(
+        customer,
+        ref.read(customerRepositoryProvider).today(),
+      );
+      if (credit == null || credit.paidCentavos < 0) {
+        return setState(
+          () => _error = creditErrorText(
+            l10n,
+            credit == null ? CreditError.notFound : CreditError.invalidAmount,
+          ),
+        );
+      }
+    } else {
+      try {
+        // Checks the payment before posting (same rules as the ledger).
+        SettledPayment.settle(total, _input, zeroConfirmed: _zeroConfirmed);
+      } on SaleException catch (e) {
+        return setState(() => _error = saleErrorText(l10n, e));
+      }
     }
     setState(() {
       _posting = true;
@@ -76,8 +107,9 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
               draftId: cart.draft.id,
               lines: cart.lines,
               expectedTotalCentavos: total,
-              payment: _input,
+              payment: credit == null ? _input : const CashInput(0),
               zeroConfirmed: _zeroConfirmed,
+              credit: credit,
             ),
           );
       if (mounted) Navigator.of(context).pop(result);
@@ -128,33 +160,55 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
                     style: theme.textTheme.titleMedium,
                   ),
                 const SizedBox(height: 16),
-                SegmentedButton<PaymentMethod>(
+                SegmentedButton<_Mode>(
                   key: const Key('checkout-method'),
                   style: SegmentedButton.styleFrom(
                     minimumSize: const Size.fromHeight(56),
                   ),
                   segments: [
                     ButtonSegment(
-                      value: PaymentMethod.cash,
+                      value: _Mode.cash,
                       icon: const Icon(Icons.payments_outlined),
                       label: Text(l10n.payCash),
                     ),
                     ButtonSegment(
-                      value: PaymentMethod.gcash,
+                      value: _Mode.gcash,
                       icon: const Icon(Icons.phone_android),
                       label: Text(l10n.payGcash),
                     ),
+                    ButtonSegment(
+                      value: _Mode.credit,
+                      icon: const Icon(Icons.menu_book),
+                      label: Text(l10n.creditPay),
+                    ),
                   ],
-                  selected: {_method},
+                  selected: {_mode},
+                  showSelectedIcon: false,
+                  // Three choices do not fit side by side on a narrow phone
+                  // with large text: stack them so every label stays whole.
+                  direction:
+                      MediaQuery.sizeOf(context).width /
+                              MediaQuery.textScalerOf(context).scale(1) <
+                          300
+                      ? Axis.vertical
+                      : Axis.horizontal,
                   onSelectionChanged: _posting
                       ? null
                       : (s) => setState(() {
-                          _method = s.single;
+                          _mode = s.single;
                           _error = null;
                         }),
                 ),
                 const SizedBox(height: 16),
-                if (_method == PaymentMethod.cash) ...[
+                if (_mode == _Mode.credit)
+                  CreditCheckoutPanel(
+                    draft: _credit,
+                    totalCentavos: total,
+                    depositCentavos: cart.quote?.depositCentavos ?? 0,
+                    enabled: !_posting,
+                    onChanged: () => setState(() => _error = null),
+                  )
+                else if (_method == PaymentMethod.cash) ...[
                   TextField(
                     key: const Key('checkout-cash'),
                     controller: _cash,
@@ -231,7 +285,7 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
                     decoration: InputDecoration(labelText: l10n.payReference),
                   ),
                 ],
-                if (total == 0)
+                if (total == 0 && _mode != _Mode.credit)
                   CheckboxListTile(
                     key: const Key('checkout-zero'),
                     value: _zeroConfirmed,
@@ -251,7 +305,10 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(72),
               ),
-              onPressed: _posting || !cart.canCheckout
+              onPressed:
+                  _posting ||
+                      !cart.canCheckout ||
+                      (_mode == _Mode.credit && _credit.customerId == null)
                   ? null
                   : () => _complete(cart),
               icon: _posting
@@ -261,7 +318,7 @@ class _CheckoutDrawerState extends ConsumerState<CheckoutDrawer> {
                     )
                   : const Icon(Icons.check_circle),
               label: Text(
-                l10n.payComplete,
+                _mode == _Mode.credit ? l10n.creditPay : l10n.payComplete,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimary,
                 ),
@@ -315,6 +372,17 @@ class SaleDoneScreen extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
+            if (result.creditCentavos > 0) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.creditNewDebt(peso(result.creditCentavos)),
+                key: const Key('sale-done-credit'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
             if (change != null && change > 0) ...[
               const SizedBox(height: 16),
               Text(

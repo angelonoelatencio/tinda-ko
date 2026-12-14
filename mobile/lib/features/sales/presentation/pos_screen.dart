@@ -39,6 +39,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   CartController get _cart => ref.read(cartProvider.notifier);
 
+  /// The first problem that only stock setup can fix (no pool, never
+  /// counted, switched off), from the lines or the whole cart.
+  SaleException? _setupNeeded(CartState s) {
+    for (final e in [...s.lineErrors.values, ?s.cartError]) {
+      if (e.code == SaleError.stockSetupNeeded) return e;
+    }
+    return null;
+  }
+
   void _snack(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -248,6 +257,28 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                       onPressed: () => _guard(_cart.acceptPrices),
                       icon: const Icon(Icons.price_change_outlined),
                       label: Text(l10n.posAcceptPrices),
+                    ),
+                  ),
+                ),
+              if (_setupNeeded(state) case final err?)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: FilledButton.tonalIcon(
+                      key: const Key('pos-setup-stock'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                      ),
+                      // The cart stays saved; it is re-priced on return and
+                      // nothing is added or sold by itself.
+                      onPressed: () async {
+                        await context.push(
+                          AppRoutes.inventorySetupFor(err.itemName ?? ''),
+                        );
+                        await _cart.refresh();
+                      },
+                      icon: const Icon(Icons.playlist_add_check),
+                      label: Text(l10n.invSetupAction),
                     ),
                   ),
                 ),

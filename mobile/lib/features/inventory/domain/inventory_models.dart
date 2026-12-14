@@ -56,10 +56,14 @@ enum InventoryDocType {
   sale('sale'),
 
   /// Empties received for a bottle-deposit refund (v6).
-  depositRefund('deposit_refund');
+  depositRefund('deposit_refund'),
 
-  /// Posted by the sales ledger; undone only by a sale or refund reversal.
-  bool get salesOwned => this == sale || this == depositRefund;
+  /// Stock back from a compensating sale return (v7, Day 4.1).
+  saleReturn('sale_return');
+
+  /// Posted by the sales ledger; never undone from Inventory.
+  bool get salesOwned =>
+      this == sale || this == depositRefund || this == saleReturn;
 
   const InventoryDocType(this.code);
   final String code;
@@ -531,4 +535,87 @@ class PoolCandidate {
   final List<CandidateSize> sizes;
 
   StockDimension get dimension => StockDimension.fromBaseUnit(baseUnit);
+}
+
+/// One stock change of a compensating sale return (Day 4.1).
+///
+/// [restock] puts back exactly what an original sale movement took: its
+/// base quantity, known value and unknown-cost quantity (never today's
+/// price or average). Otherwise [quantity] leaves the pool at the current
+/// weighted average (empty bottles handed back to the customer).
+class ReturnStockLine {
+  const ReturnStockLine.restock({
+    required this.itemId,
+    required this.quantity,
+    required int valueCentavos,
+    required int unknownQuantity,
+    this.variantId,
+    this.sourcePerUnit,
+  }) : restockValue = valueCentavos,
+       restockUnknown = unknownQuantity,
+       restock = true;
+
+  const ReturnStockLine.issue({
+    required this.itemId,
+    required this.quantity,
+    this.variantId,
+  }) : restockValue = 0,
+       restockUnknown = 0,
+       sourcePerUnit = null,
+       restock = false;
+
+  final String itemId;
+  final int quantity;
+  final bool restock;
+  final int restockValue;
+  final int restockUnknown;
+  final String? variantId;
+  final int? sourcePerUnit;
+
+  Map<String, Object?> toJson() => {
+    'item': itemId,
+    'q': quantity,
+    if (restock) 'val': restockValue,
+    if (restock) 'unk': restockUnknown,
+    'v': variantId,
+  };
+}
+
+/// Why a tracked product cannot be sold yet (Day 4.1 "I-set ang Stock").
+enum StockSetupReason {
+  /// The size has no stock pool: choose own or shared stock.
+  noPool,
+
+  /// The pool exists but was never counted (no opening stock).
+  notCounted,
+
+  /// The pool is switched off.
+  inactive,
+
+  /// Counted, but nothing left: stock in when it arrives.
+  zeroStock,
+}
+
+/// One row of the stock setup queue. A pool shared by several sizes is
+/// one row (counted once); sizes with no pool are grouped by product.
+class StockSetupEntry {
+  const StockSetupEntry({
+    required this.reason,
+    required this.productId,
+    required this.name,
+    required this.sizes,
+    required this.variantIds,
+    this.itemId,
+  });
+
+  final StockSetupReason reason;
+  final String productId;
+  final String name;
+
+  /// Size labels covered by this row.
+  final List<String> sizes;
+  final List<String> variantIds;
+
+  /// The pool (all reasons except [StockSetupReason.noPool]).
+  final String? itemId;
 }

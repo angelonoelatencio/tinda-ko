@@ -1,5 +1,7 @@
-// Day 4 POS performance check on a file database: 1,000 synthetic tracked
+// Day 4 / 4.1 POS performance check on a file database: 1,000 synthetic tracked
 // products with stock, then 10,000 posted sales (1–3 lines, cash/GCash).
+// Day 4.1 adds 200 full-sale returns, 20 opening deposit cohorts and 100
+// opening refunds before the history, totals and backup measurements.
 // Prints timings; the ceilings are generous regression guards (e.g. a
 // missing index), not device benchmarks. Plan targets: scan lookup
 // < 200 ms; first history page < 1 s; daily totals < 1 s; 10-line
@@ -19,6 +21,7 @@ import 'package:tindako/features/inventory/data/inventory_repository.dart';
 import 'package:tindako/features/inventory/domain/inventory_models.dart';
 import 'package:tindako/features/products/data/product_repository.dart';
 import 'package:tindako/features/products/domain/product_models.dart';
+import 'package:tindako/features/sales/data/deposit_opening_repository.dart';
 import 'package:tindako/features/sales/data/sales_repository.dart';
 import 'package:tindako/features/sales/domain/payment.dart';
 import 'package:tindako/features/sales/domain/sale_models.dart';
@@ -136,6 +139,90 @@ void main() {
         checkoutTimes[checkoutTimes.length * 95 ~/ 100];
     expect((await db.select(db.sales).get()).length, 10000);
 
+    // Day 4.1: 200 compensating returns (every 50th sale, all stock back)
+    // and 20 opening deposit cohorts with 100 refunds.
+    final returnTimes = <int>[];
+    final toReturn = [
+      for (final s in await db.select(db.sales).get())
+        if (s.receiptNumber % 50 == 0) s,
+    ];
+    await time('200 returns', () async {
+      for (final s in toReturn) {
+        final sw = Stopwatch()..start();
+        final plan = await sales.returnPlan(s.id);
+        await sales.returnSale(
+          ReturnCommand(
+            operationId: 'return-${s.id}',
+            saleId: s.id,
+            reason: 'Perf',
+            dispositions: {
+              for (final x in plan.stock)
+                x.itemId: x.canRestock
+                    ? ReturnDisposition.restock
+                    : ReturnDisposition.notRecoverable,
+            },
+            goodsHandled: true,
+            moneyReturned: true,
+            depositsReviewed: true,
+          ),
+        );
+        returnTimes.add(sw.elapsedMilliseconds);
+      }
+    });
+    returnTimes.sort();
+    timings['return (median)'] = returnTimes[returnTimes.length ~/ 2];
+    timings['return (p95)'] = returnTimes[returnTimes.length * 95 ~/ 100];
+    final bottles = await inv.post(
+      (l) => l.createSupplyItem(
+        kind: InventoryItemKind.container,
+        label: 'Bote',
+        dimension: StockDimension.count,
+      ),
+    );
+    await inv.post(
+      (l) => l.postOpening(
+        operationId: 'bottles-open',
+        lines: [
+          OpeningLine(
+            itemId: bottles,
+            quantity: 0,
+            cost: const EnteredCost.known(0),
+          ),
+        ],
+      ),
+    );
+    final opening = DepositOpeningRepository(db, identity, clock: () => now);
+    await time('opening deposits (20 cohorts)', () async {
+      await opening.postOpening(
+        OpeningCommand(
+          operationId: 'opening',
+          confirmed: true,
+          cohorts: [
+            for (var c = 0; c < 20; c++)
+              OpeningCohortInput(
+                containerItemId: bottles,
+                rateCentavos: 100 * (c + 1),
+                containers: 50,
+              ),
+          ],
+        ),
+      );
+    });
+    final cohorts = await opening.cohorts();
+    await time('100 opening refunds', () async {
+      for (var r = 0; r < 100; r++) {
+        await opening.refund(
+          operationId: 'opening-refund-$r',
+          cohortId: cohorts[r % 20].id,
+          containers: 2,
+          method: r.isEven ? PaymentMethod.cash : PaymentMethod.gcash,
+          bottlesReceived: true,
+          moneyGiven: true,
+        );
+      }
+    });
+    expect((await db.select(db.saleReturns).get()).length, toReturn.length);
+
     // Scan path: barcode → size → sellable (price, stock, deposits).
     await time('scan lookup "BC512"', () async {
       final m = await products.findByBarcode('BC512') as ActiveBarcodeMatch;
@@ -181,6 +268,8 @@ void main() {
       () => sales.dailyTotals(day),
     );
     expect(totals.saleCount, greaterThan(0));
+    expect(totals.returnCount, toReturn.length);
+    expect(totals.openingRefundCount, 100);
     await time(
       'daily totals (busy past day)',
       () => sales.dailyTotals('2026-09-15'),
@@ -218,6 +307,7 @@ void main() {
       'first history page (all)',
       'daily totals (today)',
       'daily totals (busy past day)',
+      'return (p95)',
     ]) {
       expect(timings[k]!, lessThan(1000), reason: k);
     }

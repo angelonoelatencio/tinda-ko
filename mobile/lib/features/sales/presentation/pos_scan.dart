@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/side_drawer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../inventory/presentation/inventory_providers.dart';
+import '../../inventory/presentation/stock_setup_screen.dart';
 import '../../products/data/product_repository.dart';
 import '../../products/presentation/product_form_drawer.dart';
 import '../../products/presentation/product_providers.dart';
@@ -281,6 +283,19 @@ class _PosScanPanelState extends ConsumerState<_PosScanPanel> {
     if (id != null) widget.controls.replace(await widget.reload());
   });
 
+  /// Out of stock setup: run the next setup step (pool, first count),
+  /// then look the code up again. Nothing is added by itself (Day 4.1).
+  Future<void> _setup() => _run(() async {
+    final variantId = widget.result.info?.variantId;
+    if (variantId == null) return;
+    final entry = await ref
+        .read(inventoryRepositoryProvider)
+        .setupFor(variantId);
+    if (entry == null || !mounted) return;
+    await runStockSetup(context, ref, entry);
+    if (mounted) widget.controls.replace(await widget.reload());
+  });
+
   Future<void> _link() => _run(() async {
     final ok = await showSideDrawer<bool>(
       context,
@@ -404,6 +419,13 @@ class _PosScanPanelState extends ConsumerState<_PosScanPanel> {
             _plusOne,
             icon: Icons.add,
           ),
+        // Phones do not report when a barcode leaves the camera: explain
+        // how to count the same item again (Day 4.1).
+        Text(
+          l10n.posScanSameHint,
+          key: const Key('pos-scan-same-hint'),
+          style: theme.textTheme.bodyLarge,
+        ),
         done,
       ],
       PosScanKind.needsChoices => [
@@ -471,6 +493,13 @@ class _PosScanPanelState extends ConsumerState<_PosScanPanel> {
       PosScanKind.blocked => [
         if (r.name.isNotEmpty) Text(r.name, style: title),
         SaleErrorText(saleErrorText(l10n, r.error ?? Object())),
+        if (r.error?.code == SaleError.stockSetupNeeded && r.info != null)
+          _button(
+            const Key('pos-scan-setup'),
+            l10n.invSetupAction,
+            _setup,
+            icon: Icons.playlist_add_check,
+          ),
         again,
         done,
       ],

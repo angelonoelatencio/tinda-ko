@@ -14,6 +14,9 @@ import 'package:tindako/features/inventory/domain/inventory_models.dart';
 import 'package:tindako/features/products/data/product_repository.dart';
 import 'package:tindako/features/products/domain/product_models.dart';
 import 'package:tindako/features/sales/data/sales_repository.dart';
+import 'package:tindako/features/credit/data/customer_repository.dart';
+import 'package:tindako/features/credit/domain/credit_models.dart';
+import 'package:tindako/features/credit/domain/customer_records.dart';
 import 'package:tindako/features/sales/domain/payment.dart';
 import 'package:tindako/features/sales/domain/sale_models.dart';
 import 'package:tindako/features/sales/domain/sale_records.dart';
@@ -52,6 +55,13 @@ class SalesFixture {
         outbox: outbox,
         lock: lock,
         clock: clock,
+      ),
+      customers = CustomerRepository(
+        db,
+        identity,
+        outbox: outbox,
+        lock: lock,
+        clock: clock,
       );
 
   final AppDatabase db;
@@ -61,6 +71,9 @@ class SalesFixture {
   final AddonRepository addons;
   final DepositRepository deposits;
   final SalesRepository sales;
+
+  /// Day 5 palista, sharing the sales write lock.
+  final CustomerRepository customers;
   var _n = 0;
 
   String nextOp() => 'op-${++_n}';
@@ -252,6 +265,67 @@ class SalesFixture {
             : CashInput(tendered ?? total),
         draftId: draftId,
         zeroConfirmed: total == 0,
+      ),
+    );
+  }
+
+  /// Day 5: checks out [lines] on [customerId]'s credit, paying
+  /// [paid] now (cash [tendered], default exact, or GCash).
+  Future<SaleResult> sellOnCredit(
+    String customerId,
+    List<CartLine> lines, {
+    int paid = 0,
+    int? tendered,
+    bool gcash = false,
+    String? due,
+    String? op,
+  }) async {
+    final total = (await sales.quote(lines)).totalCentavos;
+    return sales.checkout(
+      CheckoutCommand(
+        operationId: op ?? nextOp(),
+        lines: lines,
+        expectedTotalCentavos: total,
+        payment: const CashInput(0),
+        credit: CreditInput(
+          customerId: customerId,
+          paidCentavos: paid,
+          payment: paid == 0
+              ? null
+              : gcash
+              ? const GcashInput(confirmed: true, reference: 'G1')
+              : CashInput(tendered ?? paid),
+          dueDate: due,
+        ),
+      ),
+    );
+  }
+
+  /// Day 5: a customer with an optional limit.
+  Future<String> customer(String name, {int? limit, int? term}) =>
+      customers.create(
+        CustomerInput(name: name, creditLimitCentavos: limit, termDays: term),
+      );
+
+  /// Day 5: pays [amount] on [customerId]'s debt (preview first, as the
+  /// drawer does).
+  Future<RepaymentResult> repay(
+    String customerId,
+    int amount, {
+    bool gcash = false,
+    int? tendered,
+    String? op,
+  }) async {
+    final preview = await customers.previewReduction(customerId, amount);
+    return customers.repay(
+      RepaymentCommand(
+        operationId: op ?? nextOp(),
+        customerId: customerId,
+        amountCentavos: amount,
+        payment: gcash
+            ? const GcashInput(confirmed: true)
+            : CashInput(tendered ?? amount),
+        expected: preview.plain,
       ),
     );
   }

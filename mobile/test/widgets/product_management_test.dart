@@ -79,7 +79,9 @@ void main() {
     expect(find.text('Bagong paninda'), findsOneWidget);
 
     await type(tester, 'field-name', 'Kape 3in1');
-    await tapKey(tester, 'generate-sku');
+    // No SKU to type or generate: the code is assigned on save.
+    expect(find.byKey(const Key('field-sku')), findsNothing);
+    expect(find.byKey(const Key('generate-sku')), findsNothing);
     await type(tester, 'variant-0-label', 'Sachet');
     await type(tester, 'variant-0-qty', '1');
     await type(tester, 'variant-0-price', '12');
@@ -89,7 +91,7 @@ void main() {
     final products = await activeProducts(app.db);
     expect(products, hasLength(before + 1));
     final kape = products.singleWhere((p) => p.name == 'Kape 3in1');
-    expect(kape.sku, 'KAPE3IN1-001');
+    expect(kape.sku, 'TK-000001', reason: 'first automatic product code');
     final variants = await (app.db.select(
       app.db.productVariants,
     )..where((v) => v.productId.equals(kape.id))).get();
@@ -367,5 +369,69 @@ void main() {
     await settle(tester);
     expect(find.text('New product'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
+  });
+
+  group('automatic product code (Day 4.1)', () {
+    Future<void> register(WidgetTester tester, String name) async {
+      await tester.tap(find.byKey(const Key('add-product')));
+      await settle(tester);
+      expect(find.byKey(const Key('field-sku')), findsNothing);
+      await type(tester, 'field-name', name);
+      await type(tester, 'variant-0-label', '1 piraso');
+      await type(tester, 'variant-0-qty', '1');
+      await type(tester, 'variant-0-price', '15');
+      await tapKey(tester, 'form-save');
+    }
+
+    testWidgets(
+      'Filipino, 320 dp at 200%: register, then owner sees the code',
+      (tester) async {
+        useNarrowPhone(tester);
+        final app = await pumpTindaKo(tester, mode: DisplayMode.owner);
+        await openProducts(tester);
+        await register(tester, 'Tinapay');
+        expect(tester.takeException(), isNull);
+        final saved = (await activeProducts(app.db))
+            .singleWhere((p) => p.name == 'Tinapay');
+        expect(saved.sku, 'TK-000001');
+        // Searching by the code finds it (internal code search still works).
+        await tester.enterText(
+          find.byKey(const Key('product-search')),
+          'tk-000001',
+        );
+        await settle(tester);
+        await openDetail(tester, 'Tinapay');
+        await reveal(tester, 'product-code');
+        expect(find.text('Code ng Paninda'), findsOneWidget);
+        expect(find.text('TK-000001'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('English: owner sees "Product Code"; sellers see no code', (
+      tester,
+    ) async {
+      await pumpTindaKo(
+        tester,
+        language: AppLanguage.english,
+        mode: DisplayMode.owner,
+      );
+      await scrollTo(tester, find.text('Products'), 'home-list');
+      await tester.tap(find.text('Products'));
+      await settle(tester);
+      await register(tester, 'Bread');
+      await openDetail(tester, 'Bread');
+      await reveal(tester, 'product-code');
+      expect(find.text('Product Code'), findsOneWidget);
+      expect(find.text('TK-000001'), findsOneWidget);
+    });
+
+    testWidgets('simple mode hides the code in details', (tester) async {
+      await pumpTindaKo(tester);
+      await openProducts(tester);
+      await openDetail(tester, 'Cooking Oil');
+      expect(find.byKey(const Key('product-code')), findsNothing);
+      expect(find.text('OIL-001'), findsNothing);
+    });
   });
 }

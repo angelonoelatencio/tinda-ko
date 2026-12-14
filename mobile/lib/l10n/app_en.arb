@@ -106,8 +106,6 @@
   "savedProduct": "Saved.",
   "fieldName": "Product name",
   "fieldAliases": "Other names (separate with commas)",
-  "skuHelp": "Short code for this product. It must be unique and is never reused.",
-  "generateSku": "Make a SKU",
   "legacyCategoryNote": "Old category: \"{name}\". Please choose a category.",
   "@legacyCategoryNote": {
     "placeholders": { "name": { "type": "String" } }
@@ -1114,7 +1112,7 @@
   "saleErrConflict": "This sale was already recorded differently. Start a new sale.",
   "saleErrNotFound": "Not found.",
   "saleErrAlreadyReversed": "Already reversed.",
-  "saleErrReversalUnsafe": "Stock moved after this sale. It can no longer be reversed automatically; adjust the stock instead.",
+  "saleErrReversalUnsafe": "Stock moved after this sale, so it can no longer be reversed exactly. Use Return Sale instead.",
   "saleErrHasRefunds": "Undo the deposit refunds of this sale first.",
   "saleErrNothingToRefund": "No deposit to refund on this item.",
   "saleErrRefundExceeds": "More bottles than can still be refunded.",
@@ -1123,5 +1121,380 @@
   "saleErrTooLong": "The text is too long.",
   "saleErrGeneric": "Could not save. Nothing was recorded; try again.",
   "salesPickDate": "Pick a date",
-  "posSearchInstead": "Search item instead"
+  "posSearchInstead": "Search item instead",
+  "fieldProductCode": "Product Code",
+  "invDocSaleReturn": "Sale return",
+  "saleErrAlreadyReturned": "This sale was already returned.",
+  "saleErrDisposition": "Choose if {name} goes back to stock or not.",
+  "@saleErrDisposition": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrCannotRestock": "{name} is a supply that was used up. It cannot go back to stock.",
+  "@saleErrCannotRestock": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleErrReturnUnsupported": "Not enough empty bottles in stock to give back to the customer. Count the empties first, or ask the owner.",
+  "saleErrOpeningExists": "The opening deposits were already entered. Use a correction instead.",
+  "saleErrLiabilityNegative": "That would make the bottles owed less than zero.",
+  "posScanSameHint": "Same item again? Move the barcode away for a moment, or tap +1 more.",
+  "invSetupTitle": "Set Up Stock",
+  "invSetupAction": "Set Up Stock",
+  "invSetupEmpty": "All tracked products are ready to sell.",
+  "invSetupNoPool": "No stock yet: choose own or shared stock",
+  "invSetupNotCounted": "Not counted yet: enter the opening stock",
+  "invSetupInactive": "Stock is turned off",
+  "invSetupZero": "Out of stock: stock in when it arrives",
+  "invSetupTurnOn": "Turn stock back on",
+  "returnTitle": "Return Sale",
+  "returnReason": "Reason for Return",
+  "returnRestock": "Back to Stock",
+  "returnNotRecoverable": "Cannot Go Back to Stock",
+  "returnMoneyGiven": "Money Returned to the customer",
+  "returnGoodsHandled": "Items received back (or confirmed unusable)",
+  "returnDepositsReviewed": "I checked the bottles and deposits above",
+  "returnTryReverse": "Was this sale entered by mistake? Undo it exactly instead.",
+  "returnMoneyBack": "Give back {amount} by {method}.",
+  "@returnMoneyBack": {
+    "placeholders": {"amount":{"type":"String"},"method":{"type":"String"}}
+  },
+  "returnEmptiesBack": "Give back {count} empty {name} the customer left.",
+  "@returnEmptiesBack": {
+    "placeholders": {"count":{"type":"int"},"name":{"type":"String"}}
+  },
+  "returnDepositIncluded": "The bottle deposit of {amount} is included and cancelled.",
+  "@returnDepositIncluded": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "returnBlockedRefunds": "Undo the bottle refunds of this sale first.",
+  "returnBlockedEmpties": "Not enough empty {name} in stock to give back.",
+  "@returnBlockedEmpties": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "returnDetail": "Returned: {amount} by {method} · {reason}",
+  "@returnDetail": {
+    "placeholders": {"amount":{"type":"String"},"method":{"type":"String"},"reason":{"type":"String"}}
+  },
+  "returnCostLine": "Cost back in stock {recovered} · lost {lost}",
+  "@returnCostLine": {
+    "placeholders": {"recovered":{"type":"String"},"lost":{"type":"String"}}
+  },
+  "salesReturned": "Returned",
+  "salesReturns": "Returns",
+  "openingTitle": "Opening Deposits",
+  "openingEmpty": "No opening bottle deposits yet.",
+  "openingHint": "Bottle deposits customers paid before TindaKo. Not a sale: no cash or stock moves.",
+  "openingContainer": "Empty bottle",
+  "openingRate": "Deposit per bottle",
+  "openingCount": "Number of bottles",
+  "openingReference": "Note or customer (optional)",
+  "openingAddRow": "Add another rate",
+  "openingRemoveRow": "Remove",
+  "openingTotal": "Total owed: {amount}",
+  "@openingTotal": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "openingConfirm": "The counts are right. This is entered once only.",
+  "openingSave": "Save Opening Deposits",
+  "openingErrRows": "Complete every row: bottle, deposit and count.",
+  "openingNoContainers": "Add an empty-bottle stock item in Inventory first.",
+  "openingOutstanding": "Remaining Deposit: {count} · {amount}",
+  "@openingOutstanding": {
+    "placeholders": {"count":{"type":"int"},"amount":{"type":"String"}}
+  },
+  "openingAdjust": "Correct the count",
+  "openingLess": "Fewer",
+  "openingMore": "More",
+  "openingRefundCount": "Bottles brought back",
+  "openingRefundAmount": "Pay back {amount}",
+  "@openingRefundAmount": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "openingMoneyGiven": "Money given to the customer",
+  "openingUndoBottles": "The bottles went back to the customer",
+  "reviewTitle": "Review Sales",
+  "reviewSales": "Sales",
+  "reviewReversals": "{count, plural, =1{1 undone sale} other{{count} undone sales}}",
+  "@reviewReversals": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "reviewReturns": "{count, plural, =1{1 return} other{{count} returns}}",
+  "@reviewReturns": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "reviewMoney": "Money",
+  "reviewOpeningRefunds": "Opening deposits paid back",
+  "reviewCashMovement": "Net cash movement (not a drawer count)",
+  "reviewDeposits": "Bottle deposits",
+  "reviewDepositsIn": "Deposits collected",
+  "reviewOpeningRefundCount": "{count, plural, =1{1 opening refund} other{{count} opening refunds}}",
+  "@reviewOpeningRefundCount": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "reviewSaleDepositsOwed": "Still owed (sales)",
+  "reviewOpeningOwed": "Still owed (opening)",
+  "reviewReturnCost": "Cost of returns",
+  "reviewCostIncomplete": "Some costs are unknown.",
+  "reviewChecking": "Checking records…",
+  "reviewNoIssues": "No problems found in the records.",
+  "reviewIssues": "{count, plural, =1{1 record needs checking} other{{count} records need checking}}",
+  "@reviewIssues": {
+    "placeholders": {"count":{"type":"int"}}
+  },
+  "palistaTitle": "Palista",
+  "palistaTileSubtitle": "{amount} owed · {count} customers",
+  "@palistaTileSubtitle": {
+    "placeholders": {"amount":{"type":"String"},"count":{"type":"int"}}
+  },
+  "custSearch": "Search name, nickname or phone",
+  "custFilterOwing": "With debt",
+  "custFilterPaid": "Paid up",
+  "custFilterAll": "All",
+  "custFilterArchived": "Archived",
+  "custAdd": "New customer",
+  "custEmpty": "No customers here yet",
+  "custOwes": "Owes {amount}",
+  "@custOwes": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "custPaidUp": "Paid up",
+  "custOverdue": "Past due date",
+  "custOverLimit": "Over credit limit",
+  "custActionView": "View details",
+  "custActionRepay": "Receive payment",
+  "custActionEdit": "Edit",
+  "custActionArchive": "Archive",
+  "custActionReactivate": "Bring back to list",
+  "custMoreActions": "More actions",
+  "custFormTitleNew": "New customer",
+  "custFormTitleEdit": "Edit customer",
+  "custName": "Name",
+  "custAlias": "Nickname (optional)",
+  "custPhone": "Phone (optional)",
+  "custNotes": "Private notes (optional)",
+  "custLimit": "Credit limit (optional)",
+  "custLimitHelp": "Blank = no limit. ₱0 = no new credit.",
+  "custTerm": "Usual time to pay",
+  "custTermNone": "No due date",
+  "custTermDays": "{days} days",
+  "@custTermDays": {
+    "placeholders": {"days":{"type":"int"}}
+  },
+  "custDuplicate": "Another customer has this name. Add a nickname so you can tell them apart.",
+  "custSave": "Save",
+  "custOwnerNote": "Owner mode is not a lock: anyone holding the phone can turn it on (a PIN comes later).",
+  "custArchiveConfirm": "Archive {name}? The history is kept and you can bring them back.",
+  "@custArchiveConfirm": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "custBalance": "Remaining debt",
+  "custLimitShown": "Credit limit: {amount}",
+  "@custLimitShown": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "custNoLimit": "No credit limit",
+  "custTermShown": "Usual time to pay: {days} days",
+  "@custTermShown": {
+    "placeholders": {"days":{"type":"int"}}
+  },
+  "custOpenItems": "Still unpaid",
+  "custHistory": "History",
+  "custPeriodAll": "All",
+  "custPeriod30": "Last 30 days",
+  "custBalanceBefore": "Debt before this: {amount}",
+  "@custBalanceBefore": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "custRunning": "Debt {amount}",
+  "@custRunning": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "custDue": "Due {date}",
+  "@custDue": {
+    "placeholders": {"date":{"type":"String"}}
+  },
+  "custOriginalDate": "From the old notebook, {date}",
+  "@custOriginalDate": {
+    "placeholders": {"date":{"type":"String"}}
+  },
+  "custTotalCredit": "Bought on credit",
+  "custTotalOpening": "Opening debt",
+  "custTotalRepaid": "Payments",
+  "custTotalRefunded": "Money given back",
+  "custTotalCorrections": "Corrections",
+  "custTotalCancelled": "Cancelled by returns",
+  "evtSaleCredit": "Credit sale #{receipt}",
+  "@evtSaleCredit": {
+    "placeholders": {"receipt":{"type":"String"}}
+  },
+  "evtOpening": "Opening debt",
+  "evtCorrectionUp": "Correction (added)",
+  "evtCorrectionDown": "Correction (reduced)",
+  "evtCorrectionUndo": "Correction undone",
+  "evtRepayment": "Payment ({method})",
+  "@evtRepayment": {
+    "placeholders": {"method":{"type":"String"}}
+  },
+  "evtRepaymentUndo": "Payment undone",
+  "evtSaleCancel": "Sale #{receipt} cancelled",
+  "@evtSaleCancel": {
+    "placeholders": {"receipt":{"type":"String"}}
+  },
+  "evtUndone": "Undone",
+  "evtUndoRepayment": "Undo this payment",
+  "evtUndoCorrection": "Undo this correction",
+  "oblSale": "Receipt #{receipt}",
+  "@oblSale": {
+    "placeholders": {"receipt":{"type":"String"}}
+  },
+  "oblCorrection": "Correction",
+  "oblRemaining": "{left} of {total} left",
+  "@oblRemaining": {
+    "placeholders": {"left":{"type":"String"},"total":{"type":"String"}}
+  },
+  "repayTitle": "Receive payment",
+  "repayAmount": "Amount paid on the debt",
+  "repayFull": "Whole debt",
+  "repayCashReceived": "Cash received",
+  "repayChange": "Change: {amount}",
+  "@repayChange": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "repayPreview": "Paid off (oldest first)",
+  "repayAfter": "Remaining debt after: {amount}",
+  "@repayAfter": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "repayConfirm": "Receive payment",
+  "repayDone": "Received {amount} ({method}). Remaining debt {left}.",
+  "@repayDone": {
+    "placeholders": {"amount":{"type":"String"},"method":{"type":"String"},"left":{"type":"String"}}
+  },
+  "repayNotReceipt": "Not an official receipt.",
+  "repayDoneButton": "Done",
+  "openingHelp": "Debt from your old notebook. It is not a sale and moves no cash or stock.",
+  "openingAmount": "Amount owed",
+  "openingDate": "Date in the old notebook (optional)",
+  "openingNoDate": "No date",
+  "openingPickDate": "Choose date",
+  "openingNote": "Note (optional)",
+  "openingOverLimit": "This is over the credit limit. New credit stays blocked until the debt is lower.",
+  "correctTitle": "Correct the debt",
+  "correctUp": "Add",
+  "correctDown": "Reduce",
+  "correctAmount": "Amount",
+  "correctReason": "Reason (required)",
+  "correctWarning": "Not for payments or returned goods: use Receive payment or Return.",
+  "correctSave": "Save correction",
+  "undoTitle": "Undo",
+  "undoMoneyBack": "I gave back {amount} ({method})",
+  "@undoMoneyBack": {
+    "placeholders": {"amount":{"type":"String"},"method":{"type":"String"}}
+  },
+  "undoDebtBack": "The debt goes back up by {amount}.",
+  "@undoDebtBack": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "undoConfirm": "Undo",
+  "creditPay": "On credit",
+  "creditCustomer": "Customer",
+  "creditPickCustomer": "Find customer",
+  "creditChangeCustomer": "Change customer",
+  "creditQuickAdd": "Add “{name}” as a new customer",
+  "@creditQuickAdd": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "creditCurrentDebt": "Current debt: {amount}",
+  "@creditCurrentDebt": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "creditPaidNow": "Paid now (optional)",
+  "creditDepositNote": "Bottle deposit {amount} must be paid now.",
+  "@creditDepositNote": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "creditNewDebt": "New debt: {amount}",
+  "@creditNewDebt": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "creditResulting": "Total debt after: {amount}",
+  "@creditResulting": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "creditDue": "Due date",
+  "creditConfirm": "Put on {name}'s credit",
+  "@creditConfirm": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "creditDone": "Recorded. {name} now owes {amount}.",
+  "@creditDone": {
+    "placeholders": {"name":{"type":"String"},"amount":{"type":"String"}}
+  },
+  "settleCredit": "On credit",
+  "settlePartly": "Partly paid",
+  "settleSettled": "Paid",
+  "salesFilterCredit": "On credit",
+  "saleDetailCustomer": "Customer: {name}",
+  "@saleDetailCustomer": {
+    "placeholders": {"name":{"type":"String"}}
+  },
+  "saleDetailCredit": "On credit {credit} · {left} left",
+  "@saleDetailCredit": {
+    "placeholders": {"credit":{"type":"String"},"left":{"type":"String"}}
+  },
+  "returnCreditCancel": "Debt cancelled (not refunded): {amount}",
+  "@returnCreditCancel": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "returnCreditRefund": "Give back {amount} ({method})",
+  "@returnCreditRefund": {
+    "placeholders": {"amount":{"type":"String"},"method":{"type":"String"}}
+  },
+  "returnBlockedNoncash": "A debt correction is applied to this sale. Undo that correction in Palista first.",
+  "reviewPalista": "Palista (customer credit)",
+  "reviewCreditSales": "Sales on credit (revenue)",
+  "reviewNewDebt": "New debt from sales",
+  "reviewCollectionsCash": "Debt payments, cash",
+  "reviewCollectionsGcash": "Debt payments, GCash",
+  "reviewRepayRefundCash": "Payments given back, cash",
+  "reviewRepayRefundGcash": "Payments given back, GCash",
+  "reviewCreditCancelled": "Debt cancelled by returns",
+  "reviewOpeningDebt": "Opening debt (not a sale)",
+  "reviewCorrections": "Debt corrections (no cash)",
+  "reviewReceivables": "Total owed by customers (end of day)",
+  "credErrNameRequired": "Type the customer's name.",
+  "credErrTooLong": "That text is too long.",
+  "credErrAmount": "Type an amount more than ₱0.",
+  "credErrTooLarge": "That amount is too large.",
+  "credErrLimit": "The credit limit is not valid.",
+  "credErrTerm": "Choose a time to pay between 1 and 365 days.",
+  "credErrDate": "That date is not valid.",
+  "credErrNotFound": "This customer was not found.",
+  "credErrArchived": "This customer is archived. Bring them back to the list first.",
+  "credErrBalanceNotZero": "Only a customer with no debt can be archived.",
+  "credErrOpeningExists": "This customer's opening debt was already recorded. Use Correct the debt instead.",
+  "credErrNothingToCredit": "Nothing left to put on credit. Use Cash or GCash.",
+  "credErrDeposit": "The bottle deposit must be paid now, not on credit.",
+  "credErrLimitExceeded": "This goes over the customer's credit limit. Lower the amount or collect a payment first.",
+  "credErrExceedsBalance": "That is more than the customer owes.",
+  "credErrPreviewChanged": "The debt changed. Check the new breakdown and confirm again.",
+  "credErrPaymentShort": "Cash received is less than the amount.",
+  "credErrGcash": "Confirm that the GCash transfer arrived.",
+  "credErrConfirm": "Please confirm first.",
+  "credErrReason": "Type the reason.",
+  "credErrObligationCancelled": "This payment went to a sale that was returned. It cannot be undone.",
+  "credErrRepaymentRefunded": "Part of this payment was already given back. It cannot be undone.",
+  "credErrAlreadyUndone": "This was already undone.",
+  "credErrNoncash": "A debt correction is applied to this sale. Undo that correction in Palista first.",
+  "credErrConflict": "This was already saved with different details. Start again.",
+  "debtOpeningTitle": "Opening debt",
+  "debtOpeningConfirm": "I checked this amount against the old notebook",
+  "debtOpeningSave": "Record opening debt",
+  "custActionOpening": "Opening debt",
+  "custActionCorrect": "Correct the debt",
+  "creditNoCustomers": "No customer found",
+  "creditLimitLeft": "Can still borrow {amount}",
+  "@creditLimitLeft": {
+    "placeholders": {"amount":{"type":"String"}}
+  },
+  "creditBlocked": "No new credit for this customer"
 }
